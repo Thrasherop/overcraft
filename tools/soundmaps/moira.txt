@@ -1,0 +1,273 @@
+# Moira's voice: <sound id> = <file under E:/Overwatch Archive/extracted/154088/> (build 154088). Same format as widowmaker.txt;
+# build_asset_pack.py sounds copies / mixes them into the local pack. Read 2026-11-29 offline (#187; Overwatch and Battle.net
+# checked closed before every archive read and TankLib run). Scripts: E:/Overwatch Archive/research/moira/kscripts/sounds/
+# (voiceset_moira.py, moira_voice.py, moira_voice_gen.py, which writes this file; Widowmaker's voice pipeline retargeted);
+# data: research/moira/work_assets/voiceset_017B.05F.json and stim078.json, research/moira/sounds/voice_lines.json.
+# Her sound effects are in moira_sfx.txt.
+
+# ===== Voice (HeroVoice/Moira): the voice set 017B.05F's lines by moment (342 stimuli, 1016 lines; from moira_voice.py:
+# each line's 0B2, stimulus, weight and decoded criteria; files from DataTool's extract-hero-voice --subtitles-with-sounds,
+# in research/moira/extract). w = the line's weight. Lines with criteria are left out, as Widowmaker's are (hero interactions,
+# skins, maps, Overwatch Classic, scripted moments: counted per moment), except 'NOT ScriptedEvent 191E', treated as
+# always true (kiriko-voice.md).
+# Stimulus numbers (the .078): priority, radius m, volume dB, interrupt, cooldown s (m_A73F2EBE-m_DD27AC95 read as min-max,
+# M); Voice.java's table takes priority, cooldown and interrupt.
+# Ult lines (Coalescence): her own copy 1855 is what she says for herself; allies hear 08D8, enemies 08D7 (STU_37D754C8
+# keys F1AC / F1AB / F1AA, as Widowmaker's 0067 #210).
+# Not mapped: the shared 545C's 183F / 1840 / 1841 / 1849 / 184A (set into variables by the shared ult-line graph, not hers),
+# 09BE (52E2 #511, with effect 21EA: Stadium / legacy, L), the Voicelines (the wheel's sprays of lines), the match / objective / PvE lines.
+# Elimination 0008: 16 files; prio 70, 30 m, +2 dB, interrupt 0, cooldown 15-15 s; left out: 17 a hero interaction, 4 a scripted condition
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/000000046692.0B2-As expected.ogg | w=0.05
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/00000004672E.0B2-(Irish)_ That's that.ogg | w=0.05
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/00000004686F.0B2-(Irish)_ Your song has played.ogg | w=0.05
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/0000000468DA.0B2-Thank you for your contributions.ogg | w=0.05
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/000000063373.0B2-A meager sacrifice.ogg | w=1
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/000000063381.0B2-Your resilience is lacking.ogg | w=1
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/00000006337B.0B2-Unremarkable.ogg | w=1
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/00000006337C.0B2-Such is the price of progress.ogg | w=1
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/00000006337D.0B2-(Irish)_ Wasted effort.ogg | w=1
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/00000006337F.0B2-A time to heal, and a time to kill.ogg | w=1
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/000000063378.0B2-(Irish)_ It is done.ogg | w=1
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/00000006337A.0B2-Fall in vain.ogg | w=1
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/000000063383.0B2-Nothing remains.ogg | w=1
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/000000063384.0B2-That will be all.ogg | w=1
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/000000063385.0B2-It's settled.ogg | w=1
+moira.voice.elimination = ../../research/moira/extract/HeroVoice/Moira/Elimination/000000063386.0B2-(Irish)_ Fool.ogg | w=1
+# Multikill 00C9: 2 files; prio 70, 35 m, +2 dB, interrupt 0, cooldown 15-20 s; left out: 1 HeroOnTeam
+moira.voice.multikill = ../../research/moira/extract/HeroVoice/Moira/Multikill/00000006338E.0B2-All your might will not stop me.ogg | w=1
+moira.voice.multikill = ../../research/moira/extract/HeroVoice/Moira/Multikill/00000006338F.0B2-Nuisances, and nothing more.ogg | w=1
+# MeleeEnemyKilledRemark 0032 (an enemy killed in melee range): 4 files; prio 65, 30 m, +2 dB, interrupt 0, cooldown 10-14 s; left out: 5 a hero interaction
+moira.voice.melee_kill = ../../research/moira/extract/HeroVoice/Moira/MeleeEnemyKilledRemark/000000063389.0B2-Down.ogg | w=1
+moira.voice.melee_kill = ../../research/moira/extract/HeroVoice/Moira/MeleeEnemyKilledRemark/00000006338B.0B2-Subdued.ogg | w=1
+moira.voice.melee_kill = ../../research/moira/extract/HeroVoice/Moira/MeleeEnemyKilledRemark/000000063388.0B2-Hmph. Arrogance.ogg | w=1
+moira.voice.melee_kill = ../../research/moira/extract/HeroVoice/Moira/MeleeEnemyKilledRemark/00000006338D.0B2-Reckless disregard for life and limb.ogg | w=1
+# On Fire 0583: 4 files; prio 60, 35 m, +2 dB, interrupt 0, cooldown 2-5 s; left out: 3 Overwatch Classic only
+moira.voice.on_fire = ../../research/moira/extract/HeroVoice/Moira/OnFire/0000000466A4.0B2-I will not be denied!.ogg | w=0.1
+moira.voice.on_fire = ../../research/moira/extract/HeroVoice/Moira/OnFire/000000064449.0B2-(laughs) My power emanates!.ogg | w=1
+moira.voice.on_fire = ../../research/moira/extract/HeroVoice/Moira/OnFire/0000000633BB.0B2-Unassailable prowess!.ogg | w=1
+moira.voice.on_fire = ../../research/moira/extract/HeroVoice/Moira/OnFire/0000000633BC.0B2-(Irish)_ I cannot be matched!.ogg | w=0.3
+# Respawn 002C: 9 files; prio 40, 35 m, +0 dB, interrupt 0, cooldown 15-15 s; left out: 7 Overwatch Classic only, 1 a scripted condition
+moira.voice.respawn = ../../research/moira/extract/HeroVoice/Moira/Respawn/0000000466F4.0B2-The process begins again.ogg | w=0.1
+moira.voice.respawn = ../../research/moira/extract/HeroVoice/Moira/Respawn/0000000633D3.0B2-Bothersome.ogg | w=1
+moira.voice.respawn = ../../research/moira/extract/HeroVoice/Moira/Respawn/0000000633D4.0B2-Great minds are always persecuted.ogg | w=1
+moira.voice.respawn = ../../research/moira/extract/HeroVoice/Moira/Respawn/0000000633D5.0B2-Now, to start anew.ogg | w=1
+moira.voice.respawn = ../../research/moira/extract/HeroVoice/Moira/Respawn/0000000633D6.0B2-Progress is seldom won with ease.ogg | w=1
+moira.voice.respawn = ../../research/moira/extract/HeroVoice/Moira/Respawn/0000000633CF.0B2-I've dealt with cynics before.ogg | w=1
+moira.voice.respawn = ../../research/moira/extract/HeroVoice/Moira/Respawn/0000000633D0.0B2-No opposition is insurmountable.ogg | w=1
+moira.voice.respawn = ../../research/moira/extract/HeroVoice/Moira/Respawn/0000000633D1.0B2-Time again to try again.ogg | w=1
+moira.voice.respawn = ../../research/moira/extract/HeroVoice/Moira/Respawn/0000000633D2.0B2-Evolution is a painful path to walk.ogg | w=1
+# Melee shout 0023 (the shared melee VoiceStimulus): 9 files; prio 35, 35 m, +0 dB, interrupt 0, cooldown 0.5-0.5 s
+moira.voice.melee = ../../research/moira/extract/HeroVoice/Moira/Melee/0000000466A7.0B2-(shouts).ogg | w=0.7
+moira.voice.melee = ../../research/moira/extract/HeroVoice/Moira/Melee/0000000466BE.0B2-(shouts).ogg | w=0.7
+moira.voice.melee = ../../research/moira/extract/HeroVoice/Moira/Melee/0000000466BA.0B2-(shouts).ogg | w=0.7
+moira.voice.melee = ../../research/moira/extract/HeroVoice/Moira/Melee/0000000466BD.0B2-(shouts).ogg | w=0.7
+moira.voice.melee = ../../research/moira/extract/HeroVoice/Moira/Melee/0000000466BB.0B2-(shouts).ogg | w=0.7
+moira.voice.melee = ../../research/moira/extract/HeroVoice/Moira/Melee/0000000466BC.0B2-(shouts).ogg | w=0.7
+moira.voice.melee = ../../research/moira/extract/HeroVoice/Moira/Melee/000000067F4C.0B2-(shouts).ogg | w=1
+moira.voice.melee = ../../research/moira/extract/HeroVoice/Moira/Melee/000000067F4B.0B2-(shouts).ogg | w=1
+moira.voice.melee = ../../research/moira/extract/HeroVoice/Moira/Melee/000000067F4D.0B2-(shouts).ogg | w=1
+# Hero select 002B: 1 files; prio 100, 35 m, +0 dB, interrupt 0, cooldown 1-1 s; left out: 1 Overwatch Classic only
+moira.voice.select = ../../research/moira/extract/HeroVoice/Moira/HeroSelect/0000000633A6.0B2-Humanity is shackled. I will find the key.ogg | w=1
+# Death 0001: 6 files; prio 90, 60 m, +2 dB, interrupt 0, cooldown 2-5 s
+moira.voice.death = ../../research/moira/extract/HeroVoice/Moira/Death/000000043B47.0B2-(dying sounds).ogg | w=1
+moira.voice.death = ../../research/moira/extract/HeroVoice/Moira/Death/000000043B46.0B2-(dying sounds).ogg | w=1
+moira.voice.death = ../../research/moira/extract/HeroVoice/Moira/Death/000000043B59.0B2-(dying sounds).ogg | w=1
+moira.voice.death = ../../research/moira/extract/HeroVoice/Moira/Death/000000043B5A.0B2-(dying sounds).ogg | w=1
+moira.voice.death = ../../research/moira/extract/HeroVoice/Moira/Death/000000043B44.0B2-(dying sounds).ogg | w=1
+moira.voice.death = ../../research/moira/extract/HeroVoice/Moira/Death/000000043B45.0B2-(dying sounds).ogg | w=1
+# Pain 0003 / 0004: 19 files; prio 40, 35 m, -3 dB, interrupt 0, cooldown 1-2.5 s
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B50.0B2-(grunts).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B4F.0B2-(grunts).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B48.0B2-(grunts).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B4E.0B2-(grunts).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B49.0B2-(grunts).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B4D.0B2-(grunts).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B4A.0B2-(grunts).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B4C.0B2-(grunts).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B4B.0B2-(grunts).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B74.0B2-(painful grunt).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B67.0B2-(painful grunt).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B51.0B2-(painful grunt).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B58.0B2-(painful grunt).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B52.0B2-(painful grunt).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B57.0B2-(painful grunt).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B53.0B2-(painful grunt).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B56.0B2-(painful grunt).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B54.0B2-(painful grunt).ogg | w=1
+moira.voice.pain = ../../research/moira/extract/HeroVoice/Moira/Pain/000000043B55.0B2-(painful grunt).ogg | w=1
+# Resurrected 005A (what she says when a Mercy brings her back): 1 files; prio 75, 35 m, +0 dB, interrupt 0, cooldown 10-10 s
+moira.voice.resurrected = ../../research/moira/extract/HeroVoice/Moira/Resurrected/000000046674.0B2-Curious.ogg | w=1
+# Ultimate/Ready 02E7 (the wheel line): 2 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
+moira.voice.ult_ready = ../../research/moira/extract/HeroVoice/Moira/Ultimate/Ready/0000000463E3.0B2-My ultimate is ready to be unleashed!.ogg | w=1
+moira.voice.ult_ready = ../../research/moira/extract/HeroVoice/Moira/Ultimate/Ready/0000000463E4.0B2-I am ready to unleash coalescence.ogg | w=1
+# Ultimate/Charging 0574: 2 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
+moira.voice.call_ult_charging = ../../research/moira/extract/HeroVoice/Moira/Ultimate/Charging/0000000463E1.0B2-My ultimate ability is charging.ogg | w=1
+moira.voice.call_ult_charging = ../../research/moira/extract/HeroVoice/Moira/Ultimate/Charging/0000000463E2.0B2-Coalescence is charging.ogg | w=1
+# Ultimate/AlmostReady 05A7: 2 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
+moira.voice.call_ult_almost = ../../research/moira/extract/HeroVoice/Moira/Ultimate/AlmostReady/0000000463DF.0B2-My ultimate is almost charged!.ogg | w=1
+moira.voice.call_ult_almost = ../../research/moira/extract/HeroVoice/Moira/Ultimate/AlmostReady/0000000463E0.0B2-Coalescence is almost ready!.ogg | w=1
+# Hello 01CF: 7 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
+moira.voice.call_hello = ../../research/moira/extract/HeroVoice/Moira/Hello/000000046405.0B2-Hello.ogg | w=1
+moira.voice.call_hello = ../../research/moira/extract/HeroVoice/Moira/Hello/000000046406.0B2-Greetings.ogg | w=1
+moira.voice.call_hello = ../../research/moira/extract/HeroVoice/Moira/Hello/0000000463C7.0B2-Hello there.ogg | w=1
+moira.voice.call_hello = ../../research/moira/extract/HeroVoice/Moira/Hello/00000006444A.0B2-(Irish)_ Hello.ogg | w=1
+moira.voice.call_hello = ../../research/moira/extract/HeroVoice/Moira/Hello/000000064423.0B2-_Hi._.ogg | w=0.1
+moira.voice.call_hello = ../../research/moira/extract/HeroVoice/Moira/Hello/000000064424.0B2-Hello.ogg | w=1
+moira.voice.call_hello = ../../research/moira/extract/HeroVoice/Moira/Hello/000000064439.0B2-Hello, there.ogg | w=1
+# Thanks 01D0: 7 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
+moira.voice.call_thanks = ../../research/moira/extract/HeroVoice/Moira/Thanks/0000000463DD.0B2-Thank you.ogg | w=1
+moira.voice.call_thanks = ../../research/moira/extract/HeroVoice/Moira/Thanks/0000000463DE.0B2-You have my thanks.ogg | w=1
+moira.voice.call_thanks = ../../research/moira/extract/HeroVoice/Moira/Thanks/0000000463B9.0B2-Much obliged.ogg | w=1
+moira.voice.call_thanks = ../../research/moira/extract/HeroVoice/Moira/Thanks/000000046734.0B2-(Irish)_ Thanks.ogg | w=1
+moira.voice.call_thanks = ../../research/moira/extract/HeroVoice/Moira/Thanks/00000006442F.0B2-Many thanks.ogg | w=1
+moira.voice.call_thanks = ../../research/moira/extract/HeroVoice/Moira/Thanks/00000006442B.0B2-Thank you.ogg | w=1
+moira.voice.call_thanks = ../../research/moira/extract/HeroVoice/Moira/Thanks/000000064440.0B2-(Irish)_ Thanks.ogg | w=1
+# Sorry 05E1: 2 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
+moira.voice.call_sorry = ../../research/moira/extract/HeroVoice/Moira/Sorry/0000000463BE.0B2-I am sorry.ogg | w=1
+moira.voice.call_sorry = ../../research/moira/extract/HeroVoice/Moira/Sorry/0000000463BF.0B2-My apologies.ogg | w=1
+# No 01D2: 1 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
+moira.voice.call_no = ../../research/moira/extract/HeroVoice/Moira/No/0000000463E9.0B2-No.ogg | w=1
+# GroupUp 02C6: 5 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
+moira.voice.call_group_up = ../../research/moira/extract/HeroVoice/Moira/GroupUp/000000046404.0B2-Group up with me.ogg | w=1
+moira.voice.call_group_up = ../../research/moira/extract/HeroVoice/Moira/GroupUp/0000000463CD.0B2-Group up!.ogg | w=1
+moira.voice.call_group_up = ../../research/moira/extract/HeroVoice/Moira/GroupUp/0000000463C6.0B2-Join with me.ogg | w=1
+moira.voice.call_group_up = ../../research/moira/extract/HeroVoice/Moira/GroupUp/00000006443A.0B2-Come to me.ogg | w=1
+moira.voice.call_group_up = ../../research/moira/extract/HeroVoice/Moira/GroupUp/000000064438.0B2-Join me.ogg | w=1
+# AssistanceRequired 0427: 2 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
+moira.voice.call_need_help = ../../research/moira/extract/HeroVoice/Moira/AssistanceRequired/000000045B0C.0B2-I need assistance!.ogg | w=1
+moira.voice.call_need_help = ../../research/moira/extract/HeroVoice/Moira/AssistanceRequired/000000045B0D.0B2-Help me!.ogg | w=1
+# Healing 0045: 2 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
+moira.voice.call_need_healing = ../../research/moira/extract/HeroVoice/Moira/Healing/0000000463D2.0B2-I need healing.ogg | w=1
+moira.voice.call_need_healing = ../../research/moira/extract/HeroVoice/Moira/Healing/0000000463CB.0B2-I require healing.ogg | w=1
+# ping 11D9: 1 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
+moira.voice.ping = ../../research/moira/extract/HeroVoice/Moira/Unknown/11D9.078/000000064433.0B2-Over there!.ogg | w=1
+# ping warning 11DA: 3 files; prio 70, 75 m, +3 dB, interrupt 1, cooldown 3-3 s
+moira.voice.ping_warning = ../../research/moira/extract/HeroVoice/Moira/Unknown/11DA.078/000000064441.0B2-Be cautious!.ogg | w=1
+moira.voice.ping_warning = ../../research/moira/extract/HeroVoice/Moira/Unknown/11DA.078/000000064442.0B2-Take caution!.ogg | w=1
+moira.voice.ping_warning = ../../research/moira/extract/HeroVoice/Moira/Unknown/11DA.078/000000064447.0B2-Keep watch!.ogg | w=1
+# ping enemy 1117: 6 files; prio 70, 75 m, +3 dB, interrupt 1, cooldown 3-3 s
+moira.voice.ping_enemy = ../../research/moira/extract/HeroVoice/Moira/Unknown/1117.078/000000063370.0B2-There's a test subject.ogg | w=1
+moira.voice.ping_enemy = ../../research/moira/extract/HeroVoice/Moira/Unknown/1117.078/000000063371.0B2-Enemy located.ogg | w=1
+moira.voice.ping_enemy = ../../research/moira/extract/HeroVoice/Moira/Unknown/1117.078/000000063372.0B2-I see a hostile!.ogg | w=1
+moira.voice.ping_enemy = ../../research/moira/extract/HeroVoice/Moira/Unknown/1117.078/000000061570.0B2-Enemy here!.ogg | w=1
+moira.voice.ping_enemy = ../../research/moira/extract/HeroVoice/Moira/Unknown/1117.078/00000006154C.0B2-There's an enemy here!.ogg | w=1
+moira.voice.ping_enemy = ../../research/moira/extract/HeroVoice/Moira/Unknown/1117.078/000000061528.0B2-Enemy over here!.ogg | w=1
+# DamageBoosted 00CC (what she says when a Mercy boosts her): 4 files; prio 60, 35 m, +0 dB, interrupt 0, cooldown 30-30 s
+moira.voice.damage_boosted = ../../research/moira/extract/HeroVoice/Moira/DamageBoosted/000000045B1D.0B2-My power grows!.ogg | w=1
+moira.voice.damage_boosted = ../../research/moira/extract/HeroVoice/Moira/DamageBoosted/00000004664B.0B2-I am optimized!.ogg | w=1
+moira.voice.damage_boosted = ../../research/moira/extract/HeroVoice/Moira/DamageBoosted/0000000466CF.0B2-A welcome improvement.ogg | w=1
+moira.voice.damage_boosted = ../../research/moira/extract/HeroVoice/Moira/DamageBoosted/0000000468D3.0B2-Giorraíonn beirt bóthar.ogg | w=1
+# NanoBoosted 05E2 (what she says when an Ana nanos her): 2 files; prio 95, 80 m, +3 dB, interrupt 1, cooldown 2-2 s
+moira.voice.nano_boosted = ../../research/moira/extract/HeroVoice/Moira/NanoBoosted/0000000633B9.0B2-(Irish)_ Witness my power!.ogg | w=1
+moira.voice.nano_boosted = ../../research/moira/extract/HeroVoice/Moira/NanoBoosted/0000000633BA.0B2-Sublime lethality!.ogg | w=1
+# Biotic Grasp heal 08D3 ('Mending you' / 'Reforming you'; 0F76 #1064, on the healed ally, H): 16 files; prio 60, 35 m, +0 dB, interrupt 0, cooldown 15-20 s
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/000000046667.0B2-Your injuries are fascinating.ogg | w=0.1
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633CB.0B2-(Irish)_ At your service.ogg | w=0.5
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633CD.0B2-Eyes open, now.ogg | w=1
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633CE.0B2-Mending you.ogg | w=1
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633CC.0B2-Lending a hand.ogg | w=1
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633C0.0B2-You're broken. May I_.ogg | w=1
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633C1.0B2-No wound is truly mortal.ogg | w=0.3
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633C2.0B2-(Irish)_ For you.ogg | w=0.5
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633C3.0B2-Reforming you.ogg | w=1
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633C4.0B2-You need only ask for my help.ogg | w=0.5
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633C5.0B2-(Irish)_ There, there.ogg | w=1
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633C6.0B2-Such grievous wounds.ogg | w=1
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633C7.0B2-Repairing your cellular makeup.ogg | w=1
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633C8.0B2-Enhancing your vitals.ogg | w=1
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633C9.0B2-You will be renewed.ogg | w=1
+moira.voice.heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D3.078/0000000633CA.0B2-What is it now_.ogg | w=1
+# Biotic Grasp damage beam 08D4 ('Your strength becomes mine' / 'Atrophy'; 0F76 #411, H id / M when): 17 files; prio 60, 35 m, +0 dB, interrupt 0, cooldown 10-20 s
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/000000063369.0B2-You're slipping away.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/000000063359.0B2-Atrophy.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/00000006335A.0B2-Your fate is in my grasp.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/00000006335B.0B2-Unravel.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/00000006335C.0B2-Your strength becomes mine.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/00000006335D.0B2-Succumb to your end.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/00000006335E.0B2-Helpless. Weak.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/00000006335F.0B2-Can you feel this_.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/000000063360.0B2-(Irish)_ Give me your power.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/000000063361.0B2-Let go.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/000000063362.0B2-You will be unwound.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/000000063363.0B2-(Irish)_ The grave awaits.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/000000063364.0B2-Give yourself to me.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/000000063365.0B2-I can taste your weakness.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/000000063366.0B2-Languish and despair.ogg | w=1
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/000000063367.0B2-(Irish)_ More... I need more.ogg | w=0.2
+moira.voice.grasp_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D4.078/000000063368.0B2-(laughs).ogg | w=1
+# Biotic energy empty 0963 ('Need a moment to recharge'; 0F76 #654, H id / M when): 3 files; prio 60, 35 m, +0 dB, interrupt 0, cooldown 30-30 s
+moira.voice.energy_empty = ../../research/moira/extract/HeroVoice/Moira/Unknown/963.078/0000000633BD.0B2-I cannot heal you yet.ogg | w=1
+moira.voice.energy_empty = ../../research/moira/extract/HeroVoice/Moira/Unknown/963.078/0000000633BE.0B2-Need a moment to recharge.ogg | w=1
+moira.voice.energy_empty = ../../research/moira/extract/HeroVoice/Moira/Unknown/963.078/0000000633BF.0B2-I must recharge. Hold on.ogg | w=1
+# Heal orb thrown 08DC ('Be nourished' / 'Receive my aid'; 10E4 #231, H): 5 files; prio 60, 35 m, +0 dB, interrupt 0, cooldown 10-10 s
+moira.voice.orb_heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8DC.078/00000006334D.0B2-Be nourished.ogg | w=1
+moira.voice.orb_heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8DC.078/00000006334E.0B2-I offer something more.ogg | w=1
+moira.voice.orb_heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8DC.078/00000006334F.0B2-A sip for the parched.ogg | w=1
+moira.voice.orb_heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8DC.078/000000063350.0B2-A cure for all that ails.ogg | w=1
+moira.voice.orb_heal = ../../research/moira/extract/HeroVoice/Moira/Unknown/8DC.078/000000063351.0B2-Receive my aid.ogg | w=1
+# Damage orb thrown 08D5 ('Pain is inevitable' / 'A taste of poison'; 10E4 #219, H): 6 files; prio 60, 35 m, +0 dB, interrupt 0, cooldown 10-10 s
+moira.voice.orb_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D5.078/000000063344.0B2-Misery made manifest.ogg | w=1
+moira.voice.orb_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D5.078/000000063345.0B2-Pain is inevitable.ogg | w=1
+moira.voice.orb_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D5.078/000000063346.0B2-A taste of poison.ogg | w=1
+moira.voice.orb_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D5.078/000000063347.0B2-Your end is within my reach.ogg | w=1
+moira.voice.orb_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D5.078/000000063348.0B2-(Irish)_ Wither away.ogg | w=1
+moira.voice.orb_damage = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D5.078/000000063349.0B2-You cannot escape me.ogg | w=1
+# Biotic Orb kill 0925 ('Mind your surroundings'; 10E4 #353 game message 1B27 key 278A, M): 4 files; prio 60, 35 m, +0 dB, interrupt 0, cooldown 10-10 s; left out: 2 a scripted condition, 1 a hero interaction
+moira.voice.orb_kill = ../../research/moira/extract/HeroVoice/Moira/Unknown/925.078/000000046643.0B2-Effective positioning.ogg | w=0.05
+moira.voice.orb_kill = ../../research/moira/extract/HeroVoice/Moira/Unknown/925.078/000000046642.0B2-Right where I wanted you.ogg | w=0.05
+moira.voice.orb_kill = ../../research/moira/extract/HeroVoice/Moira/Unknown/925.078/00000004663F.0B2-Perhaps next time you should not stand in the way of the orb.ogg | w=0.05
+moira.voice.orb_kill = ../../research/moira/extract/HeroVoice/Moira/Unknown/925.078/00000006334C.0B2-Mind your surroundings.ogg | w=1
+# Fade 08D6 ('(Fade)' / 'Fading'; pet graph 1154 #217, 0.1 s in, H): 6 files; prio 60, 35 m, +0 dB, interrupt 0, cooldown 20-20 s
+moira.voice.fade = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D6.078/00000004666C.0B2-(Fade).ogg | w=1
+moira.voice.fade = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D6.078/00000004664A.0B2-(Fade).ogg | w=1
+moira.voice.fade = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D6.078/000000046649.0B2-(Fade).ogg | w=1
+moira.voice.fade = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D6.078/00000006339E.0B2-Fading.ogg | w=0.1
+moira.voice.fade = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D6.078/00000006339F.0B2-Like shadow.ogg | w=0.1
+moira.voice.fade = ../../research/moira/extract/HeroVoice/Moira/Unknown/8D6.078/0000000633A0.0B2-Obscured.ogg | w=0.1
+# Coalescence, her own copy 1855 ('Surrender to my will!'; key F1AC, the own key, H): 1 files; prio 95, 80 m, +8 dB, interrupt 0, cooldown 1-1 s; left out: 1 a skin / celebration
+moira.voice.ultimate = ../../research/moira/extract/HeroVoice/Moira/Ultimate/00000006984E.0B2-Surrender to my will!.ogg | w=1
+# Coalescence line, allies 08D8 ('Surrender to my will!'; key F1AB, the friendly key, H): 1 files; prio 95, 60 m, +6 dB, interrupt 0, cooldown 1-1 s; left out: 1 a skin / celebration
+moira.ult.friendly = ../../research/moira/extract/HeroVoice/Moira/Ultimate/000000046636.0B2-Surrender to my will!.ogg | w=1
+# Coalescence line, enemies 08D7 ('(Irish) Submit to my will!'; key F1AA, H): 1 files; prio 95, 80 m, +8 dB, interrupt 0, cooldown 1-1 s; left out: 1 a skin / celebration
+moira.ult.enemy = ../../research/moira/extract/HeroVoice/Moira/Ultimate/000000046866.0B2-(Irish)_ Submit to my will!.ogg | w=1
+# GOOD JOB (the wheel key's tap): as Widowmaker's, ours are her Teammate/KillSeen 001B lines (a teammate's kill seen) with
+#  no criteria.
+moira.voice.call_good_job = ../../research/moira/extract/HeroVoice/Moira/Teammate/KillSeen/0000000633A3.0B2-Your actions are… satisfactory.ogg | w=1
+moira.voice.call_good_job = ../../research/moira/extract/HeroVoice/Moira/Teammate/KillSeen/0000000633A4.0B2-Your assistance is appreciated.ogg | w=1
+# Voice subtitles: one per event (its lines vary); ours describe the moment, quoting a line where the pool says one thing.
+$moira.voice.elimination = Moira remarks on a takedown
+$moira.voice.multikill = Moira remarks on a multikill
+$moira.voice.melee_kill = Moira remarks on a melee kill
+$moira.voice.on_fire = Moira is on fire
+$moira.voice.respawn = Moira is back
+$moira.voice.melee = Moira shouts
+$moira.voice.select = Moira: Science will reveal the truth
+$moira.voice.death = Moira dies
+$moira.voice.pain = Moira grunts
+$moira.voice.resurrected = Moira: Curious
+$moira.voice.ult_ready = Moira: My ultimate is ready to be unleashed
+$moira.voice.call_ult_charging = Moira: My ultimate is charging
+$moira.voice.call_ult_almost = Moira: My ultimate is almost ready
+$moira.voice.call_hello = Moira: Hello
+$moira.voice.call_thanks = Moira: Thank you
+$moira.voice.call_sorry = Moira: Sorry
+$moira.voice.call_no = Moira: No
+$moira.voice.call_group_up = Moira: Group up
+$moira.voice.call_need_help = Moira: I need assistance
+$moira.voice.call_need_healing = Moira: I need healing
+$moira.voice.ping = Moira: Over there
+$moira.voice.ping_warning = Moira: Watch here
+$moira.voice.ping_enemy = Moira: Enemy here
+$moira.voice.damage_boosted = Moira is damage boosted
+$moira.voice.nano_boosted = Moira is nano boosted
+$moira.voice.heal = Moira: Mending you
+$moira.voice.grasp_damage = Moira: Your strength becomes mine
+$moira.voice.energy_empty = Moira: Need a moment to recharge
+$moira.voice.orb_heal = Moira: Be nourished
+$moira.voice.orb_damage = Moira: Pain is inevitable
+$moira.voice.orb_kill = Moira: Mind your surroundings
+$moira.voice.fade = Moira fades
+$moira.voice.ultimate = Moira: Surrender to my will!
+$moira.voice.call_good_job = Moira compliments a teammate
+$moira.ult.friendly = Moira: Surrender to my will!
+$moira.ult.enemy = Moira: Submit to my will!

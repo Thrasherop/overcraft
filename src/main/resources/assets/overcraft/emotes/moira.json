@@ -1,0 +1,845 @@
+{
+ "hero": "moira",
+ "source": "game data via TankLib (tools/emote_data.py)",
+ "emotes": {
+  "made_my_night": {
+   "clips": {
+    "emote_made_my_night_1": {
+     "id": "1B158",
+     "duration": 7.2,
+     "bones": 226,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "1011B",
+       "at": 0.0,
+       "duration": 7.2,
+       "hardpoint": "00A4"
+      },
+      {
+       "sound": "102B3",
+       "at": 0.0,
+       "duration": 7.2,
+       "hardpoint": "00A4"
+      },
+      {
+       "sound": "103C4",
+       "at": 2.8,
+       "duration": 0.0,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_made_my_night_2": {
+     "id": "1B159",
+     "duration": 1.8333,
+     "bones": 226,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "1012C",
+       "at": 0.0,
+       "duration": 1.8333,
+       "hardpoint": "00A4"
+      },
+      {
+       "sound": "102B2",
+       "at": 0.0,
+       "duration": 1.8333,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_made_my_night_3": {
+     "id": "1B45A",
+     "duration": 0.4,
+     "bones": 83,
+     "folder": "4",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "4446",
+       "at": 0.0333,
+       "duration": 0.0,
+       "hardpoint": "0144"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "listen_up": {
+   "clips": {
+    "emote_listen_up_1": {
+     "id": "184FC",
+     "duration": 3.4667,
+     "bones": 168,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "E548",
+       "at": 0.0,
+       "duration": 3.4667,
+       "hardpoint": "00A4"
+      },
+      {
+       "sound": "E549",
+       "at": 0.1116,
+       "duration": 3.355,
+       "hardpoint": "00A4"
+      },
+      {
+       "sound": "E54A",
+       "at": 0.0,
+       "duration": 3.4667,
+       "hardpoint": "00A4"
+      },
+      {
+       "sound": "E54B",
+       "at": 0.1119,
+       "duration": 3.3548,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_listen_up_2": {
+     "id": "178AD",
+     "duration": 0.3,
+     "bones": 0,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_listen_up_3": {
+     "id": "12625",
+     "duration": 0.3333,
+     "bones": 125,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_listen_up_4": {
+     "id": "12638",
+     "duration": 0.3333,
+     "bones": 43,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "mic_drop": {
+   "clips": {
+    "emote_mic_drop_1": {
+     "id": "15C88",
+     "duration": 2.3333,
+     "bones": 224,
+     "folder": "0",
+     "spawns": [
+      {
+       "model": "1A146",
+       "entity": "6A10",
+       "hardpoint": "000B",
+       "start": 0.0,
+       "duration": 0.9333,
+       "clip": null,
+       "falls": true
+      }
+     ],
+     "events": [
+      {
+       "sound": "DA44",
+       "at": 0.9333,
+       "duration": 0.0,
+       "hardpoint": "00A4"
+      },
+      {
+       "sound": "DA4F",
+       "at": 0.101,
+       "duration": 2.0667,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "geosets": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+     ],
+     "skeleton": "hers"
+    },
+    "emote_mic_drop_2": {
+     "id": "12625",
+     "duration": 0.3333,
+     "bones": 125,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_mic_drop_3": {
+     "id": "12638",
+     "duration": 0.3333,
+     "bones": 43,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "salty": {
+   "clips": {
+    "emote_salty_1": {
+     "id": "18C94",
+     "duration": 2.3667,
+     "bones": 213,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "EEA6",
+       "at": 0.0256,
+       "duration": 2.3411,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_salty_2": {
+     "id": "178AD",
+     "duration": 0.3,
+     "bones": 0,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_salty_3": {
+     "id": "12625",
+     "duration": 0.3333,
+     "bones": 125,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_salty_4": {
+     "id": "12638",
+     "duration": 0.3333,
+     "bones": 43,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "dance": {
+   "clips": {
+    "emote_dance_1": {
+     "id": "5308",
+     "duration": 1.7333,
+     "bones": 229,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "4445",
+       "at": 1.3174,
+       "duration": 0.0,
+       "hardpoint": "0010"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_dance_2": {
+     "id": "54E8",
+     "duration": 6.7,
+     "bones": 229,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "43F4",
+       "at": 0.1063,
+       "duration": 0.0,
+       "hardpoint": "0010"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_dance_3": {
+     "id": "47C2",
+     "duration": 0.4,
+     "bones": 83,
+     "folder": "4",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "4446",
+       "at": 0.0333,
+       "duration": 0.0,
+       "hardpoint": "0144"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_dance_4": {
+     "id": "47DA",
+     "duration": 1.3667,
+     "bones": 61,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "boo": {
+   "clips": {
+    "emote_boo_1": {
+     "id": "9F5B",
+     "duration": 7.0,
+     "bones": 226,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "81C0",
+       "at": 2.4667,
+       "duration": 4.0455,
+       "hardpoint": "00A4"
+      },
+      {
+       "sound": "81C2",
+       "at": 2.8266,
+       "duration": 3.301,
+       "hardpoint": "00A4"
+      },
+      {
+       "voice": "1093",
+       "at": 3.4042
+      },
+      {
+       "voice": "12F5",
+       "at": 2.7401
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_boo_2": {
+     "id": "47DA",
+     "duration": 1.3667,
+     "bones": 61,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "at_your_service": {
+   "clips": {
+    "emote_at_your_service_1": {
+     "id": "4C77",
+     "duration": 4.3,
+     "bones": 231,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "44D8",
+       "at": 0.4,
+       "duration": 0.0,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_at_your_service_2": {
+     "id": "47DA",
+     "duration": 1.3667,
+     "bones": 61,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "come_here": {
+   "clips": {
+    "emote_come_here_1": {
+     "id": "4CC1",
+     "duration": 4.6667,
+     "bones": 231,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "44DB",
+       "at": 0.4264,
+       "duration": 0.0,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_come_here_2": {
+     "id": "47DA",
+     "duration": 1.3667,
+     "bones": 61,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "facepalm": {
+   "clips": {
+    "emote_facepalm_1": {
+     "id": "4F66",
+     "duration": 5.2667,
+     "bones": 231,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "4445",
+       "at": 0.6134,
+       "duration": 0.0,
+       "hardpoint": "0144"
+      },
+      {
+       "voice": "16E3",
+       "at": 0.4
+      },
+      {
+       "voice": "16E4",
+       "at": 3.3333
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_facepalm_2": {
+     "id": "75E7",
+     "duration": 0.0333,
+     "bones": 41,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "prop"
+    },
+    "emote_facepalm_3": {
+     "id": "47DA",
+     "duration": 1.3667,
+     "bones": 61,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "give_and_take": {
+   "clips": {
+    "emote_give_and_take_1": {
+     "id": "4D15",
+     "duration": 5.0,
+     "bones": 231,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "44D6",
+       "at": 0.5667,
+       "duration": 4.4333,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_give_and_take_2": {
+     "id": "47DA",
+     "duration": 1.3667,
+     "bones": 61,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "heroic": {
+   "clips": {
+    "emote_heroic_1": {
+     "id": "47C5",
+     "duration": 0.0667,
+     "bones": 152,
+     "folder": "0",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "preview": true,
+     "skeleton": "hers"
+    },
+    "emote_heroic_2": {
+     "id": "4C6A",
+     "duration": 3.5,
+     "bones": 231,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "44D3",
+       "at": 0.6,
+       "duration": 2.9,
+       "hardpoint": "00A4"
+      },
+      {
+       "sound": "44D2",
+       "at": 2.0333,
+       "duration": 1.4667,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_heroic_3": {
+     "id": "47D8",
+     "duration": 1.1667,
+     "bones": 152,
+     "folder": "0",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "preview": true,
+     "skeleton": "hers"
+    },
+    "emote_heroic_4": {
+     "id": "4BC1",
+     "duration": 4.8333,
+     "bones": 81,
+     "folder": "0",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "preview": true,
+     "skeleton": "hers"
+    },
+    "emote_heroic_5": {
+     "id": "47C2",
+     "duration": 0.4,
+     "bones": 83,
+     "folder": "4",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "4446",
+       "at": 0.0333,
+       "duration": 0.0,
+       "hardpoint": "0144"
+      }
+     ],
+     "stow": [],
+     "preview": true,
+     "skeleton": "hers"
+    },
+    "emote_heroic_6": {
+     "id": "4B51",
+     "duration": 1.8333,
+     "bones": 64,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "preview": true,
+     "skeleton": "hers"
+    },
+    "emote_heroic_7": {
+     "id": "47DA",
+     "duration": 1.3667,
+     "bones": 61,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "how_amusing": {
+   "clips": {
+    "emote_how_amusing_1": {
+     "id": "4C0D",
+     "duration": 3.9667,
+     "bones": 231,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "voice": "6A1",
+       "at": 0.0333
+      },
+      {
+       "sound": "44D8",
+       "at": 0.4333,
+       "duration": 0.0,
+       "hardpoint": "00A4"
+      },
+      {
+       "sound": "44DB",
+       "at": 1.3667,
+       "duration": 0.0,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_how_amusing_2": {
+     "id": "47DA",
+     "duration": 1.3667,
+     "bones": 61,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "waiting": {
+   "clips": {
+    "emote_waiting_1": {
+     "id": "4D12",
+     "duration": 1.6667,
+     "bones": 231,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "44D3",
+       "at": 0.4,
+       "duration": 1.2667,
+       "hardpoint": "00A4"
+      },
+      {
+       "sound": "966E",
+       "at": 0.558,
+       "duration": 1.0753,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_waiting_2": {
+     "id": "4D13",
+     "duration": 3.9,
+     "bones": 231,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "966E",
+       "at": 0.0,
+       "duration": 3.9,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_waiting_3": {
+     "id": "4D14",
+     "duration": 0.4667,
+     "bones": 231,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "44D2",
+       "at": 0.0,
+       "duration": 0.4667,
+       "hardpoint": "00A4"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_waiting_4": {
+     "id": "47DA",
+     "duration": 1.3667,
+     "bones": 61,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  },
+  "rope_pull": {
+   "clips": {
+    "emote_rope_pull_1": {
+     "id": "C0A1",
+     "duration": 2.6,
+     "bones": 226,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "4446",
+       "at": 1.2667,
+       "duration": 0.0,
+       "hardpoint": "0144"
+      },
+      {
+       "sound": "43F4",
+       "at": 0.0333,
+       "duration": 0.0,
+       "hardpoint": "0144"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_rope_pull_2": {
+     "id": "C0A2",
+     "duration": 0.7667,
+     "bones": 226,
+     "folder": "0",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "43F4",
+       "at": 0.0151,
+       "duration": 0.0,
+       "hardpoint": "0144"
+      },
+      {
+       "sound": "4446",
+       "at": 0.0,
+       "duration": 0.0,
+       "hardpoint": "0144"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_rope_pull_3": {
+     "id": "C0A0",
+     "duration": 5.9333,
+     "bones": 226,
+     "folder": "128",
+     "spawns": [],
+     "events": [
+      {
+       "sound": "43F4",
+       "at": 0.7333,
+       "duration": 0.0,
+       "hardpoint": "0144"
+      },
+      {
+       "sound": "4446",
+       "at": 3.3667,
+       "duration": 0.0,
+       "hardpoint": "0144"
+      }
+     ],
+     "stow": [],
+     "skeleton": "hers"
+    },
+    "emote_rope_pull_4": {
+     "id": "47DA",
+     "duration": 1.3667,
+     "bones": 61,
+     "folder": "4",
+     "spawns": [],
+     "events": [],
+     "stow": [],
+     "skeleton": "hers"
+    }
+   }
+  }
+ },
+ "hardpoints": {
+  "000B": {
+   "bone": "Weapon_L",
+   "t": [
+    0.0,
+    -0.0,
+    -0.0
+   ],
+   "q": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "pieceGeosets": {},
+ "unresolvedHardpoints": []
+}

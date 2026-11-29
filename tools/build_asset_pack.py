@@ -45,13 +45,13 @@ ROOT = Path(__file__).resolve().parent.parent
 PACK = Path(os.environ["OC_ASSET_PACK"]) if os.environ.get("OC_ASSET_PACK") else ROOT / "local-assets" / "pack"
 LOCAL = PACK.parent
 MODELS = PACK / "assets" / "overcraft" / "hero_models"
-HEROES = {"kiriko", "lucio", "sombra", "brigitte", "illari", "juno", "sojourn", "jetpack_cat", "mercy", "lifeweaver", "sigma", "ana", "dva", "pharah", "tracer", "cassidy", "junkrat", "ashe", "torbjorn", "widowmaker"}
+HEROES = {"kiriko", "lucio", "sombra", "brigitte", "illari", "juno", "sojourn", "jetpack_cat", "mercy", "lifeweaver", "sigma", "ana", "dva", "pharah", "tracer", "cassidy", "junkrat", "ashe", "torbjorn", "widowmaker", "moira"}
 # DataTool's folder for each hero (its in-game name)
 HERO_FOLDERS = {"kiriko": "Kiriko", "lucio": "Lúcio", "sombra": "Sombra", "illari": "Illari", "juno": "Juno",
                 "sojourn": "Sojourn", "jetpack_cat": "Jetpack Cat", "mercy": "Mercy", "lifeweaver": "Lifeweaver",
                 "ana": "Ana", "brigitte": "Brigitte", "sigma": "Sigma",
                 "dva": "D.Va", "pharah": "Pharah", "tracer": "Tracer", "cassidy": "Cassidy", "junkrat": "Junkrat", "ashe": "Ashe", "torbjorn": "Torbjörn",
-                "widowmaker": "Widowmaker"}
+                "widowmaker": "Widowmaker", "moira": "Moira"}
 GUI = PACK / "assets" / "overcraft" / "textures" / "gui" / "heroes"
 # extract-hero-icons names files by id only; each hero has one of each kind, told apart by size (the same for every
 # hero checked: Kiriko, Reaper). Two kinds are 256x256: the lower id is the portrait, the higher a closer crop.
@@ -421,7 +421,7 @@ def add_sounds(source, only=None):
 
 # heroes whose collectible voice lines go in the pack: our id -> DataTool's hero folder name
 VOICELINE_HEROES = {"kiriko": "Kiriko", "lucio": "Lúcio", "mercy": "Mercy", "juno": "Juno", "ana": "Ana", "sombra": "Sombra",
-                    "brigitte": "Brigitte", "lifeweaver": "Lifeweaver", "sojourn": "Sojourn", "sigma": "Sigma", "dva": "D.Va", "pharah": "Pharah", "tracer": "Tracer", "cassidy": "Cassidy", "junkrat": "Junkrat", "illari": "Illari", "ashe": "Ashe", "torbjorn": "Torbjörn", "widowmaker": "Widowmaker"}
+                    "brigitte": "Brigitte", "lifeweaver": "Lifeweaver", "sojourn": "Sojourn", "sigma": "Sigma", "dva": "D.Va", "pharah": "Pharah", "tracer": "Tracer", "cassidy": "Cassidy", "junkrat": "Junkrat", "illari": "Illari", "ashe": "Ashe", "torbjorn": "Torbjörn", "widowmaker": "Widowmaker", "moira": "Moira"}
 # a hero whose extraction (Unlocks/ and HeroVoice/) isn't under the build root: its folder relative to it, as the hero's
 # soundmap reads her voice (Juno's DataTool extract-unlocks "Juno|voiceline=*" went to research\juno\extract, 27 unlocks)
 VOICELINE_ROOTS = {"juno": "../../research/juno/extract", "ana": "../../research/ana/extract",
@@ -437,7 +437,8 @@ VOICELINE_ROOTS = {"juno": "../../research/juno/extract", "ana": "../../research
                    "illari": "../../research/illari/extract",
                    "torbjorn": "../../research/torbjorn/extract",
                    "ashe": "../../research/ashe/extract",
-                   "widowmaker": "../../research/widowmaker/extract"}   # each hero's extract-unlocks "<Hero>|voiceline=*" (#77)
+                   "widowmaker": "../../research/widowmaker/extract",
+                   "moira": "../../research/moira/extract"}   # each hero's extract-unlocks "<Hero>|voiceline=*" (#77)
 # Heroes whose voice-line unlocks DataTool doesn't export (Jetpack Cat's: each is an effect with one voice stimulus that
 # names one meow), listed from the data instead (E:\Overwatch Archive\research\jetpack_cat\gaps.md 1c, H): unlock name
 # -> (group, the meow under HeroVoice/<folder>/Voicelines/(cat sounds), our subtitle: DataTool names them only "(cat
@@ -1141,6 +1142,12 @@ EFFECT_MASKS = {
     "widow_rope": ("Widowmaker", "Hook", "000000001DD6", 1),
     "widow_cast": ("Widowmaker", "Hook", "00000001DC1F", 1),
     "widow_poison_bits": ("Widowmaker", "Mine", "000000009487", 4),
+    # Moira's (tools/reference/moira-effects.md "For the asset pack"; pass research/moira/fx as a source): Fade's smoke, the orb's
+    # swirl, Coalescence's strands and streaks
+    "moira_fade_smoke": ("Moira", "Fade", "00000001001B", 1),
+    "moira_orb_swirl": ("Moira", "Orb", "000000011949", 1),
+    "moira_coal_strands": ("Moira", "Coalescence", "0000000127C6", 1),
+    "moira_coal_streaks": ("Moira", "Coalescence", "00000002C857", 1),
 }
 
 
@@ -1215,7 +1222,12 @@ PRODUCTS = {"cat_ring_band": ("cat_ring_line", "cat_band"),
             # Widowmaker's (widowmaker-effects.md): the cast puff 1DC68 x 1DC1F (0291 / 0285 C5) and the scoped smoke band
             # 4D5 x B35 x 965 (0118 / 0067 / 0117)
             "widow_cast_puff": ("brigitte_soft_square", "widow_cast"),
-            "widow_smoke_band": ("cassidy_smoke_noise", "ana_beam_line", "ana_nano_line")}
+            "widow_smoke_band": ("cassidy_smoke_noise", "ana_beam_line", "ana_nano_line"),
+            # Moira's (moira-effects.md): the beam's and the orbs' tendrils' ribbons 12201 x 19167 (1F31 C58, 1F8F C7, 1F7D C7),
+            # Coalescence's purple ribbon 127C6 x 19167 (1F09 C111) and gold one 16E9D x C495 (C102)
+            "moira_beam_band": ("juno_cast_ribbon", "cat_glow_noise"),
+            "moira_coal_band": ("moira_coal_strands", "cat_glow_noise"),
+            "moira_coal_core": ("cat_cone_line", "juno_ray_ground")}
 
 # products stretched to full brightness (ours: the data's colours are HDR, and three masks multiplied left the hook's
 # bubbles at a third, unseen in play)

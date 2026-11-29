@@ -1,0 +1,6 @@
+# Moira, her third-person extra clips (owm_survey.py --clips-only), merged into hero_models/moira.glb by bone name (HeroModels).
+# Her emotes come with --emotes (emote_<name>_<n>, in path order: techniques/emotes/emote_reproduction.md), on her skin's model
+# ED5A.00C (research\moira\extract\Heroes\Moira\Skin\Overwatch\Overwatch\Models\00000000ED5A.00C). The comms wheel's Hello
+# (alias 1EE) is already in moira.txt (4C7E). Exported with:
+#   blender --background --factory-startup --python tools/owm_survey.py -- <ED5A.owmdl> <out> --glb --clips-only --only=none
+#     --keep=tools/clipmaps/moira_clips.txt --emotes=<research\moira\extract\Unlocks\Heroes\Moira\Emote>
