@@ -141,6 +141,10 @@ public final class OwMovement {
 	public static Predicate<LivingEntity> valkyrie = entity -> false;
 	/** Illari in Captive Sun's flight: her speed (m/s), 0 when she isn't flying. */
 	public static java.util.function.ToDoubleFunction<LivingEntity> illariFlight = entity -> 0;
+	/** Moira in Fade: her run's multiplier (x3.5: MoiraStats.FADE_SPEED), past the buffs' +75 % cap; 1 otherwise. */
+	public static java.util.function.ToDoubleFunction<LivingEntity> speedScale = entity -> 1;
+	/** Moira in Fade: m/s added to her jump (6, 9 with Phantom Step); 0 otherwise. */
+	public static java.util.function.ToDoubleFunction<LivingEntity> jumpBonus = entity -> 0;
 	/** Mercy's Guardian Angel: where it takes her and how fast (null when she isn't flying to someone). */
 	public static java.util.function.Function<LivingEntity, @org.jspecify.annotations.Nullable Glide> glide = entity -> null;
 	/** Set by the client: D.Va flies in her Boosters (the sync's Dva.MODE_BOOSTING). */
@@ -629,7 +633,7 @@ public final class OwMovement {
 		double hoverSpeed = dev.overcraft.pharah.Pharah.hoverFast(hover) ? 1 + dev.overcraft.pharah.PharahStats.HOVER_SPEED : 1;
 		double speed = Ow.speed(runSpeed(Math.signum(input.x), Math.signum(input.z), entity.isCrouching())) * speedFactor(entity)
 			* (entity.isCrouching() ? 1 : heroRun(entity))
-			* (gliding >= 0 ? 1 + dev.overcraft.juno.JunoStats.GLIDE_SPEED : 1) * hoverSpeed;
+			* (gliding >= 0 ? 1 + dev.overcraft.juno.JunoStats.GLIDE_SPEED : 1) * hoverSpeed * speedScale.applyAsDouble(entity);
 		Vec3 wish = Vec3.ZERO;
 		if (speed > 0 && flat.lengthSqr() > 1.0E-7) {
 			Vec3 dir = flat.normalize();
@@ -668,7 +672,8 @@ public final class OwMovement {
 		// scaled under a slow
 		mover = Mover.LUCIO.equals(mover) ? mover.stopAt(RUN_SPEED * speedFactor(entity)) : mover.slowed(speedFactor(entity));
 		// just after Mercy's launch nothing damps the air speed (her data's F808ACE8 0): no decay above the max
-		double maxAirSpeed = undamped.test(entity) ? Double.MAX_VALUE : mover.maxAir() * speedFactor(entity) * hoverSpeed;
+		double maxAirSpeed = undamped.test(entity) ? Double.MAX_VALUE : mover.maxAir() * speedFactor(entity) * hoverSpeed
+			* speedScale.applyAsDouble(entity);
 		for (int i = 0; i < SUBSTEPS; i++) {
 			if (gliding >= 0) {
 				// Glide Boost: the burst slows to her glide speed (the recording's curve), and her keys steer it (air

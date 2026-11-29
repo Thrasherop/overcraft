@@ -364,6 +364,42 @@ public final class HeroAnimator {
 			}
 		}
 		String viewClip = a.mercy ? clip : action;
+		net.minecraft.world.entity.Entity who = net.minecraft.client.Minecraft.getInstance().level == null ? null
+			: net.minecraft.client.Minecraft.getInstance().level.getEntity(entityId);
+		if (who != null && "moira".equals(who.getAttached(dev.overcraft.hero.HeroManager.HERO))) {
+			// Moira's (moira.txt / moira_1p.txt, by her data's aliases): the spray 04DC and the beam 047D start then hold, the orb's choice
+			// 0507 -> 0508 holds (0509), Coalescence's cast 0522 then its loop 0175, each held until its end; Fade's end is a layer
+			switch (action) {
+				case "spray", "beam" -> {
+					clip = "moira_" + action;
+					viewClip = "moira_" + action;
+				}
+				case "spray_end", "beam_end" -> viewClip = "moira_" + action.substring(0, action.indexOf('_')) + "_stop";
+				case "orb_choose" -> {
+					clip = "moira_orb_choose";
+					viewClip = "moira_orb_choose_view";
+				}
+				case "orb_cancel" -> {
+					clip = "moira_orb_stop";
+					viewClip = "moira_orb_stop";
+				}
+				case "fade" -> clip = "fade_start";
+				case "fade_end" -> {
+					clip = "";
+					viewClip = "";
+				}
+				case "ult" -> {
+					clip = "moira_ult";
+					viewClip = "moira_ult_view";
+				}
+				case "ult_end" -> {
+					clip = "moira_ult_stop";
+					viewClip = "moira_ult_stop";
+				}
+				default -> {
+				}
+			}
+		}
 		if (a.widowmaker && (action.equals("mine_throw") || action.equals("grapple_end"))) {
 			// her third person's are additive layers over her pose (widowmaker.txt add_mine_throw, add_grapple_end: below), her view's
 			// clips of their own (widowmaker_1p.txt mine_throw; the end's add_grapple_end a layer there too)

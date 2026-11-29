@@ -641,6 +641,13 @@ public final class OcSounds {
 	 */
 	public static final java.util.List<String> WIDOWMAKER_SOUNDS = java.util.List.of("ads.charge", "ads.charged", "ads.in", "ads.in_3p", "ads.out", "ads.out_3p", "grapple.attach", "grapple.attach_3p", "grapple.end", "grapple.end_3p", "grapple.fire", "grapple.fire_3p", "grapple.pull", "grapple.pull_3p", "grapple.rope", "kiss.fire", "kiss.fire_3p", "kiss.fire_ads", "kiss.fire_ads_3p", "kiss.fire_ads_low", "kiss.fire_ads_low_3p", "kiss.fire_ads_mid", "kiss.fire_ads_mid_3p", "kiss.hit_crit_ads", "kiss.hit_crit_ads_3p", "kiss.hit_enemy", "kiss.hit_enemy_3p", "kiss.hit_enemy_ads", "kiss.hit_enemy_ads_3p", "kiss.hit_world", "kiss.whiz", "kiss.whiz_ads", "melee", "mine.armed", "mine.beep", "mine.poison", "mine.poison_3p", "mine.stick", "mine.throw", "mine.throw_3p", "mine.trigger", "reload", "reload_3p", "ult.cast", "ult.enemy", "ult.friendly", "ult.loop", "ult.reveal");
 	public static final java.util.List<String> WIDOWMAKER_VOICE = java.util.List.of("death", "elimination", "melee", "melee_kill", "mine_kill", "multikill", "on_fire", "pain", "ping", "ping_enemy", "ping_warning", "respawn", "select", "ult_ready", "ultimate");
+	/**
+	 * Moira's sounds by name ("moira." + name, played through dev.overcraft.moira.MoiraSounds; tools/soundmaps/moira_sfx.txt says which data
+	 * event each is) and her voice moments (Voice.say: "moira.voice.<moment>", tools/soundmaps/moira.txt; the wheel lines and resurrected /
+	 * damage_boosted / nano_boosted are every hero's, registered below). The ult line is ult.friendly / ult.enemy, her own "ultimate".
+	 */
+	public static final java.util.List<String> MOIRA_SOUNDS = java.util.List.of("beam.kill", "beam.lock", "beam.loop", "beam.loop_3p", "beam.loop_target", "beam.start", "beam.start_3p", "beam.stop", "beam.stop_3p", "energy.empty", "energy.empty_3p", "fade.in", "fade.in_3p", "fade.loop", "fade.out", "fade.out_3p", "grasp.spray_loop", "grasp.spray_loop_3p", "grasp.spray_start", "grasp.spray_start_3p", "melee", "orb.bounce_damage", "orb.bounce_damage_3p", "orb.bounce_heal", "orb.bounce_heal_3p", "orb.cancel", "orb.cancel_3p", "orb.choose", "orb.choose_3p", "orb.choose_loop", "orb.end_damage", "orb.end_heal", "orb.end_heal_3p", "orb.loop_damage", "orb.loop_damage_3p", "orb.loop_heal", "orb.loop_heal_3p", "orb.nourish", "orb.nourish_3p", "orb.throw_damage", "orb.throw_damage_3p", "orb.throw_heal", "orb.throw_heal_3p", "orb.tick_damage", "orb.tick_damage_3p", "ult.cast", "ult.cast_3p", "ult.end", "ult.end_3p", "ult.enemy", "ult.friendly", "ult.loop", "ult.loop_3p", "ult.start", "ult.start_3p", "ult.target", "ult.target_3p");
+	public static final java.util.List<String> MOIRA_VOICE = java.util.List.of("death", "elimination", "energy_empty", "fade", "grasp_damage", "heal", "melee", "melee_kill", "multikill", "on_fire", "orb_damage", "orb_heal", "orb_kill", "pain", "ping", "ping_enemy", "ping_warning", "respawn", "select", "ult_ready", "ultimate");
 	public static final java.util.List<String> DVA_VOICE = java.util.List.of(
 		"elimination", "multikill", "melee_kill", "on_fire", "respawn", "melee", "select", "death", "pain", "ult_ready", "ping",
 		"ping_warning", "ping_enemy", "boosters", "matrix", "matrix_absorb", "call_mech", "call_mech_kill", "eject", "mech_back",
@@ -700,6 +707,8 @@ public final class OcSounds {
 		ASHE_VOICE.forEach(moment -> register("ashe.voice." + moment));
 		WIDOWMAKER_SOUNDS.forEach(name -> register("widowmaker." + name));
 		WIDOWMAKER_VOICE.forEach(moment -> register("widowmaker.voice." + moment));
+		MOIRA_SOUNDS.forEach(name -> register("moira." + name));
+		MOIRA_VOICE.forEach(moment -> register("moira.voice." + moment));
 	}
 
 	private OcSounds() {
