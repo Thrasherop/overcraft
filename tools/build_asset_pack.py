@@ -1715,7 +1715,7 @@ def add_glows(*sources):
 
 
 def missing():
-    """What the pack lacks of this build's weapon work: the zip goes out either way, but a pack without these shows the player none of it (critique_parts F)."""
+    """What the pack lacks of this build's weapon work and glows: zip refuses while any is missing (--allow-gaps overrides), since a pack without these shows the player none of it (critique_parts F)."""
     import json
     table = json.loads((ROOT / "src" / "main" / "resources" / "assets" / "overcraft" / "weapon_parts.json").read_text(encoding="utf8"))
     gaps = [f"hero_models/{row['model']}.glb" for rows in table.values() if isinstance(rows, list) for row in rows if not (MODELS / f"{row['model']}.glb").exists()]
@@ -1867,7 +1867,10 @@ def main():
             sys.exit("no pack yet: add a model first")
         gaps = missing()
         if gaps:
-            print("WARNING, this pack lacks:", *gaps, "(py tools/build_asset_pack.py weapons <roots>)", sep="\n  ")
+            print("this pack lacks:", *gaps, "(py tools/build_asset_pack.py weapons <roots>, or glows <roots>)", sep="\n  ")
+            # 0.3.137 / 0.3.138's bundles went out with 80 models' glow tables gone (found 2026-11-29): a warning wasn't read
+            if "--allow-gaps" not in sys.argv[2:]:
+                sys.exit(f"{len(gaps)} pieces missing (above); build them, or zip anyway with --allow-gaps")
         lost = missing_sounds()
         if lost:
             # 0.3.50 shipped with only Ana's and Brigitte's sounds: a sounds step had dropped the rest from the pack

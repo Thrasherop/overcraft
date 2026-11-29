@@ -68,3 +68,10 @@ Gradle, code edits and git on this checkout. Up: [Techniques](../README.md) · e
 `Overcraft.ASSETS_NEEDED` is 0.3.31: an older zip shows its assets' version in red in the pause menu (`f_4_pause`). In this order, each over the player's extraction: `py tools/build_asset_pack.py effects <dirs>` (bakes `mercy_wing_glow`), `py tools/build_asset_pack.py glows <roots>` (`glow_maps.py`: glows and `hero_models/colour/`, the dreads), then `py tools/build_asset_pack.py zip`: **zip doesn't run the others** (critique_parts). `zip` lists what's missing (`missing()`, which now knows these two). With an old pack: Mercy's wing glow falls back to a very faint soft ball; the dreads stay undrawn and the log warns. Played: the old pack's red version here; the fallbacks and a real install's zip were **not** played. The dev pack at `overcraft_ana/local-assets/pack` has these two files, placed by hand and still says 0.3.30.
 
 See also [mob-heroes](mob-heroes.md): what a mob needs to be drawn and fought as a hero (#46), and its traps.
+
+## The zip refuses a pack with gaps (2026-11-29)
+The 0.3.137 and 0.3.138 bundles went out with only 4 of the pack's glow tables (`hero_models/<model>_glow.json`): 80 had
+gone from the main checkout's pack some time after 2026-11-14 (`runs/tracer/glow_2026-11-14.md` still had them), and `zip`
+only printed a warning. Rebuilt with `glows` over every `research/<hero>/extract` root plus `extracted/154088` (86 tables;
+the 6 left and every glow image came out byte-identical). `zip` now exits on any gap `missing()` finds, like the sounds
+check; `--allow-gaps` zips anyway.
