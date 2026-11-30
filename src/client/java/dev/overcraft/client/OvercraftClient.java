@@ -91,6 +91,7 @@ public class OvercraftClient implements ClientModInitializer {
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> dev.overcraft.client.effect.JunkratFx.frame());
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> dev.overcraft.client.effect.AsheFx.frame());
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> dev.overcraft.client.effect.WidowmakerFx.frame());
+		LevelRenderEvents.COLLECT_SUBMITS.register(context -> dev.overcraft.client.effect.MoiraFx.frame());
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> dev.overcraft.client.effect.LifeweaverFx.frame());
 		LevelRenderEvents.COLLECT_SUBMITS.register(Fx::render);
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> dev.overcraft.hero.PressTrace.frame());
@@ -157,6 +158,8 @@ public class OvercraftClient implements ClientModInitializer {
 		ClientTickEvents.START_CLIENT_TICK.register(ClientHero::tick);
 		ClientTickEvents.START_CLIENT_TICK.register(ClientPotg::tick);
 		ClientTickEvents.START_CLIENT_TICK.register(ClientTow::tick);
+		// every Moira's spray, beam and Coalescence from her synced look, for MoiraFx
+		ClientTickEvents.END_CLIENT_TICK.register(dev.overcraft.client.ClientMoira::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			ClientHero.endTick(client);
 			EndMusic.tick(client);
@@ -293,6 +296,9 @@ public class OvercraftClient implements ClientModInitializer {
 		EntityRendererRegistry.register(OcEntities.ENEMY_TORBJORN, dev.overcraft.client.model.EnemyHeroRenderer::new);
 		EntityRendererRegistry.register(OcEntities.ENEMY_WIDOWMAKER, dev.overcraft.client.model.EnemyHeroRenderer::new);
 		EntityRendererRegistry.register(OcEntities.ENEMY_TURRET, dev.overcraft.client.model.LifeweaverPropRenderer::turret);
+		// Moira's Biotic Orb: no model, its look is MoiraFx.orb's (ProjectileModelRenderer)
+		EntityRendererRegistry.register(OcEntities.BIOTIC_ORB, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+			"=moira_orb", 0.3f, false, 1, false));
 		// Widowmaker's Venom Mine (10A75) and grappling claw (0711, its rope drawn by WidowmakerFx.hook)
 		EntityRendererRegistry.register(OcEntities.VENOM_MINE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"widowmaker_mine", 0.3f, false, 1, false));
@@ -396,6 +402,11 @@ public class OvercraftClient implements ClientModInitializer {
 		OwMovement.illariFlight = entity -> entity != mc.player || ClientHero.hero() != Hero.ILLARI || !ClientHero.controls()
 			|| (ClientHero.sync().mode() & dev.overcraft.illari.Illari.MODE_FLIGHT) == 0 ? 0
 			: dev.overcraft.illari.Illari.flightSpeed((ClientHero.sync().mode() & dev.overcraft.illari.Illari.MODE_SOLSTICE) != 0);
+		// Moira in Fade (Moira.LOOK_FADE on her synced look): her client runs her x3.5 and jumps her 6 m/s higher (9 with Phantom Step)
+		OwMovement.speedScale = entity -> entity != mc.player || ClientHero.hero() != Hero.MOIRA ? 1
+			: dev.overcraft.moira.Moira.fadeSpeedScale(java.util.Objects.requireNonNullElse(entity.getAttached(dev.overcraft.hero.HeroManager.MOIRA_LOOK), 0));
+		OwMovement.jumpBonus = entity -> entity != mc.player || ClientHero.hero() != Hero.MOIRA ? 0
+			: dev.overcraft.moira.Moira.fadeJump(java.util.Objects.requireNonNullElse(entity.getAttached(dev.overcraft.hero.HeroManager.MOIRA_LOOK), 0));
 		OwMovement.flight = entity -> entity == mc.player && (ClientHero.hero() == Hero.JETPACK_CAT || OwMovement.illariFlight.applyAsDouble(entity) > 0
 			|| ClientHero.hero() == Hero.MERCY && ClientMercy.valkyrie(entity));
 		OwMovement.valkyrie = entity -> entity == mc.player && ClientHero.hero() == Hero.MERCY && ClientMercy.valkyrie(entity);

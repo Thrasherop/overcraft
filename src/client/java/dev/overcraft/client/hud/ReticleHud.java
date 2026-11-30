@@ -130,6 +130,7 @@ public final class ReticleHud {
 		switch (hero) {
 			case SOJOURN -> sojourn(g, s, cx, cy, reticle);
 			case ILLARI -> illari(g, s, cx, cy, reticle);
+			case MOIRA -> moira(g, s, cx, cy, reticle);
 			case TORBJORN -> torbjorn(g, player, hero);
 			case SIGMA -> sigma(g, hero, s, cx, cy, reticle);
 			case BRIGITTE -> brigitte(g, player, hero, s, cx, cy, w, h, partial, reticle);
@@ -283,6 +284,34 @@ public final class ReticleHud {
 
 	/** His turret's bar: his warm orange (ours). */
 	private static final int TURRET_BAR = 0xFFF2A33A;
+
+	/**
+	 * Moira's biotic energy (0F76's HUD graph 2150: ours the shape, Illari's arc): an arc left of the crosshair, gold, red while it's run dry
+	 * and the spray waits for 5; its number under it.
+	 */
+	private static void moira(GuiGraphicsExtractor g, HeroSyncPayload s, float cx, float cy, boolean reticle) {
+		if (!reticle) {
+			return;
+		}
+		float energy = Math.clamp(s.meter(), 0, 1);
+		boolean emptied = (s.mode() & dev.overcraft.moira.Moira.MODE_EMPTIED) != 0;
+		float r = 34, sweep = 140, low = 196, high = low + sweep;
+		HeroHud.arc(g, cx, cy, r + 1, 7, low, high, 0x59000000);
+		if (energy > 0) {
+			HeroHud.arc(g, cx, cy, r, 4, low, low + sweep * energy, emptied ? 0xFFE04040 : energy >= 0.999f ? WHITE : MOIRA_GOLD);
+		}
+		mark(cy + 40);
+		platedNumber(g, String.valueOf((int) Math.ceil(energy * 100)), cx, cy + 70, 22, emptied ? 0xFFE04040 : WHITE);
+		y = cy + 78;
+		if ((s.mode() & dev.overcraft.moira.Moira.MODE_ULT) != 0) {
+			// Coalescence's time left, as Valkyrie's (the critic: no timer)
+			timedBar(g, HeroArt.ultimate(Hero.MOIRA), s.activeLeft() / (float) (dev.overcraft.moira.MoiraStats.ULT_CAST
+				+ dev.overcraft.moira.MoiraStats.ULT_TIME), s.activeLeft(), cy);
+		}
+	}
+
+	/** Moira's gold (her heal spray's, moira-effects.md: ours the shade). */
+	private static final int MOIRA_GOLD = 0xFFF2C14E;
 
 	/** Illari's gold (her rifle's charge glow, 5FAC r1 #FAA956: tools/reference/illari-effects.md). */
 	private static final int ILLARI_GOLD = 0xFFFAA956;

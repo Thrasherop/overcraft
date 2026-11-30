@@ -50,7 +50,9 @@ public enum Hero {
 	// the sixth Damage hero (#137), Sharpshooter (D tag 1188, loadout 0DDD; BZ 2026-02-10; W); colour ours (her white hair's silver)
 	ASHE("ashe", "Ashe", Role.DAMAGE, "sharpshooter", dev.overcraft.ashe.AsheStats.HEALTH, true, 0xFFC9C3B8),
 	// the last Damage hero (#138), Sharpshooter (D tag 1188, loadout 0DDD; BZ 2026-02-10; W); colour ours (her skin's violet)
-	WIDOWMAKER("widowmaker", "Widowmaker", Role.DAMAGE, "sharpshooter", dev.overcraft.widowmaker.WidowmakerStats.HEALTH, true, 0xFF8A6FD1);
+	WIDOWMAKER("widowmaker", "Widowmaker", Role.DAMAGE, "sharpshooter", dev.overcraft.widowmaker.WidowmakerStats.HEALTH, true, 0xFF8A6FD1),
+	// the 21st hero (#187), Medic (D tag 1171, 01C7 #2566; BZ 2026-02-10); colour ours (her biotics' purple)
+	MOIRA("moira", "Moira", Role.SUPPORT, "medic", dev.overcraft.moira.MoiraStats.HEALTH, true, 0xFF9B59D0);
 
 	public enum Role { TANK, DAMAGE, SUPPORT }
 

@@ -80,6 +80,7 @@ public final class HeroArt {
 			case ILLARI -> "captive_sun";
 			case ASHE -> "b_o_b";
 			case WIDOWMAKER -> "infra_sight";
+			case MOIRA -> "coalescence";
 		});
 	}
 
@@ -96,6 +97,8 @@ public final class HeroArt {
 			case "vipers_sting" -> "viper_s_sting";
 			case "snipers_instinct" -> "sniper_s_instinct";
 			case "widows_bite" -> "widow_s_bite";
+			// Moira's Destruction's Divide the same (destruction_s_divide)
+			case "destructions_divide" -> "destruction_s_divide";
 			default -> perk;
 		});
 	}

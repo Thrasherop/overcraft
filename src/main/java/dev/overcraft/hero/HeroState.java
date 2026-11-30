@@ -233,6 +233,8 @@ public final class HeroState {
 	public final dev.overcraft.ashe.AsheState ashe = new dev.overcraft.ashe.AsheState();
 	/** Widowmaker (dev.overcraft.widowmaker.Widowmaker): her kit's state. */
 	public final dev.overcraft.widowmaker.WidowmakerState widowmaker = new dev.overcraft.widowmaker.WidowmakerState();
+	/** Moira (dev.overcraft.moira.Moira): her kit's state. */
+	public final dev.overcraft.moira.MoiraState moira = new dev.overcraft.moira.MoiraState();
 	/** Sojourn: ticks into Power Slide (-1 not sliding), when it last ended (game time), her Railgun's energy (0-100, 150). */
 	public int sojournSlide = -1;
 	public long sojournSlideEndAt = -1000;

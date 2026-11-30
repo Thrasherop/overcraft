@@ -1,0 +1,308 @@
+# Moira, third person (skin model 00000000ED5A.00C on her hero entity 1C46 (Gameplay3P), base 53AD, look 6EA3; set 075B and the
+# showcase / hero file's sets: 0C95 (entity 3A8E: the Heroic intro's clips, also in moira_intro_clips.txt), 0F3A (hero file),
+# 07EF (entities 1F79 / 4913), 0F14 (the hero file's select alias 477: not extracted). No weapon: her hands are the weapon
+# (hand glows 2001 on hardpoint 000A, 201F on 000B). Mover 2.0 m tall, 0.5 m radius, crouch 1.25.
+# <prio>-<group>_<clip id> = our name. Written by E:\Overwatch Archive\research\moira\ascripts\clipmaps_moira.py from the
+# compacted blend-tree sets (research\moira\work_assets\clipmap_moira\compact_<set>.txt, build 154088); names from the alias
+# that holds each clip (the graph node that plays it, H, or its place in the tree, M / L as noted) and its path: _down / _up = the 1D
+# points -1 / +1 (sign L), 8-way slots by the slot fields (H field, not measured on her body), _start / _loop / _end = dfC4 cat6E /
+# default / cat82, _orb = dfE5 cat21D (Biotic Orb in hand), _ult = dfE5 cat8D (Coalescence),
+# _smN / _seN / _raN = state-machine child / sequence step / random pick. 4-* folders and add_ names are additive.
+# A set can name another model's clips: listed as 'on another model'.
+0-60_000000004B92 = base   # 2 s; set 075B alias 2 (the base tree (locomotion + layers)); ik @2 df8A=cat4 @81D6C1E0; on 2 paths
+0-36_000000004BD5 = jump_takeoff_forward   # 0.1667 s; set 075B alias 6 ((was jump_takeoff: alias 6 sel[0] (the 8-way jump) seq[0] 8-way F) jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:F; on 3 paths
+4-6_000000004C03 = add_jump_takeoff_forward   # 0.3333 s; set 075B alias 6 ((was add_jump_takeoff: sel[0] F +add) jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:F +add(); on 6 paths
+0-36_000000004BE9 = jump_takeoff_forward_right   # 0.1667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:FR; on 3 paths
+4-6_000000004C01 = add_jump_takeoff_forward_right   # 0.3333 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:FR +add(); on 3 paths
+0-36_000000004BDF = jump_takeoff_right   # 0.1667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:R; on 3 paths
+4-6_000000004BFD = add_jump_takeoff_right   # 0.3333 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:R +add(); on 3 paths
+0-36_000000004BF3 = jump_takeoff_back_right   # 0.1667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:BR; on 3 paths
+4-6_000000004C05 = add_jump_takeoff_back_right   # 0.3333 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:BR +add(); on 3 paths
+0-36_000000004BDD = jump_takeoff_back   # 0.1667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:B; on 3 paths
+0-36_000000004BF9 = jump_takeoff_back_left   # 0.1667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:BL; on 3 paths
+4-6_000000004C07 = add_jump_takeoff_back_left   # 0.3333 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:BL +add(); on 3 paths
+0-36_000000004BE4 = jump_takeoff_left   # 0.1667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:L; on 3 paths
+4-6_000000004BFF = add_jump_takeoff_left   # 0.3333 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:L +add(); on 3 paths
+0-36_000000004BEE = jump_takeoff_forward_left   # 0.1667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:FL; on 3 paths
+4-6_000000004C09 = add_jump_takeoff_forward_left   # 0.3333 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[0] 8way:FL +add(); on 3 paths
+0-32_000000004BD3 = jump_apex_forward   # 0.0667 s; set 075B alias 6 ((was jump_apex: sel[0] seq[1] sm[0] F) jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[0] 8way:F; on 3 paths
+0-32_000000004BEB = jump_apex_forward_right   # 0.0667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[0] 8way:FR; on 3 paths
+0-32_000000004BE1 = jump_apex_right   # 0.0667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[0] 8way:R; on 3 paths
+0-36_000000004BF5 = jump_apex_back_right   # 0.0667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[0] 8way:BR; on 3 paths
+0-36_000000004BDB = jump_apex_back   # 0.0667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[0] 8way:B; on 3 paths
+0-36_000000004BFB = jump_apex_back_left   # 0.0667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[0] 8way:BL; on 3 paths
+0-32_000000004BE6 = jump_apex_left   # 0.0667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[0] 8way:L; on 3 paths
+0-32_000000004BF0 = jump_apex_forward_left   # 0.0667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[0] 8way:FL; on 3 paths
+0-32_000000004BD4 = jump_fall_forward   # 0.4667 s; set 075B alias 6 ((was jump_fall: sel[0] seq[1] sm[1] F) jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[1] 8way:F; on 6 paths
+0-32_000000004BEA = jump_fall_forward_right   # 0.4667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[1] 8way:FR; on 6 paths
+0-32_000000004BE0 = jump_fall_right   # 0.4667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[1] 8way:R; on 6 paths
+0-36_000000004BF4 = jump_fall_back_right   # 0.4667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[1] 8way:BR; on 6 paths
+0-32_000000004BDC = jump_fall_back   # 0.4667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[1] 8way:B; on 6 paths
+0-36_000000004BFA = jump_fall_back_left   # 0.4667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[1] 8way:BL; on 6 paths
+0-32_000000004BE5 = jump_fall_left   # 0.4667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[1] 8way:L; on 6 paths
+0-32_000000004BEF = jump_fall_forward_left   # 0.4667 s; set 075B alias 6 (jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[0] sm[0] seq[1] sm[1] 8way:FL; on 6 paths
+0-36_0000000047C3 = jump   # 0.1667 s; set 075B alias 6 ((was jump_still_takeoff: alias 6 sel[1] seq[0] take-off) jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[1] sm[0] seq[0]; on 3 paths
+4-6_0000000047C6 = add_jump   # 0.3333 s; set 075B alias 6 ((was add_jump_still_takeoff: the air layer) jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[1] sm[0] seq[0] +add(); on 18 paths
+0-32_0000000047C5 = jump_apex   # 0.0667 s; set 075B alias 6 ((was jump_still_apex: sel[1] seq[1] sm[0]) jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[1] sm[0] seq[1] sm[0]; on 4 paths
+0-32_0000000047C4 = fall   # 0.4667 s; set 075B alias 6 ((was jump_still_fall: sel[1] seq[1] sm[1] the fall loop) jump: seq[0] take-off, seq[1] sm[0] apex, sm[1] the fall (H tree)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat6 @6 sel[1] sm[0] seq[1] sm[1]; on 6 paths
+0-32_000000004AEF = crouch_walk   # 0.8333 s; set 075B alias 55 ((was crouch_walk: alias 55 8-way F (df18 cat65)) the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:F; on 6 paths
+4-6_000000004D31 = add_crouch_walk   # 0.3333 s; set 075B alias 55 (the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:F +add(); on 3 paths
+0-32_000000004AF9 = crouch_walk_forward_right   # 0.8333 s; set 075B alias 55 ((was crouch_walk_forward_right) the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:FR; on 6 paths
+4-6_000000004D32 = add_crouch_walk_forward_right   # 0.3333 s; set 075B alias 55 (the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:FR +add(); on 3 paths
+0-36_000000004AFB = crouch_walk_right   # 0.8333 s; set 075B alias 55 ((was crouch_walk_right) the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:R; on 6 paths
+4-6_000000004D30 = add_crouch_walk_right   # 0.3333 s; set 075B alias 55 (the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:R +add(); on 3 paths
+0-32_000000004AF6 = crouch_walk_back_right   # 0.8333 s; set 075B alias 55 ((was crouch_walk_back_right) the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:BR; on 6 paths
+4-6_000000004D35 = add_crouch_walk_back_right   # 0.3333 s; set 075B alias 55 (the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:BR +add(); on 3 paths
+0-32_000000004AF4 = crouch_walk_back   # 0.8333 s; set 075B alias 55 ((was crouch_walk_back) the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:B; on 6 paths
+4-6_000000004D34 = add_crouch_walk_back   # 0.3333 s; set 075B alias 55 (the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:B +add(); on 3 paths
+0-32_000000004AF8 = crouch_walk_back_left   # 0.8333 s; set 075B alias 55 ((was crouch_walk_back_left) the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:BL; on 6 paths
+4-6_000000004D36 = add_crouch_walk_back_left   # 0.3333 s; set 075B alias 55 (the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:BL +add(); on 3 paths
+0-36_000000004AFC = crouch_walk_left   # 0.8333 s; set 075B alias 55 ((was crouch_walk_left) the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:L; on 6 paths
+4-6_000000004D37 = add_crouch_walk_left   # 0.3333 s; set 075B alias 55 (the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:L +add(); on 3 paths
+0-32_000000004AFA = crouch_walk_forward_left   # 0.8333 s; set 075B alias 55 ((was crouch_walk_forward_left) the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:FL; on 6 paths
+4-6_000000004D33 = add_crouch_walk_forward_left   # 0.3333 s; set 075B alias 55 (the shared crouch-walk tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat65 @55 8way:FL +add(); on 3 paths
+0-32_0000000047DC = crouch_cat68   # 1.0667 s; set 075B alias 56 ((was crouch_tree_sm0: alias 56 dfB7 cat68) the shared crouch tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat66 @56 dfB7=cat68 sm[0]; on 6 paths
+0-32_000000004AF2 = crouch   # 1.0667 s; set 075B alias 56 ((was crouch_tree_sm0: alias 56 dfB7 default (df18 cat66)) the shared crouch tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat66 @56 dfB7=default[1] sm[0]; on 6 paths
+4-6_0000000047DD = add_crouch_tree_se0   # 1.3667 s; set 075B alias 56 (the shared crouch tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat66 @56 dfB7:+add[0003,0004,0005](dfB5) sel[0]; on 3 paths
+4-0_000000004B51 = add_crouch_tree_sm0   # 1.8333 s; set 075B alias 56 (the shared crouch tree); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat66 @56 +add() sm[0]; on 7 paths
+0-36_0000000047CC = run   # 0.6 s; set 075B alias 5 ((was move: alias 5 8-way F) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 8way:F; on 6 paths
+0-36_0000000047CD = run_forward_right   # 0.6 s; set 075B alias 5 ((was move_forward_right) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 8way:FR; on 6 paths
+0-36_0000000047CE = strafe_right   # 0.6 s; set 075B alias 5 ((was move_right) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 8way:R; on 6 paths
+0-36_0000000047CF = run_back_right   # 0.6 s; set 075B alias 5 ((was move_back_right) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 8way:BR; on 6 paths
+0-36_0000000047D0 = run_back   # 0.6 s; set 075B alias 5 ((was move_back) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 8way:B; on 6 paths
+0-36_0000000047D1 = run_back_left   # 0.6 s; set 075B alias 5 ((was move_back_left) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 8way:BL; on 6 paths
+0-36_0000000047D2 = strafe_left   # 0.6 s; set 075B alias 5 ((was move_left) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 8way:L; on 6 paths
+0-36_0000000047D3 = run_forward_left   # 0.6 s; set 075B alias 5 ((was move_forward_left) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 8way:FL; on 6 paths
+0-36_000000004B29 = move_tr04   # 0.2667 s; set 075B alias 5 (the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 tr[0>4]; on 3 paths
+0-36_000000004B2A = move_tr40   # 0.2667 s; set 075B alias 5 (the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 tr[4>0]; on 3 paths
+0-36_000000004B2B = move_tr26   # 0.2667 s; set 075B alias 5 (the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 tr[2>6]; on 3 paths
+0-36_000000004B2C = move_tr62   # 0.2667 s; set 075B alias 5 (the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 tr[6>2]; on 3 paths
+4-6_0000000047C7 = add_run   # 0.3333 s; set 075B alias 5 ((was add_move: alias 5 8-way F additive) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 +add() 8way:F; on 3 paths
+4-6_0000000047D4 = add_run_forward_right   # 0.3333 s; set 075B alias 5 ((was add_move_forward_right) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 +add() 8way:FR; on 3 paths
+4-6_0000000047C8 = add_strafe_right   # 0.3333 s; set 075B alias 5 ((was add_move_right) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 +add() 8way:R; on 3 paths
+4-6_0000000047D5 = add_run_back_right   # 0.3333 s; set 075B alias 5 ((was add_move_back_right) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 +add() 8way:BR; on 3 paths
+4-6_0000000047C9 = add_run_back   # 0.3333 s; set 075B alias 5 ((was add_move_back) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 +add() 8way:B; on 3 paths
+4-6_0000000047D6 = add_run_back_left   # 0.3333 s; set 075B alias 5 ((was add_move_back_left) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 +add() 8way:BL; on 3 paths
+4-6_0000000047CA = add_strafe_left   # 0.3333 s; set 075B alias 5 ((was add_move_left) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 +add() 8way:L; on 3 paths
+4-6_0000000047D7 = add_run_forward_left   # 0.3333 s; set 075B alias 5 ((was add_move_forward_left) the move (df18 cat5) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=cat5 @5 @81D6C247 +add() 8way:FL; on 3 paths
+0-36_0000000047D8 = idle_cat68   # 1.1667 s; set 075B alias 1 ((was stand_sm0: dfB7 cat68) stand (df18 default[4]) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=default[4] @1 dfB7=cat68 sm[0]; on 7 paths
+0-36_0000000047D9 = idle   # 1.1667 s; set 075B alias 1 ((was stand_sm0: alias 1 dfB7 default) stand (df18 default[4]) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=default[4] @1 dfB7=default[1] sm[0]; on 6 paths
+4-6_0000000047DA = add_idle   # 1.3667 s; set 075B alias 1 ((was add_stand_se0: alias 1 dfB7 +add (1.37 s)) stand (df18 default[4]) (M)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18=default[4] @1 dfB7:+add[0003,0004,0005](dfB5) sel[0]; on 15 paths
+0-36_000000004916 = base_se1_se1_se1_s0   # 0.3333 s; set 075B alias 2 (the base tree (locomotion + layers)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18:tr[3>4] @81D6C1E4 ik strafe 4slot:s0; on 2 paths
+0-36_000000004A58 = base_se1_se1_se1_s1   # 0.3333 s; set 075B alias 2 (the base tree (locomotion + layers)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18:tr[3>4] @81D6C1E4 ik strafe 4slot:s1; on 2 paths
+0-36_000000004A66 = base_se1_se1_se1_s2   # 0.3333 s; set 075B alias 2 (the base tree (locomotion + layers)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18:tr[3>4] @81D6C1E4 ik strafe 4slot:s2; on 2 paths
+0-36_000000004A61 = base_se1_se1_se1_s3   # 0.3333 s; set 075B alias 2 (the base tree (locomotion + layers)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB @81D6C1DE sel[1] df18:tr[3>4] @81D6C1E4 ik strafe 4slot:s3; on 2 paths
+4-28_000000004D44 = add_base_se1_se1   # 0.5333 s; set 075B alias 2 (the base tree (locomotion + layers)); ik @2 df8A=default[1] sel[1] sel[1] @81D6C2DB +add({'bound': None}) @81D6C2DA; on 2 paths
+0-28_000000004C3C = ult_hold_start   # 0.0333 s; set 075B alias 2 ((was base_ult_sm0: dfE5 sm[0] (0.03 s; also under dfE5 default: L)) the base tree (locomotion + layers)); ik @2 df8A=default[1] +ovr(dfFA) @81D6C2CD dfE5=cat8D @81D6C2CB sm[0]; on 4 paths
+0-12_000000004C42 = ult_hold   # 0.6667 s; set 075B alias 2 ((was base_ult_sm1: alias 2 +ovr(dfFA) dfE5 cat8D (1007 #178 StateStack) sm[1] (0.67 s)) the base tree (locomotion + layers)); ik @2 df8A=default[1] +ovr(dfFA) @81D6C2CD dfE5=cat8D @81D6C2CB sm[1]; on 4 paths
+0-8_000000004BC1 = a4bc1   # 4.8333 s; set 075B alias 2 ((was base_sm2: alias 2 +ovr(dfFA) dfE5 default sm[2] (4.83 s, L)) the base tree (locomotion + layers)); ik @2 df8A=default[1] +ovr(dfFA) @81D6C2CD dfE5=default[1] @81D6C2C3 sm[2]; on 3 paths
+4-4_0000000027AD = add_base_sm0_sm0   # 0.0333 s; set 075B alias 2 (the base tree (locomotion + layers)); ik @2 df8A=default[1] +add() sm[0] sm[0]; on 2 paths
+4-4_0000000027AE = add_base_tr01   # 0.0333 s; set 075B alias 2 (the base tree (locomotion + layers)); ik @2 df8A=default[1] +add() tr[0>1]; on 2 paths
+0-36_000000004B87 = pulled_loop_b   # 0.0333 s; set 075B alias 1C8 (pulled loop (shared)); @81D6C15E blend2d(df235,df236) 2d(+0.00,-1.00); on 3 paths
+0-36_000000004B89 = pulled_loop_r   # 0.0333 s; set 075B alias 1C8 (pulled loop (shared)); @81D6C15E blend2d(df235,df236) 2d(+1.00,+0.00); on 3 paths
+0-36_000000004B88 = pulled_loop_f   # 0.0333 s; set 075B alias 1C8 (pulled loop (shared)); @81D6C15E blend2d(df235,df236) 2d(+0.00,+1.00); on 3 paths
+0-36_000000004B85 = pulled_loop_l   # 0.0333 s; set 075B alias 1C8 (pulled loop (shared)); @81D6C15E blend2d(df235,df236) 2d(-1.00,+0.00); on 3 paths
+0-36_000000004B93 = pulled_loop   # 1.2 s; set 075B alias 1C8 (pulled loop (shared)); @81D6C15E blend2d(df235,df236) 2d(+0.00,+0.00); on 2 paths
+4-4_000000001BD5 = add_pulled_loop   # 1.2 s; set 075B alias 1C8 (pulled loop (shared)); +add({'bound': None}) @81D6C15D; on 2 paths
+0-36_000000004B86 = pulled_se0   # 0.0333 s; set 075B alias 174 (pulled (shared)); sel[0] blend2d(df235,df236) 2d(+0.00,+0.00)
+4-0_000000004C7F = add_hello_add   # 1.7333 s; set 075B alias 2DE ((was add_hello_add: alias 2DE (B3F the same)) Hello additive); -; on 2 paths
+0-32_000000004C7E = hello   # 1.7333 s; set 075B alias B3E ((was hello_b3e: alias 1EE (B3E the same)) a second Hello alias (same clip) (L)); -; on 2 paths
+0-44_000000004B8F = knockdown   # 0.3333 s; set 075B alias 65 ((was knockdown_sm0: alias 65) shared CC (224E)); ik ik sm[0]; on 2 paths
+0-36_000000004B90 = knockdown_start   # 1 s; set 075B alias 64 ((was knockdown_start_sm0: alias 64) shared CC (224E)); ik ik sm[0]; on 2 paths
+0-36_000000004B8E = knockdown_end   # 1.3333 s; set 075B alias 66 ((was knockdown_end_sm0: alias 66) shared CC (224E)); ik ik sm[0]; on 2 paths
+0-60_000000004B9B = ult_move   # 0.1667 s; set 075B alias 86 ((was ult_move: alias 86 under 175, 2D centre (0, 0)) Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+0.00,+0.00); on 3 paths
+4-6_000000004BA8 = add_ult_move   # 1.3333 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+0.00,+0.00) +add(); on 3 paths
+0-60_000000004AA7 = ult_move_f   # 0.1667 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+0.00,+1.00); on 3 paths
+4-6_000000004BA0 = add_ult_move_f   # 1.3333 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+0.00,+1.00) +add(); on 3 paths
+0-60_000000004AAD = ult_move_rf   # 0.1667 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+0.71,+0.71); on 3 paths
+4-6_000000004BA4 = add_ult_move_rf   # 1.3333 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+0.71,+0.71) +add(); on 3 paths
+0-60_000000004AAA = ult_move_r   # 0.1667 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+1.00,+0.00); on 3 paths
+4-6_000000004BA2 = add_ult_move_r   # 1.3333 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+1.00,+0.00) +add(); on 3 paths
+0-60_000000004AAB = ult_move_rb   # 0.1667 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+0.71,-0.71); on 3 paths
+4-2_000000004BA6 = add_ult_move_rb   # 1.3333 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+0.71,-0.71) +add(); on 3 paths
+0-60_000000004AA8 = ult_move_b   # 0.1667 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+0.00,-1.00); on 3 paths
+4-6_000000004BA1 = add_ult_move_b   # 1.3333 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(+0.00,-1.00) +add(); on 3 paths
+0-60_000000004AAC = ult_move_lb   # 0.1667 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(-0.71,-0.71); on 3 paths
+4-6_000000004BA7 = add_ult_move_lb   # 1.3333 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(-0.71,-0.71) +add(); on 3 paths
+0-60_000000004AA9 = ult_move_l   # 0.0667 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(-1.00,+0.00); on 3 paths
+4-2_000000004BA3 = add_ult_move_l   # 1.3333 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(-1.00,+0.00) +add(); on 3 paths
+0-60_000000004AAE = ult_move_lf   # 0.1667 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(-0.71,+0.71); on 3 paths
+4-6_000000004BA5 = add_ult_move_lf   # 1.3333 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 @81D6C279 blend2d(df8F,df8E) 2d(-0.71,+0.71) +add(); on 3 paths
+4-0_000000004E05 = add_ult_move_2   # 0.6667 s; set 075B alias 86 (Coalescence's move blend under 175 (2D: direction of travel) (M)); sel[0] @86 +add({'bound': None}) @81D6C2DF; on 3 paths
+0-36_0000000049D6 = ult_jump_se0_s0_sm0_se0   # 0.1333 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s0 sm[0] seq[0]; on 2 paths
+4-2_000000004BB3 = add_ult_jump_se0_s0_sm0_se0   # 0.6333 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s0 sm[0] seq[0] +add(df653); on 2 paths
+0-36_0000000049D8 = ult_jump_se0_s0_sm0_se1_sm0   # 0.1 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s0 sm[0] seq[1] sm[0]; on 2 paths
+0-36_0000000049D7 = ult_jump_se0_s0_sm0_se1_sm1   # 0.5333 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s0 sm[0] seq[1] sm[1]; on 4 paths
+0-36_0000000049DA = ult_jump_se0_s1_sm0_se0   # 0.1667 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s1 sm[0] seq[0]; on 2 paths
+4-2_000000004BB4 = add_ult_jump_se0_s1_sm0_se0   # 0.6333 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s1 sm[0] seq[0] +add(df653); on 2 paths
+0-36_0000000049DC = ult_jump_se0_s1_sm0_se1_sm0   # 0.1 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s1 sm[0] seq[1] sm[0]; on 2 paths
+0-36_0000000049DB = ult_jump_se0_s1_sm0_se1_sm1   # 0.5 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s1 sm[0] seq[1] sm[1]; on 4 paths
+0-36_0000000049DE = ult_jump_se0_s2_sm0_se0   # 0.1667 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s2 sm[0] seq[0]; on 2 paths
+4-2_000000004BB5 = add_ult_jump_se0_s2_sm0_se0   # 0.6333 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s2 sm[0] seq[0] +add(df653); on 2 paths
+0-36_0000000049E0 = ult_jump_se0_s2_sm0_se1_sm0   # 0.1 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s2 sm[0] seq[1] sm[0]; on 2 paths
+0-36_0000000049DF = ult_jump_se0_s2_sm0_se1_sm1   # 0.5 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s2 sm[0] seq[1] sm[1]; on 4 paths
+0-36_0000000049E2 = ult_jump_se0_s3_sm0_se0   # 0.1667 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s3 sm[0] seq[0]; on 2 paths
+4-6_000000004BB2 = add_ult_jump_se0_s3_sm0_se0   # 0.6333 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s3 sm[0] seq[0] +add(df653); on 2 paths
+0-36_0000000049E4 = ult_jump_se0_s3_sm0_se1_sm0   # 0.1 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s3 sm[0] seq[1] sm[0]; on 2 paths
+0-36_0000000049E3 = ult_jump_se0_s3_sm0_se1_sm1   # 0.5 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[0] 4slot:s3 sm[0] seq[1] sm[1]; on 4 paths
+0-36_0000000049D3 = ult_jump_se1_sm0_se0   # 0.1667 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[1] sm[0] seq[0]; on 2 paths
+4-2_000000004BB8 = add_ult_jump_se1_sm0_se0   # 0.6333 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[1] sm[0] seq[0] +add(df653); on 6 paths
+0-32_0000000049CC = ult_jump_se1_sm0_se1_sm0   # 0.1 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[1] sm[0] seq[1] sm[0]; on 2 paths
+0-36_0000000049D4 = ult_jump_se1_sm0_se1_sm1   # 0.5 s; set 075B alias 1DA (Coalescence's jump under 175 (4-slot by direction) (M)); sel[1] @1DA sel[1] sm[0] seq[1] sm[1]; on 4 paths
+0-36_0000000048F2 = spray_start_down   # 0.6 s; set 075B alias 4DC ((was spray_start_down: 1D -1) Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); @81D6C2AA dfC4=cat6E @81D6C2AC blend1d({'bound': None}) 1d@-1.0
+0-36_0000000048EF = spray_start   # 0.6 s; set 075B alias 4DC ((was spray_start: alias 4DC dfC4 cat6E (0.6 s; 0F76 #298)) Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); @81D6C2AA dfC4=cat6E @81D6C2AC blend1d({'bound': None})
+0-36_000000004997 = spray_start_up   # 0.6 s; set 075B alias 4DC ((was spray_start_up: 1D +1) Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); @81D6C2AA dfC4=cat6E @81D6C2AC blend1d({'bound': None}) 1d@1.0
+0-36_000000004994 = spray_end_down   # 0.3333 s; set 075B alias 4DC ((was spray_end_down) Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); @81D6C2AA dfC4=cat82 @81D6C2A9 blend1d({'bound': None}) 1d@-1.0
+0-36_000000004951 = spray_end   # 0.3333 s; set 075B alias 4DC ((was spray_end: alias 4DC dfC4 cat82 (0.33 s; #455)) Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); @81D6C2AA dfC4=cat82 @81D6C2A9 blend1d({'bound': None})
+0-36_000000004995 = spray_end_up   # 0.3333 s; set 075B alias 4DC ((was spray_end_up) Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); @81D6C2AA dfC4=cat82 @81D6C2A9 blend1d({'bound': None}) 1d@1.0
+0-36_000000004993 = spray_down   # 1 s; set 075B alias 4DC ((was spray_loop_down: 1D -1) Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); @81D6C2AA dfC4=default[2] @81D6C2A8 blend1d({'bound': None}) 1d@-1.0
+0-36_000000004950 = spray   # 1 s; set 075B alias 4DC ((was spray_loop: alias 4DC dfC4 default: the held loop (1 s; #356)) Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); @81D6C2AA dfC4=default[2] @81D6C2A8 blend1d({'bound': None})
+0-36_000000004996 = spray_up   # 1 s; set 075B alias 4DC ((was spray_loop_up: 1D +1) Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); @81D6C2AA dfC4=default[2] @81D6C2A8 blend1d({'bound': None}) 1d@1.0
+4-6_000000004B05 = add_spray_f   # 0.6667 s; set 075B alias 4DC (Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); +add({'bound': '00000000001A.013'}) @81D6C2BA blend2d(df235,df236) 2d(+0.00,+1.00)
+4-30_000000004B9A = add_spray_r   # 0.0333 s; set 075B alias 4DC (Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); +add({'bound': '00000000001A.013'}) @81D6C2BA blend2d(df235,df236) 2d(+1.00,+0.00)
+4-30_000000004BAB = add_spray_b   # 0.0333 s; set 075B alias 4DC (Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); +add({'bound': '00000000001A.013'}) @81D6C2BA blend2d(df235,df236) 2d(+0.00,-1.00)
+4-30_000000004B63 = add_spray_l   # 0.0333 s; set 075B alias 4DC (Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); +add({'bound': '00000000001A.013'}) @81D6C2BA blend2d(df235,df236) 2d(-1.00,+0.00)
+4-4_000000004B98 = add_spray   # 0.6 s; set 075B alias 4DC ((was add_spray: alias 4DC +add(df1A) layer) Biotic Grasp heal spray (0F76 #298 start cat6E, #356 the held loop, #455 cat82 the lowering) (H)); +add({'bound': '00000000001A.013'}) @81D6C2BA blend2d(df235,df236) +add()
+0-36_0000000048F4 = beam_start_down   # 0.6667 s; set 075B alias 47D ((was beam_start_down) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=cat6E @81D6C2A3 blend1d({'bound': None}) 1d@-1.0
+0-32_0000000048F0 = beam_start   # 0.6667 s; set 075B alias 47D ((was beam_start: alias 47D dfC4 cat6E (0.67 s; 0F76 #367)) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=cat6E @81D6C2A3 blend1d({'bound': None})
+0-32_0000000048F3 = beam_start_up   # 0.6667 s; set 075B alias 47D ((was beam_start_up) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=cat6E @81D6C2A3 blend1d({'bound': None}) 1d@1.0
+0-36_0000000049A6 = beam_end_down   # 0.3333 s; set 075B alias 47D ((was beam_end_down) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=cat82 @81D6C2A2 blend1d({'bound': None}) 1d@-1.0
+0-36_000000004955 = beam_end   # 0.3333 s; set 075B alias 47D ((was beam_end: alias 47D dfC4 cat82 (0.33 s; #462)) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=cat82 @81D6C2A2 blend1d({'bound': None})
+0-36_00000000499A = beam_end_up   # 0.3333 s; set 075B alias 47D ((was beam_end_up) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=cat82 @81D6C2A2 blend1d({'bound': None}) 1d@1.0
+0-36_0000000049A5 = beam_down   # 1 s; set 075B alias 47D ((was beam_loop_sm0_down) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=default[2] @81D6C2A4 sm[0] blend1d(df14) 1d@-1.0
+0-36_000000004954 = beam   # 1 s; set 075B alias 47D ((was beam_loop_sm0: alias 47D dfC4 default sm[0]: the held loop (1 s; #366)) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=default[2] @81D6C2A4 sm[0] blend1d(df14)
+0-36_000000004999 = beam_up   # 1 s; set 075B alias 47D ((was beam_loop_sm0_up) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=default[2] @81D6C2A4 sm[0] blend1d(df14) 1d@1.0
+0-36_0000000049A2 = beam_2_down   # 1 s; set 075B alias 47D ((was beam_loop_sm1_down) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=default[2] @81D6C2A4 sm[1] blend1d(df14) 1d@-1.0
+0-36_000000004952 = beam_2   # 1 s; set 075B alias 47D ((was beam_loop_sm1: dfC4 default sm[1] (L: locked on vs not)) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=default[2] @81D6C2A4 sm[1] blend1d(df14)
+0-36_0000000049A3 = beam_2_up   # 1 s; set 075B alias 47D ((was beam_loop_sm1_up) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=default[2] @81D6C2A4 sm[1] blend1d(df14) 1d@1.0
+0-32_00000000499B = beam_loop_tr10_down   # 1.4667 s; set 075B alias 47D (Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=default[2] @81D6C2A4 tr[1>0] blend1d(df14) 1d@-1.0
+0-32_000000004953 = beam_transition   # 1.4667 s; set 075B alias 47D ((was beam_loop_tr10: dfC4 default tr[1>0] (1.47 s)) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=default[2] @81D6C2A4 tr[1>0] blend1d(df14)
+0-32_000000004998 = beam_loop_tr10_up   # 1.4667 s; set 075B alias 47D (Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); @81D6C2A6 dfC4=default[2] @81D6C2A4 tr[1>0] blend1d(df14) 1d@1.0
+4-30_000000004B32 = add_beam_f   # 0.0333 s; set 075B alias 47D (Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); +add({'bound': '00000000001A.013'}) @81D6C2B9 blend2d(df235,df236) 2d(+0.00,+1.00)
+4-30_000000004B9D = add_beam_r   # 0.0333 s; set 075B alias 47D (Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); +add({'bound': '00000000001A.013'}) @81D6C2B9 blend2d(df235,df236) 2d(+1.00,+0.00)
+4-30_000000004C63 = add_beam_b   # 0.0333 s; set 075B alias 47D (Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); +add({'bound': '00000000001A.013'}) @81D6C2B9 blend2d(df235,df236) 2d(+0.00,-1.00)
+4-30_000000004B9C = add_beam_l   # 0.0333 s; set 075B alias 47D (Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); +add({'bound': '00000000001A.013'}) @81D6C2B9 blend2d(df235,df236) 2d(-1.00,+0.00)
+4-4_000000004BAE = add_beam   # 0.6 s; set 075B alias 47D ((was add_beam: alias 47D +add(df1A) layer) Biotic Grasp damage beam (0F76 #367 start cat6E, #366 the held loop, #462 cat82 the lowering) (H)); +add({'bound': '00000000001A.013'}) @81D6C2B9 blend2d(df235,df236) +add()
+0-32_000000004A99 = melee_down   # 0.9333 s; set 075B alias D ((was melee_down: 1D -1) quick melee (shared 0043 #117) (H)); blend1d({'bound': None}) 1d@-1.0
+0-32_000000004A97 = melee   # 0.9333 s; set 075B alias D ((was melee: alias D 1D centre) quick melee (shared 0043 #117) (H)); blend1d({'bound': None})
+0-32_000000004A98 = melee_up   # 0.9333 s; set 075B alias D ((was melee_up: 1D +1) quick melee (shared 0043 #117) (H)); blend1d({'bound': None}) 1d@1.0
+4-4_000000004CE1 = add_a43c   # 2.8333 s; set 075B alias 43C (L); -
+0-32_000000004A8C = ult_cast_down   # 0.9333 s; set 075B alias 522 ((was ult_cast_down) Coalescence cast (1007 #180, 0.6 s) (H)); @81D6C21F blend1d({'bound': None}) 1d@-1.0
+0-32_00000000497B = ult_cast   # 0.9333 s; set 075B alias 522 ((was ult_cast: alias 522 1D centre (0.93 s)) Coalescence cast (1007 #180, 0.6 s) (H)); @81D6C21F blend1d({'bound': None})
+0-32_000000004A8B = ult_cast_up   # 0.9333 s; set 075B alias 522 ((was ult_cast_up) Coalescence cast (1007 #180, 0.6 s) (H)); @81D6C21F blend1d({'bound': None}) 1d@1.0
+4-6_0000000049B8 = add_ult_cast   # 0.1667 s; set 075B alias 522 ((was add_ult_cast) Coalescence cast (1007 #180, 0.6 s) (H)); +add({'bound': None}) @81D6C216
+4-4_000000004C18 = add_fade_end   # 0.1333 s; set 075B alias 50B ((was add_fade_end_f: alias 50B (0.13 s, additive)) Fade end (0F7C #126, 0.2 s) (H)); blend2d(df235,df236) 2d(+0.00,+1.00); on 9 paths
+0-36_000000004AC8 = fade_start   # 0.2333 s; set 075B alias 50A ((was fade_start_f: alias 50A (0.23 s; every 2D point but one)) Fade start (0F7C #127, 0.2 s) (H)); blend2d(df235,df236) 2d(+0.00,+1.00); on 8 paths
+0-36_000000004C1F = fade_start_2   # 0.2 s; set 075B alias 50A ((was fade_start_lf: alias 50A 2D (-0.71, +0.71)) Fade start (0F7C #127, 0.2 s) (H)); blend2d(df235,df236) 2d(-0.71,+0.71)
+0-36_00000000C082 = ult_end   # 0.1333 s; set 075B alias 1B9 ((was ult_end: alias 1B9 (1007 #435; L meaning)) 1007 #435 (C082 0.13 s, its onFinished slot clips the landings; L: the end)); -
+0-36_000000004B8A = stun   # 0.5 s; set 075B alias 70 ((was stun: alias 70) shared CC (224E #60)); -
+0-32_000000004C39 = orb_throw_heal_lf   # 1 s; set 075B alias 505 (Biotic Orb heal throw (10E4 #214, 0.4 s) (H)); @81D6C2CF blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(-0.50,+1.00)
+0-32_000000004B42 = orb_throw_heal_f   # 1 s; set 075B alias 505 (Biotic Orb heal throw (10E4 #214, 0.4 s) (H)); @81D6C2CF blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.00,+1.00)
+0-32_000000004C4B = orb_throw_heal_rf   # 1 s; set 075B alias 505 (Biotic Orb heal throw (10E4 #214, 0.4 s) (H)); @81D6C2CF blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.50,+1.00)
+0-32_000000004C38 = orb_throw_heal_l   # 1 s; set 075B alias 505 (Biotic Orb heal throw (10E4 #214, 0.4 s) (H)); @81D6C2CF blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(-0.50,+0.00)
+0-32_000000004AB6 = orb_throw_heal   # 1 s; set 075B alias 505 ((was orb_throw_heal: alias 505 2D aim centre (0, 0)) Biotic Orb heal throw (10E4 #214, 0.4 s) (H)); @81D6C2CF blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.00,+0.00)
+0-32_000000004C4A = orb_throw_heal_r   # 1 s; set 075B alias 505 (Biotic Orb heal throw (10E4 #214, 0.4 s) (H)); @81D6C2CF blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.50,+0.00)
+0-32_000000004C3A = orb_throw_heal_lb   # 1 s; set 075B alias 505 (Biotic Orb heal throw (10E4 #214, 0.4 s) (H)); @81D6C2CF blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(-0.50,-1.00)
+0-32_000000004B3A = orb_throw_heal_b   # 1 s; set 075B alias 505 (Biotic Orb heal throw (10E4 #214, 0.4 s) (H)); @81D6C2CF blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.00,-1.00)
+0-32_000000004C49 = orb_throw_heal_rb   # 1 s; set 075B alias 505 (Biotic Orb heal throw (10E4 #214, 0.4 s) (H)); @81D6C2CF blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.50,-1.00)
+4-0_000000004E14 = add_orb_throw_heal   # 1 s; set 075B alias 505 ((was add_orb_throw_heal: alias 505 +add) Biotic Orb heal throw (10E4 #214, 0.4 s) (H)); +add({'bound': None}) @81D6C2EB
+0-32_000000004C5D = orb_throw_damage_lf   # 1 s; set 075B alias 504 (Biotic Orb damage throw (10E4 #215, 0.4 s) (H)); @81D6C2CE blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(-0.50,+1.00)
+0-32_000000004B40 = orb_throw_damage_f   # 1 s; set 075B alias 504 (Biotic Orb damage throw (10E4 #215, 0.4 s) (H)); @81D6C2CE blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.00,+1.00)
+0-32_000000004C5B = orb_throw_damage_rf   # 1 s; set 075B alias 504 (Biotic Orb damage throw (10E4 #215, 0.4 s) (H)); @81D6C2CE blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.50,+1.00)
+0-32_000000004C5E = orb_throw_damage_l   # 1 s; set 075B alias 504 (Biotic Orb damage throw (10E4 #215, 0.4 s) (H)); @81D6C2CE blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(-0.50,+0.00)
+0-32_000000004AB7 = orb_throw_damage   # 1 s; set 075B alias 504 ((was orb_throw_damage: alias 504 2D aim centre (0, 0)) Biotic Orb damage throw (10E4 #215, 0.4 s) (H)); @81D6C2CE blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.00,+0.00)
+0-32_000000004C5A = orb_throw_damage_r   # 1 s; set 075B alias 504 (Biotic Orb damage throw (10E4 #215, 0.4 s) (H)); @81D6C2CE blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.50,+0.00)
+0-32_000000004C5F = orb_throw_damage_lb   # 1 s; set 075B alias 504 (Biotic Orb damage throw (10E4 #215, 0.4 s) (H)); @81D6C2CE blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(-0.50,-1.00)
+0-32_000000004B38 = orb_throw_damage_b   # 1 s; set 075B alias 504 (Biotic Orb damage throw (10E4 #215, 0.4 s) (H)); @81D6C2CE blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.00,-1.00)
+0-32_000000004C59 = orb_throw_damage_rb   # 1 s; set 075B alias 504 (Biotic Orb damage throw (10E4 #215, 0.4 s) (H)); @81D6C2CE blend2d({'bound': '00000000008F.013'},{'bound': None}) 2d(+0.50,-1.00)
+4-0_000000004E0E = add_orb_throw_damage   # 1 s; set 075B alias 504 ((was add_orb_throw_damage: alias 504 +add) Biotic Orb damage throw (10E4 #215, 0.4 s) (H)); +add({'bound': None}) @81D6C2E9
+0-36_000000004B61 = orb_choose_2_move_down   # 0.4 s; set 075B alias 508 (Biotic Orb choose, its second part (10E4 #202, with #181) (H)); df18=cat5 @81D6C282 blend1d({'bound': None}) 1d@-1.0
+0-36_000000004B60 = orb_choose_2_move   # 0.4 s; set 075B alias 508 ((was orb_choose_2_move: df18 cat5) Biotic Orb choose, its second part (10E4 #202, with #181) (H)); df18=cat5 @81D6C282 blend1d({'bound': None})
+0-36_000000004B62 = orb_choose_2_move_up   # 0.4 s; set 075B alias 508 (Biotic Orb choose, its second part (10E4 #202, with #181) (H)); df18=cat5 @81D6C282 blend1d({'bound': None}) 1d@1.0
+0-36_000000004B36 = orb_choose_2_stand_down   # 0.4 s; set 075B alias 508 (Biotic Orb choose, its second part (10E4 #202, with #181) (H)); df18=default[1] @81D6C293 blend1d({'bound': None}) 1d@-1.0
+0-36_000000004B23 = orb_choose_2   # 0.4 s; set 075B alias 508 ((was orb_choose_2_stand: alias 508 df18 default (standing, 0.4 s)) Biotic Orb choose, its second part (10E4 #202, with #181) (H)); df18=default[1] @81D6C293 blend1d({'bound': None})
+0-36_000000004B3E = orb_choose_2_stand_up   # 0.4 s; set 075B alias 508 (Biotic Orb choose, its second part (10E4 #202, with #181) (H)); df18=default[1] @81D6C293 blend1d({'bound': None}) 1d@1.0
+0-36_000000004B55 = orb_choose_move_down   # 0.4333 s; set 075B alias 507 (Biotic Orb choose (10E4 #181, 0.5 s; runs with 508 #202) (H)); @81D6C284 df18=cat5 @81D6C283 blend1d({'bound': None}) 1d@-1.0
+0-36_000000004B54 = orb_choose_move   # 0.4333 s; set 075B alias 507 ((was orb_choose_move: df18 cat5 (moving)) Biotic Orb choose (10E4 #181, 0.5 s; runs with 508 #202) (H)); @81D6C284 df18=cat5 @81D6C283 blend1d({'bound': None})
+0-36_000000004B57 = orb_choose_move_up   # 0.4333 s; set 075B alias 507 (Biotic Orb choose (10E4 #181, 0.5 s; runs with 508 #202) (H)); @81D6C284 df18=cat5 @81D6C283 blend1d({'bound': None}) 1d@1.0
+0-36_000000004B3C = orb_choose_stand_down   # 0.4667 s; set 075B alias 507 (Biotic Orb choose (10E4 #181, 0.5 s; runs with 508 #202) (H)); @81D6C284 df18=default[1] @81D6C29E blend1d({'bound': None}) 1d@-1.0
+0-36_000000004AB4 = orb_choose   # 0.4667 s; set 075B alias 507 ((was orb_choose_stand: alias 507 df18 default (standing, 0.47 s)) Biotic Orb choose (10E4 #181, 0.5 s; runs with 508 #202) (H)); @81D6C284 df18=default[1] @81D6C29E blend1d({'bound': None})
+0-36_000000004B44 = orb_choose_stand_up   # 0.4667 s; set 075B alias 507 (Biotic Orb choose (10E4 #181, 0.5 s; runs with 508 #202) (H)); @81D6C284 df18=default[1] @81D6C29E blend1d({'bound': None}) 1d@1.0
+0-36_000000004B49 = orb_hold_run   # 0.6 s; set 075B alias 509 ((was orb_hold_move: alias 509 df18 cat5 8-way F) Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:F; on 2 paths
+4-6_000000004B58 = add_orb_hold_move   # 0.3333 s; set 075B alias 509 (Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:F +add()
+0-36_000000004B4C = orb_hold_run_forward_right   # 0.6 s; set 075B alias 509 ((was orb_hold_move_forward_right) Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:FR; on 2 paths
+4-6_000000004B5C = add_orb_hold_move_forward_right   # 0.3333 s; set 075B alias 509 (Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:FR +add()
+0-36_000000004B4B = orb_hold_strafe_right   # 0.6 s; set 075B alias 509 ((was orb_hold_move_right) Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:R; on 2 paths
+4-6_000000004B5A = add_orb_hold_move_right   # 0.3333 s; set 075B alias 509 (Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:R +add()
+0-36_000000004B4E = orb_hold_run_back_right   # 0.6 s; set 075B alias 509 ((was orb_hold_move_back_right) Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:BR; on 2 paths
+4-6_000000004B5E = add_orb_hold_move_back_right   # 0.3333 s; set 075B alias 509 (Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:BR +add()
+0-36_000000004B4A = orb_hold_run_back   # 0.6 s; set 075B alias 509 ((was orb_hold_move_back) Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:B; on 2 paths
+4-6_000000004B59 = add_orb_hold_move_back   # 0.3333 s; set 075B alias 509 (Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:B +add()
+0-36_000000004B4F = orb_hold_run_back_left   # 0.6 s; set 075B alias 509 ((was orb_hold_move_back_left) Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:BL; on 2 paths
+4-6_000000004B5F = add_orb_hold_move_back_left   # 0.3333 s; set 075B alias 509 (Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:BL +add()
+0-36_000000004B50 = orb_hold_strafe_left   # 0.6 s; set 075B alias 509 ((was orb_hold_move_left) Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:L; on 2 paths
+4-6_000000004B5B = add_orb_hold_move_left   # 0.3333 s; set 075B alias 509 (Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:L +add()
+0-36_000000004B4D = orb_hold_run_forward_left   # 0.6 s; set 075B alias 509 ((was orb_hold_move_forward_left) Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:FL; on 2 paths
+4-6_000000004B5D = add_orb_hold_move_forward_left   # 0.3333 s; set 075B alias 509 (Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=cat5 @81D6C285 8way:FL +add()
+0-32_000000004B3D = orb_hold_stand_down   # 1.1667 s; set 075B alias 509 (Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=default[1] @81D6C29B blend1d({'bound': None}) 1d@-1.0
+0-32_000000004AB5 = orb_hold   # 1.1667 s; set 075B alias 509 ((was orb_hold_stand: alias 509 df18 default (1.17 s loop)) Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=default[1] @81D6C29B blend1d({'bound': None})
+0-32_000000004B45 = orb_hold_stand_up   # 1.1667 s; set 075B alias 509 (Biotic Orb held, choosing (10E4 #184, loop) (H)); @81D6C286 df18=default[1] @81D6C29B blend1d({'bound': None}) 1d@1.0
+0-36_000000001139 = a13b   # 1 s; set 075B alias 13B (L); -
+4-6_00000000113A = add_a13b   # 0.1333 s; set 075B alias 13B (L); +add()
+4-6_000000000FD0 = add_a13b_2   # 0.1333 s; set 075B alias 13B (L); +add() +add()
+0-32_00000000187D = a14e   # 0.7667 s; set 075B alias 14E (L); -
+0-36_000000000847 = knockdown_shared_sm0   # 1 s; set 075B alias 1DE (); ik ik sm[0]; on 2 paths
+0-60_000000000848 = knockdown_shared_2_sm0   # 1 s; set 075B alias 1DF (); ik ik sm[0]; on 2 paths
+0-36_000000000849 = knockdown_shared_3_sm0   # 1.2667 s; set 075B alias 1E0 (); ik ik sm[0]; on 2 paths
+0-32_00000000B6CB = base_sm1_sm1_se0   # 5.6 s; set 0C95 alias A0E (the set's base tree); sm[1] sm[1] seq[0]; on 3 paths
+16-32_00000000BCAD = base_sm1_sm1_se1   # 9 s; set 0C95 alias A0E (the set's base tree); sm[1] sm[1] seq[1]; on 10 paths
+16-36_00000000BCAE = base_sm1_sm1_se2   # 8.9333 s; set 0C95 alias A0E (the set's base tree); sm[1] sm[1] seq[2]; on 4 paths
+0-32_00000000BCAF = base_sm1_sm1_se4   # 5.1333 s; set 0C95 alias A0E (the set's base tree); sm[1] sm[1] seq[4]; on 3 paths
+0-36_000000008410 = a68c_sm0   # 1 s; set 0F3A alias 68C (showcase (L)); ik ik sm[0]; on 2 paths
+0-36_00000000840A = a688_se1_air_sm0_se0   # 0.1 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat6 @83CE8010 sm[0] seq[0]
+0-36_00000000840C = a688_se1_air_sm0_se1_sm0   # 0.0333 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat6 @83CE8010 sm[0] seq[1] sm[0]
+0-36_00000000840B = a688_se1_air_sm0_se1_sm1   # 0.4667 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat6 @83CE8010 sm[0] seq[1] sm[1]; on 2 paths
+0-36_000000008418 = a688_se1_move   # 0.7667 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat5 @83CE8015 8way:F; on 2 paths
+4-6_00000000840E = add_a688_se1_move   # 0.6667 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat5 @83CE8015 8way:F +add(); on 9 paths
+0-36_000000008416 = a688_se1_move_forward_right   # 0.7667 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat5 @83CE8015 8way:FR; on 2 paths
+0-36_000000008415 = a688_se1_move_right   # 0.7667 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat5 @83CE8015 8way:R; on 2 paths
+0-36_000000008419 = a688_se1_move_back_right   # 0.7667 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat5 @83CE8015 8way:BR; on 2 paths
+0-36_00000000841B = a688_se1_move_back   # 0.7667 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat5 @83CE8015 8way:B; on 2 paths
+0-36_00000000841A = a688_se1_move_back_left   # 0.7667 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat5 @83CE8015 8way:BL; on 2 paths
+0-36_00000000841C = a688_se1_move_left   # 0.7667 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat5 @83CE8015 8way:L; on 2 paths
+0-36_000000008417 = a688_se1_move_forward_left   # 0.7667 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=cat5 @83CE8015 8way:FL; on 2 paths
+0-36_000000008413 = a688_se1_stand_sm0   # 0.7 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=default[2] @83CE800F dfB7=cat68 sm[0]; on 2 paths
+0-36_000000008414 = a688_se1_stand_sm0_2   # 0.7 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=default[2] @83CE800F dfB7=default[1] sm[0]; on 2 paths
+4-0_000000000037 = add_a688_se1_stand_sm0   # 3 s; set 0F3A alias 688 (showcase (L)); @83CE8023 sel[1] df18=default[2] @83CE800F +add() sm[0]
+0-36_000000008411 = a687_sm0   # 0.6667 s; set 0F3A alias 687 (showcase (L)); ik ik sm[0]; on 2 paths
+0-36_00000000D7D6 = a982   # 0.2 s; set 0F3A alias 982 (showcase (L)); -
+0-36_00000000D42F = a4ce   # 1 s; set 0F3A alias 4CE (showcase (L)); dfC3=cat6E @83CE8020
+0-36_00000000D430 = a4ce_2   # 4 s; set 0F3A alias 4CE (showcase (L)); dfC3=default[1] @83CE801F
+0-32_000000004C6A = a45c   # 3.5 s; set 07EF alias 45C (L); sel[1] @45C; on 4 paths
+4-0_0000000047C2 = add_a4a0_tr03   # 0.4 s; set 07EF alias 4A0 (set 07EF (entities 1F79 / 4913) (L)); +add() tr[0>3]
+# not extracted: 00000000C1E4 = select   # 3.6667 s; set 0F14 alias 477 (the hero file's select alias 0x477 (H: STUHero m_06FAEF85)); @83C5000C dfC3=cat6E @83C5000E
+# not extracted: 00000000C1E5 = select_2   # 13.2667 s; set 0F14 alias 477 (the hero file's select alias 0x477 (H: STUHero m_06FAEF85)); @83C5000C dfC3=default[1] @83C5000F
+# not extracted: 000000019F49 = ab33_sm1_se0   # 5.6 s; set 4304 alias B33 (set 4304 (L)); sm[1] seq[0]
+# not extracted: 000000019F4A = ab33_sm1_se1   # 8.9333 s; set 4304 alias B33 (set 4304 (L)); sm[1] seq[1]; on 3 paths
+# not extracted: 000000019F4B = ab33_sm1_se2   # 5.1333 s; set 4304 alias B33 (set 4304 (L)); sm[1] seq[2]; on 2 paths
+# not extracted: 000000019F4D = ab1e_sm1_se0   # 4.1 s; set 4304 alias B1E (L); sm[1] seq[0]
+# not extracted: 00000001A11C = ab1e_sm1_se1   # 1.8333 s; set 4304 alias B1E (L); sm[1] seq[1]
+# not extracted: 00000001A129 = add_ab1d   # 0.4333 s; set 4304 alias B1D (L); -
+4-0_0000000047C2 = add_land   # 0.4 s; in no set: onFinished of alias 6 slot 1 (and 174 / the pulled loop)
+4-4_000000004A9A = add_melee_end   # 0.1667 s; in no set: onFinished of alias D
+4-4_000000004A4F = add_move_end   # 0.3333 s; in no set: onFinished of the move (alias 5) and the turn
+4-4_0000000049FA = add_ult_end   # 0.2667 s; in no set: onFinished of alias 1B9 slot 1
+4-0_0000000049D5 = add_ult_land   # 0.5667 s; in no set: onFinished of alias 1DA slot 2B
+4-4_0000000049D9 = add_ult_land_2   # 0.5667 s; in no set: alias 1DA slots 73 / 74 / 7A
+4-4_0000000049DD = add_ult_land_3   # 0.5667 s; in no set: alias 1DA slots 76-78
+4-4_0000000049E1 = add_ult_land_4   # 0.5667 s; in no set: alias 1DA slot 79
+4-4_0000000049E5 = add_ult_land_5   # 0.5667 s; in no set: alias 1DA slot 75
+4-0_000000004BD2 = add_land_2   # 0.4 s; in no set: alias 6 slot 2
+4-0_000000004BEC = add_land_3   # 0.4 s; in no set: slot 3
+4-0_000000004BE2 = add_land_4   # 0.4 s; in no set: slot 4
+4-4_000000004BF6 = add_land_5   # 0.4 s; in no set: slot 5
+4-4_000000004BDA = add_land_6   # 0.4 s; in no set: slot 6
+4-4_000000004BF8 = add_land_7   # 0.4 s; in no set: slot 7
+4-0_000000004BE7 = add_land_8   # 0.4 s; in no set: slot 8
+4-0_000000004BF1 = add_land_9   # 0.4 s; in no set: slot 9
+# Extracted under this model but in none of its sets (17, not named): 000FCF 004C8D 004CC8 004CC9 004D2F 00840D 008412 00D431 00DC2A 00DC2B 00DC2D 00E158 00E1DF 00E5D2 015CFA 015CFB 01B43C

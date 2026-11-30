@@ -202,6 +202,8 @@ public class Overcraft implements ModInitializer {
 			dev.overcraft.ashe.Ashe.tickAll(server);
 			// Widowmaker's poisons and Seeker Mine darts
 			dev.overcraft.widowmaker.Widowmaker.tickAll(server);
+			// Moira's spray's heals over time
+			dev.overcraft.moira.Moira.tickAll(server);
 			// Silver Bullet's bleeds
 			dev.overcraft.cassidy.Cassidy.tickBleeds(server);
 			dev.overcraft.hero.Effects.tick(server);

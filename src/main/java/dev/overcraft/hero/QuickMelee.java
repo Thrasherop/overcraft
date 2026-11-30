@@ -37,7 +37,8 @@ public final class QuickMelee {
 	}
 
 	public static void use(ServerPlayer hero, HeroState s) {
-		if (s.meleeCooldown > 0) {
+		// not in Moira's Fade ("you cannot shoot": the string 6624; V hit for 40 there: the critic)
+		if (s.meleeCooldown > 0 || dev.overcraft.moira.Moira.faded(hero)) {
 			return;
 		}
 		s.meleeCooldown = Ow.ticks(COOLDOWN);
@@ -134,6 +135,10 @@ public final class QuickMelee {
 		if (s.hero == Hero.ASHE) {
 			// her melee clip's foley (ashe_sfx.txt): her own, and the 3P copy for others
 			dev.overcraft.ashe.AsheSounds.split(hero, "melee", hero.position(), 30);
+		}
+		if (s.hero == Hero.MOIRA) {
+			// her melee's foley (moira_sfx.txt: one copy, no _3p)
+			dev.overcraft.moira.MoiraSounds.all(hero.level(), "melee", hero.position(), 30);
 		}
 		if (s.hero == Hero.WIDOWMAKER) {
 			// her melee clip's foley (widowmaker_sfx.txt: one copy, no _3p)

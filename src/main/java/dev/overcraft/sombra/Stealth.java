@@ -136,6 +136,10 @@ public final class Stealth {
 
 	/** Server: a stealthed Sombra no mob can see from this far (TargetingConditionsMixin). */
 	public static boolean hiddenFrom(LivingEntity target, LivingEntity looker) {
+		if (dev.overcraft.moira.Moira.faded(target)) {
+			// Moira in Fade: no mob sees her at all (0F7C: unseen and untargetable)
+			return true;
+		}
 		if (!(target instanceof ServerPlayer player)) {
 			return false;
 		}

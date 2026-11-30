@@ -120,6 +120,35 @@ final class ActionTrack {
 				start(now, "deadeye_fire", "deadeye");
 				holdEnd = true;
 			}
+			// Moira's holds (HeroAnimator maps her actions here): each starts, then its loop holds until the next action or its stop
+			case "moira_spray" -> {
+				start(now, "spray_start", "spray");
+				holdLast = true;
+			}
+			case "moira_beam" -> {
+				start(now, "beam_start", "beam");
+				holdLast = true;
+			}
+			case "moira_orb_choose" -> {
+				start(now, "orb_choose", "orb_hold");
+				holdLast = true;
+			}
+			case "moira_orb_choose_view" -> {
+				start(now, "orb_choose", "orb_idle");
+				holdLast = true;
+			}
+			case "moira_ult" -> {
+				start(now, "ult_cast", "ult_hold");
+				holdLast = true;
+			}
+			case "moira_ult_view" -> {
+				start(now, "ult_cast", "ult_start", "ult_idle");
+				holdLast = true;
+			}
+			case "moira_spray_stop" -> cancel("spray", now);
+			case "moira_beam_stop" -> cancel("beam", now);
+			case "moira_orb_stop" -> cancel("orb", now);
+			case "moira_ult_stop" -> cancel("ult", now);
 			default -> start(now, action);
 		}
 	}

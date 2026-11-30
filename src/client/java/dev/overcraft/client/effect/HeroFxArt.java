@@ -73,6 +73,7 @@ public final class HeroFxArt {
 			case JUNKRAT -> JunkratFx.ART;
 			case ASHE -> AsheFx.ART;
 			case WIDOWMAKER -> WidowmakerFx.ART;
+			case MOIRA -> MoiraFx.ART;
 			// Pharah, Cassidy: no effect art (none made on first use, every button)
 			default -> List.of();
 		};
@@ -99,6 +100,7 @@ public final class HeroFxArt {
 			case JUNKRAT -> JunkratFx.ART_ENEMY;
 			case ASHE -> AsheFx.ART_ENEMY;
 			case WIDOWMAKER -> WidowmakerFx.ART_ENEMY;
+			case MOIRA -> MoiraFx.ART_ENEMY;
 			default -> List.of();
 		};
 	}

@@ -217,7 +217,7 @@ STOWS = {"lucio": True, "mercy": True, "ana": True, "sombra": True, "brigitte": 
 # heroes with no weapon pieces in their body .glb: their geosets are body variants (Pharah: geoset 1 her bare head and visor-up
 # look, geoset 2 her helmet, the submeshes 7-13 all 1.5-1.8 m up), so no mask or stow may hide them; her launcher is its own
 # entity (WEAPON_SLOTS), put away with the stow windows
-NO_PIECES = {"pharah", "tracer", "cassidy", "junkrat", "ashe", "torbjorn", "widowmaker"}  # Widowmaker: Widow's Kiss is an entity; Ashe: The Viper and the Coach Gun are entities; Tracer: her pistols are entities, no submesh of her body .glb sits stowed at the origin; Cassidy's Peacekeeper and Junkrat's launcher too
+NO_PIECES = {"pharah", "tracer", "cassidy", "junkrat", "ashe", "torbjorn", "widowmaker", "moira"}  # Moira: no weapon at all (her hands are the weapon: entity 1C46's children are the hand glows 2001 / 201F, research/moira/work/ents_moira_out.txt); Widowmaker: Widow's Kiss is an entity; Ashe: The Viper and the Coach Gun are entities; Tracer: her pistols are entities, no submesh of her body .glb sits stowed at the origin; Cassidy's Peacekeeper and Junkrat's launcher too
 
 # props that are children of the hero entity itself, by slot (STUChildEntityDefinition of the hero entity: H), shown by an
 # EntityControl that plays a clip on them (action 4) over its window: slot -> (model, hardpoint). Ana's (her hero entity

@@ -180,6 +180,12 @@ public class ProjectileModelRenderer<T extends OwProjectile> extends ThrownItemR
 			// Ashe's stick: its fuse in flight (25C7) and lit on the ground (25C8) (AsheFx)
 			case dev.overcraft.entity.DynamiteEntity stick -> dev.overcraft.client.effect.AsheFx.dynamite(stick, at,
 				KirikoFx.enemyOf(stick.getOwner()));
+			// Moira's Biotic Orb: all of it is its effect (1F91 / 1F92 and the tendrils to whoever is in its reach, MoiraFx)
+			case dev.overcraft.entity.BioticOrbEntity orb -> {
+				s.drawnByEffect = true;
+				dev.overcraft.client.effect.MoiraFx.orb(orb, orb.heal(), dev.overcraft.client.ClientMoira.orbTargets(orb),
+					KirikoFx.enemyOf(orb.getOwner()));
+			}
 			// Widowmaker's: the claw's rope (beam 0277 / 33C5) and the mine's look (WidowmakerFx)
 			case dev.overcraft.entity.GrappleHookEntity hook -> dev.overcraft.client.effect.WidowmakerFx.hook(hook, at,
 				KirikoFx.enemyOf(hook.getOwner()));

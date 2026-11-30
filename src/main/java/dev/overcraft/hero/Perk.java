@@ -104,7 +104,12 @@ public enum Perk {
 	WIDOWMAKER_SCOPED_EFFICIENCY(Hero.WIDOWMAKER, Tier.MINOR, "scoped_efficiency"),
 	WIDOWMAKER_SNIPERS_INSTINCT(Hero.WIDOWMAKER, Tier.MINOR, "snipers_instinct"),
 	WIDOWMAKER_WIDOWS_BITE(Hero.WIDOWMAKER, Tier.MAJOR, "widows_bite"),
-	WIDOWMAKER_SEEKER_MINE(Hero.WIDOWMAKER, Tier.MAJOR, "seeker_mine");
+	WIDOWMAKER_SEEKER_MINE(Hero.WIDOWMAKER, Tier.MAJOR, "seeker_mine"),
+	// Moira's, the live list's order (D 006A.177: 25AD, 264A; 2669, 2676; moira-map.md)
+	MOIRA_ETHICAL_NOURISHMENT(Hero.MOIRA, Tier.MINOR, "ethical_nourishment"),
+	MOIRA_DESTRUCTIONS_DIVIDE(Hero.MOIRA, Tier.MINOR, "destructions_divide"),
+	MOIRA_REVERSAL(Hero.MOIRA, Tier.MAJOR, "reversal"),
+	MOIRA_PHANTOM_STEP(Hero.MOIRA, Tier.MAJOR, "phantom_step");
 
 	public enum Tier { MINOR, MAJOR }
 

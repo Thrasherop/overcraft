@@ -258,6 +258,10 @@ public final class OcEntities {
 	public static final EntityType<dev.overcraft.entity.enemy.EnemyWidowmaker> ENEMY_WIDOWMAKER = register("enemy_widowmaker",
 		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyWidowmaker>of(dev.overcraft.entity.enemy.EnemyWidowmaker::new, MobCategory.MONSTER)
 			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	/** Moira's Biotic Orb (1E60 / 1E61): 0.3 m (ours: no model), not saved (7 s of flight). */
+	public static final EntityType<dev.overcraft.entity.BioticOrbEntity> BIOTIC_ORB = register("biotic_orb",
+		EntityType.Builder.<dev.overcraft.entity.BioticOrbEntity>of(dev.overcraft.entity.BioticOrbEntity::new, MobCategory.MISC)
+			.noLootTable().noSave().sized(dev.overcraft.moira.MoiraStats.ORB_SIZE, dev.overcraft.moira.MoiraStats.ORB_SIZE).clientTrackingRange(10).updateInterval(1));
 	/** An enemy Torbjorn's turret (EnemyTurretEntity): his turret's box; MISC, so it isn't counted as a monster spawn. */
 	public static final EntityType<dev.overcraft.entity.enemy.EnemyTurretEntity> ENEMY_TURRET = register("enemy_turret",
 		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyTurretEntity>of(dev.overcraft.entity.enemy.EnemyTurretEntity::new, MobCategory.MISC)

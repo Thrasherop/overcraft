@@ -1182,6 +1182,17 @@ public final class HeroHud {
 			}
 			return;
 		}
+		if (hero == Hero.MOIRA) {
+			// Fade (Shift) and Biotic Orb (E, lit while she chooses or one is out), in Kiriko's two places (ours)
+			ability(g, hero, w, "fade", w - 641, 903, HeroControls.get(Action.ABILITY_1), s.ability1Cooldown(),
+				(float) dev.overcraft.moira.MoiraStats.FADE_COOLDOWN, ability1ReadyAt);
+			ability(g, hero, w, "biotic_orb", w - 563, 906, HeroControls.get(Action.ABILITY_2), s.ability2Cooldown(),
+				(float) dev.overcraft.moira.MoiraStats.ORB_COOLDOWN, ability2ReadyAt);
+			if ((s.mode() & (dev.overcraft.moira.Moira.MODE_CHOOSING | dev.overcraft.moira.Moira.MODE_ORB_OUT)) != 0) {
+				song(g, true, false, w - 563, 906, w);
+			}
+			return;
+		}
 		if (hero == Hero.WIDOWMAKER) {
 			// Grappling Hook (Shift) and Venom Mine (E, lit while her mine is out), in Kiriko's two places (ours)
 			ability(g, hero, w, "grappling_hook", w - 641, 903, HeroControls.get(Action.ABILITY_1), s.ability1Cooldown(),
@@ -1705,6 +1716,13 @@ public final class HeroHud {
 			// The Viper's 12 (the left button; the right aims it) where Kiriko's kunai are
 			weapon(g, hero, w, "the_viper", w - 307, 938.5f, 251, 65, 109, 36, w - 81, s.primaryAmmo(),
 				dev.overcraft.ashe.AsheStats.AMMO, HeroControls.get(Action.SECONDARY_FIRE), w - 96, 1026);
+			return;
+		}
+		if (hero == Hero.MOIRA) {
+			// Biotic Grasp where Kiriko's kunai are, her biotic energy along the panel's foot (Sojourn's bar; Illari's way)
+			weapon(g, hero, w, "biotic_grasp", w - 307, 938.5f, 251, 65, 40, 40, w - 81, -1, 0,
+				HeroControls.get(Action.SECONDARY_FIRE), w - 96, 1026);
+			railgunEnergy(g, s.meter(), w - 307, 938.5f, 251, w);
 			return;
 		}
 		if (hero == Hero.WIDOWMAKER) {

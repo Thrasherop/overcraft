@@ -92,7 +92,9 @@ MODELS_BY_NAME = {"mercy_staff", "mercy_blaster", "ana_pistol", "brigitte_flail_
 HERO_IDS = {"kiriko", "lucio", "jetpack_cat", "mercy", "lifeweaver", "ana", "sombra", "brigitte", "juno", "sojourn", "sigma", "dva", "dva_pilot",
             # the heroes after D.Va were never listed, so the glows run wrote no table for them (Junkrat's build report, #91). Tracer's
             # body 7E12 lit her face, arms and chest until its mask was read on its own UV layer (EMISSION_UV, #91)
-            "pharah", "cassidy", "junkrat", "tracer", "illari", "ashe", "torbjorn", "widowmaker"}
+            "pharah", "cassidy", "junkrat", "tracer", "illari", "ashe", "torbjorn", "widowmaker",
+            # Moira (#187): her model's own emission (her hands' particle glows 2076 / 208D are MoiraFx's, moira-effects.md)
+            "moira"}
 
 
 def glowing_model(stem):

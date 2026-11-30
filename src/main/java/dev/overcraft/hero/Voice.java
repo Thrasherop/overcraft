@@ -252,6 +252,15 @@ public final class Voice {
 		java.util.Map.entry("torbjorn.turret_repair", new Stimulus(50, 15, 20, false)),
 		java.util.Map.entry("torbjorn.hammer_kill", new Stimulus(60, 5, 10, false)),
 		java.util.Map.entry("torbjorn.ultimate", new Stimulus(95, 1, 1, false)),
+		// Moira's (tools/soundmaps/moira.txt; voice set 017B: priority 60, interrupt 0, the cooldowns from her stimuli)
+		java.util.Map.entry("moira.heal", new Stimulus(60, 15, 20, false)),
+		java.util.Map.entry("moira.grasp_damage", new Stimulus(60, 10, 20, false)),
+		java.util.Map.entry("moira.energy_empty", new Stimulus(60, 30, 30, false)),
+		java.util.Map.entry("moira.orb_heal", new Stimulus(60, 10, 10, false)),
+		java.util.Map.entry("moira.orb_damage", new Stimulus(60, 10, 10, false)),
+		java.util.Map.entry("moira.orb_kill", new Stimulus(60, 10, 10, false)),
+		java.util.Map.entry("moira.fade", new Stimulus(60, 20, 20, false)),
+		java.util.Map.entry("moira.ultimate", new Stimulus(95, 1, 1, false)),
 		// Illari's (tools/soundmaps/illari.txt; her stimuli's .078)
 		java.util.Map.entry("illari.nano_boosted", new Stimulus(95, 2, 2, true)), // 05E2
 		java.util.Map.entry("illari.pylon", new Stimulus(95, 0.1f, 0.1f, false)), // 13E0 (3DF4 #116)
@@ -415,6 +424,10 @@ public final class Voice {
 			if (state.hero == Hero.TORBJORN) {
 				// Specialist and his hammer's kill line
 				dev.overcraft.torbjorn.Torbjorn.killed(killer, state, blow);
+			}
+			if (state.hero == Hero.MOIRA && blow != null && "biotic_orb".equals(blow.icon())) {
+				// her orb's kill line (moira.voice.orb_kill)
+				say(killer, "orb_kill", 1);
 			}
 			if (state.hero == Hero.WIDOWMAKER && blow != null && "venom_mine".equals(blow.icon())) {
 				// her mine's kill line (11E3: widowmaker.voice.mine_kill)

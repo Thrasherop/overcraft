@@ -1,0 +1,17 @@
+# Moira's Play of the Game highlight intro: the clips only (owm_survey.py --clips-only --clips-from), merged into
+# hero_models/moira.glb by bone name (HeroModels, from hero_models/moira_intro_clips.glb), as Widowmaker's (widowmaker_intro_clips.txt).
+# From DataTool's extract-unlocks "Moira|highlightintro=*" (build 154088, archived: research\moira\extract\Unlocks\Heroes\Moira\
+# HighlightIntro). The default Overwatch plays "Heroic" (her other base intros: Coalescence 4D10, Transformation 4C8D, Vanishing Act
+# 4C76). Heroic holds (research\moira\work_assets\intro_clips_out.txt) B6CB 5.6 s (effect 47FE, 0-32), BCAD 9.0 s (4683, 16-32),
+# BCAE 8.933 s (4681, 16-36) and BCAF 5.133 s (4682, 0-32). The showcase set 0C95's alias A0E (her showcase entity 3A8E) plays them as
+# a SEQUENCE (work_assets\clipmap_moira\compact_0C95.txt, H tree): sm[1] sm[1] seq[0] B6CB -> seq[1] BCAD -> seq[2] BCAE -> seq[3]
+# BCAD -> seq[4] BCAF -> seq[5] BCAD; its sm[2] branch repeats them with a random pick (seq[16] rand[0-5]). The intro set 4304's own ids
+# (19F49-19F4D, 1A11C, 1A129) are not extracted under ED5A. So B6CB opens, the others follow in that order (H order; which steps the
+# POTG plays before its cut is not in the data read: L).
+# Exported with:
+#   blender --background --factory-startup --python tools/owm_survey.py -- <ED5A.owmdl> <out> --glb --clips-only
+#     --only=none --keep=tools/clipmaps/moira_intro_clips.txt --clips-from=<...>\Heroes\Moira\HighlightIntro\Overwatch\Heroic
+emote_00000000B6CB = potg_intro
+emote_00000000BCAD = potg_intro_2
+emote_00000000BCAE = potg_intro_3
+emote_00000000BCAF = potg_intro_4

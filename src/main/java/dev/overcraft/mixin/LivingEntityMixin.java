@@ -74,7 +74,8 @@ public abstract class LivingEntityMixin {
 		if (OwMovement.handles(self)) {
 			Vec3 v = self.getDeltaMovement();
 			// off a rising Petal Platform the jump is 6 m/s stronger (dev.overcraft.entity.PetalPlatformEntity)
-			double bonus = dev.overcraft.entity.PetalPlatformEntity.jumpBonus(self);
+			// (and Moira's Fade: 6 m/s more, OwMovement.jumpBonus)
+			double bonus = dev.overcraft.entity.PetalPlatformEntity.jumpBonus(self) + OwMovement.jumpBonus.applyAsDouble(self);
 			self.setDeltaMovement(v.x, Math.max(Ow.speed(OwMovement.JUMP_SPEED + bonus), v.y), v.z);
 			ci.cancel();
 		}

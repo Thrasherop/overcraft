@@ -467,6 +467,15 @@ public final class HeroModelRenderer {
 			}
 			dev.overcraft.client.effect.WidowmakerFx.posed(entity, points);
 		}
+		if (hero == Hero.MOIRA && !previewing && entity.isAlive()) {
+			// her hands as posed, in the world: hp 000A Weapon_R (the beam), 000B Weapon_L (the spray, the orb, Coalescence) (MoiraFx.POINTS)
+			Skeleton.Pose pose = animator.emoting() && animator.emotePose() != null ? animator.emotePose() : animator.lastPose();
+			if (pose != null) {
+				net.minecraft.world.phys.Vec3 base = entity.getPosition(partialTicks);
+				dev.overcraft.client.effect.MoiraFx.posed(entity, new net.minecraft.world.phys.Vec3[] {
+					bone(loaded.model(), pose, "Weapon_R", base, facing, state.scale), bone(loaded.model(), pose, "Weapon_L", base, facing, state.scale)});
+			}
+		}
 		if (hero == Hero.JETPACK_CAT && !previewing && entity.isAlive()) {
 			// her jetpack's flames and her paws' points, as posed, in the world (JetpackCatFx)
 			Skeleton.Pose pose = animator.emoting() && animator.emotePose() != null ? animator.emotePose() : animator.lastPose();

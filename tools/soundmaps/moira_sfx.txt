@@ -1,0 +1,870 @@
+# Moira's sound effects: <sound id> = <file under E:/Overwatch Archive/extracted/154088/> (build 154088). Same format as
+# widowmaker_sfx.txt; her voice is moira.txt (moira_voice_gen.py). build_asset_pack.py sounds copies / mixes them into
+#  the local pack.
+# Read 2026-11-29 offline (#187; Overwatch and Battle.net checked closed before every archive read and DataTool / TankLib run):
+# her 02C sounds' Wwise banks decoded (ww.py, dump_banks.py), the Init bank's game parameter defaults (1E818,
+#  Widowmaker's rtpc_defaults.json).
+# Scripts: E:/Overwatch Archive/research/moira/kscripts/sounds/ (moira_gen.py writes this file from moira_table.py;
+# Widowmaker's pipeline copied and retargeted: fx_graph_moira.py (reading the kit pass's decompiles in work_kit),
+#  fx_sounds2_moira.py,
+# contacts.py, ww.py, dump_banks.py, extract_banks.py, measure_moira.py, overview_moira.py, moira_events.py, moira_layers.py);
+# their data: research/moira/sounds/ (moira_ww.json, banks_raw.json, moira_measure.json, contacts.json, overview.txt,
+#  moira_ids.txt)
+# and research/moira/work_assets/ (graph_effects.json, fx_sounds2.txt / .json). Her skin extraction is research/moira/extract; the
+# 20 sounds it lacked (the orbs' contacts and per-target sounds, the orb graphs' 10FF / 1100 effects, Ethical Nourishment) were
+# extracted into research/moira/sounds/ExtraSounds/Moira/Kit (extract_banks.py); 102CA has no files. No clip foley: no
+#  anim pass yet.
+# Not mapped: 0186 / 0FCB (the shared ability-denied); 1FAE (0F76 #399: 4201 / 434C, a 13.5 s bed at hp 0006, L what); 201B / 201C
+# (0F76 #1112 / #1113: 4423 + 7532 / 4417, L what); 19C2 (#413, 1811 loops, L); 6520 (#1441, C2E1, L); 10FF 5F9E (BBD7 / BBDD) and
+# 1100 5F99 (BBCF / BBD0 / BBD6), the orbs' own graphs' one-shots (L when: expiry?); 1101 653E (C311 / C312 loops, L); Reversal's
+# 6AC8 / 6C73 (D89A / D89B, D94A / D94B, perk); 0F7C 5F71 (BBA8); 1007's 5F7B-5F88 (BBAD-BBC4: Destruction's Divide /
+#  skin twins, L);
+# 52E2 / 3630 (Stadium / legacy); 01C7 shared effects; the barrier pair 1833 / 1834; her knockdown / emote / intro clips' foley.
+# Ids: 02C sounds (5D50 = 000000005D50.02C), 00D effects, 006 clips, 08F clip animation effects, 049 contact sets; graphs
+# 01B with their node numbers. Confidence: H read in the data, M inferred, L guess. Stadium powers' sets are left out.
+# Gains: Wwise volume + make-up gain summed from each file up through its containers and mixers (the middle of a random
+# range included) plus its output bus chain, plus RTPC curves (dB scaling 20*log10(1+y); linear between points) and
+# SetVolume actions. RTPCs are read at their game parameter's default (the Init bank's list); modulators: an LFO at its
+# middle, a time modulator at its start on one-shots and at its end on loops. As in sojourn.txt, ONE offset per family keeps
+# her sounds' balance with each other, bringing the family's loudest single layer to -1 dBFS (the builder's limiter catches
+# sums): own -0.5 dB (loudest: moira.melee), 3p +6.5 dB (loudest: moira.ult.cast_3p).
+# Pitch: cents as a speed factor (*). Low / high-pass filters, random pitch / volume per play, fades, Seek, Wwise states
+# and the voice priority RTPCs are not reproduced. Layers more than 60 dB down are left out, and in loops those 20 dB
+# under the loudest loop. A loop's LOOP LENGTH is its longest bed within 6 dB of the loudest layer; shorter layers are
+# tiled across it and beds more than 15 % longer are left out.
+# Own vs others: audience-1 copies and no-range copies are the player the effect plays on ('own': Moira, the target
+#  for the target copies,
+# M as in Widowmaker's map); ranged copies are everyone else's ('3p'); where two ranged copies hold the same files the
+# louder is built (L which team's / near or far). A sound with no own copy is built once for everyone ('both').
+
+# ===== How each game event is put together (rules)
+# moira.grasp.spray_start: Heal spray starts, own: 5E48.
+# Trigger: PRIMARY held (0F76 #168: the held effect 1F63 while the spray runs), H ids, M start / loop split; 5E48's
+#  one-shot layers (no range, audience 1).
+# Layers: a 5E48 557353625 RanSeq 0.60-0.69 s x5, net -11.5; b 5E48 36383791 Sound 0.74 s, net -21.
+@moira.grasp.spray_start = moira.grasp.spray_start.a:-12 + moira.grasp.spray_start.b:-21.5
+# moira.grasp.spray_start_3p: Heal spray starts, heard by others: 434B (38 m).
+# Trigger: PRIMARY held (0F76 #168: the held effect 1F63 while the spray runs), H ids, M start / loop split; 434B's
+#  one-shot layers (38 m).
+# Layers: a 434B 771124446 RanSeq 0.60-0.69 s x5, net -14.5.
+@moira.grasp.spray_start_3p = moira.grasp.spray_start_3p.a:-8
+# moira.grasp.spray_loop: Heal spray held, own: 5E48 loops.
+# Trigger: PRIMARY held (0F76 #168: the held effect 1F63 while the spray runs), H ids, M start / loop split; 5E48's loops.
+# Layers: a 5E48 112410841 Sound 4.30 s +347 cents, net +4.5, played x3; b 5E48 172914453 Sound 4.89 s +200 cents, net
+#  -9.5, played x2; c 5E48 1006855211 Sound 9.10 s, net +2; d 5E48 28548506 Sound 7.44 s +1880 cents, net -11.5,
+#  played x4; e 5E48 433971667 Sound 3.92 s +413 cents, net -15, played x3; f 5E48 150842943 Sound 6.76 s, net -14.5,
+#  played x2.
+# LOOP LENGTH 9.103 s: play it again every LOOP LENGTH (the built file runs 13.60 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.grasp.spray_loop = moira.grasp.spray_loop.a*1.222:+4 + moira.grasp.spray_loop.a*1.222@3.521:+4 + moira.grasp.spray_loop.a*1.222@7.043:+4 + moira.grasp.spray_loop.b*1.122:-10 + moira.grasp.spray_loop.b*1.122@4.36:-10 + moira.grasp.spray_loop.c:+1.5 + moira.grasp.spray_loop.d*2.962:-12 + moira.grasp.spray_loop.d*2.962@2.511:-12 + moira.grasp.spray_loop.d*2.962@5.021:-12 + moira.grasp.spray_loop.d*2.962@7.532:-12 + moira.grasp.spray_loop.e*1.269:-15.5 + moira.grasp.spray_loop.e*1.269@3.086:-15.5 + moira.grasp.spray_loop.e*1.269@6.171:-15.5 + moira.grasp.spray_loop.f@0.075:-15 + moira.grasp.spray_loop.f@6.838:-15
+# moira.grasp.spray_loop_3p: Heal spray held, heard by others: 434B loops.
+# Trigger: PRIMARY held (0F76 #168: the held effect 1F63 while the spray runs), H ids, M start / loop split; 434B's loops (38 m).
+# Layers: a 434B 387983950 Sound 6.76 s, net -13.5, played x2; b 434B 389436640 Sound 5.14 s -95 cents, net +14.5,
+#  played x2; c 434B 769043504 Sound 4.30 s +188 cents, net +8, played x3; d 434B 807235364 Sound 9.10 s, net +3.5.
+# Left out: 434B 153043711 (-35.5 dB).
+# LOOP LENGTH 9.103 s: play it again every LOOP LENGTH (the built file runs 13.53 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.grasp.spray_loop_3p = moira.grasp.spray_loop_3p.a:-7 + moira.grasp.spray_loop_3p.a@6.763:-7 + moira.grasp.spray_loop_3p.b*0.947:+21 + moira.grasp.spray_loop_3p.b*0.947@5.433:+21 + moira.grasp.spray_loop_3p.c*1.115:+14.5 + moira.grasp.spray_loop_3p.c*1.115@3.86:+14.5 + moira.grasp.spray_loop_3p.c*1.115@7.72:+14.5 + moira.grasp.spray_loop_3p.d:+10
+# moira.beam.start: Damage beam starts, own: 72DA.
+# Trigger: SECONDARY held on a target (0F76 #633 / #640: beam effect 1F31 to the locked target), H ids, M split;
+#  72DA's one-shot layer.
+# Layers: a 72DA 333477295 RanSeq 0.46-0.65 s x6, net -2.5.
+@moira.beam.start = moira.beam.start.a:-3
+# moira.beam.start_3p: Damage beam starts, heard by others: 752F (38 m).
+# Trigger: SECONDARY held on a target (0F76 #633 / #640: beam effect 1F31 to the locked target), H ids; 752F's
+#  one-shot layer (38 m).
+# Layers: a 752F 451004687 RanSeq 0.68-0.93 s x5 -30 cents, net -18.
+@moira.beam.start_3p = moira.beam.start_3p.a*0.983:-11.5
+# moira.beam.loop: Damage beam held, own: 72DA loops.
+# Trigger: SECONDARY held on a target (0F76 #633 / #640: beam effect 1F31 to the locked target), H ids; 72DA's loops.
+# Layers: a 72DA 331947962 Sound 3.24 s +83 cents, net -7.5, played x4; b 72DA 819825639 Sound 11.79 s +150 cents, net
+#  +0.5; c 72DA 28548506 Sound 7.44 s +1880 cents, net -11.5, played x5.
+# Left out: 72DA 734407849 (-31.5 dB), 72DA 433971667 (-31.5 dB).
+# LOOP LENGTH 10.816 s: play it again every LOOP LENGTH (the built file runs 12.55 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.beam.loop = moira.beam.loop.a*1.049:-8 + moira.beam.loop.a*1.049@3.085:-8 + moira.beam.loop.a*1.049@6.171:-8 + moira.beam.loop.a*1.049@9.256:-8 + moira.beam.loop.b*1.091:0 + moira.beam.loop.c*2.962:-12 + moira.beam.loop.c*2.962@2.511:-12 + moira.beam.loop.c*2.962@5.021:-12 + moira.beam.loop.c*2.962@7.532:-12 + moira.beam.loop.c*2.962@10.043:-12
+# moira.beam.loop_3p: Damage beam held, heard by others: 752F loops.
+# Trigger: SECONDARY held on a target (0F76 #633 / #640: beam effect 1F31 to the locked target), H ids; 752F's loops (38 m).
+# Layers: a 752F 330869441 Sound 11.79 s +150 cents, net -8.5; b 752F 770316280 Sound 3.24 s -451 cents, net -18, played x3.
+# Left out: 752F 966896739 (-37.5 dB).
+# LOOP LENGTH 10.816 s: play it again every LOOP LENGTH (the built file runs 12.60 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.beam.loop_3p = moira.beam.loop_3p.a*1.091:-2 + moira.beam.loop_3p.b*0.771:-11.5 + moira.beam.loop_3p.b*0.771@4.2:-11.5 + moira.beam.loop_3p.b*0.771@8.401:-11.5
+# moira.beam.loop_target (EXTRA): Damage beam on you: 7530 loops.
+# Trigger: the beam's target, when it is the local player (0F76 #539 / #1223: 2061 = 7530, 38 m), H ids, M who.
+# Layers: a 7530 229196649 Sound 11.79 s +150 cents, net -8.5; b 7530 381460393 Sound 3.24 s -451 cents, net -16, played x3.
+# Left out: 7530 1019412854 (-37.5 dB).
+# LOOP LENGTH 10.816 s: play it again every LOOP LENGTH (the built file runs 12.60 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.beam.loop_target = moira.beam.loop_target.a*1.091:-2 + moira.beam.loop_target.b*0.771:-9.5 + moira.beam.loop_target.b*0.771@4.2:-9.5 + moira.beam.loop_target.b*0.771@8.401:-9.5
+# moira.beam.stop: Damage beam ends, own: 72DA Stop-event.
+# Trigger: SECONDARY held on a target (0F76 #633 / #640: beam effect 1F31 to the locked target), H ids; released or
+#  the target lost: 72DA's Stop event.
+# Layers: a 72DA Stop-event 166531410 RanSeq 1.17-1.41 s x4 -100 cents, net -5.5.
+@moira.beam.stop = moira.beam.stop.a*0.944:-6
+# moira.beam.stop_3p: Damage beam ends, heard by others: 752F Stop-event.
+# Trigger: SECONDARY held on a target (0F76 #633 / #640: beam effect 1F31 to the locked target), H ids; 752F's Stop event (38 m).
+# Layers: a 752F Stop-event 884219453 RanSeq 1.17-1.41 s x4 -100 cents, net -14.5.
+@moira.beam.stop_3p = moira.beam.stop_3p.a*0.944:-8
+# moira.beam.lock: Damage beam locks on: 735B.
+# Trigger: SECONDARY held on a target (0F76 #633 / #640: beam effect 1F31 to the locked target), H ids; 735B (no
+#  range, a 0.66-1.11 s one-shot in 1F31 beside the loop; L that it marks the lock).
+# Layers: a 735B 708190454 RanSeq 0.66-1.11 s x6, net -1.5.
+@moira.beam.lock = moira.beam.lock.a:-2
+# moira.beam.kill (EXTRA): Damage beam kill: 448F.
+# Trigger: a beam target dies (0F76 #547: 2068 = 448F, no range), H ids, M when.
+# Layers: a 448F 831827502 RanSeq 0.95-1.30 s x3 +930 cents, net -12.5; b 448F 641108083 RanSeq 2.27 s x2 +125 cents, net -9.5.
+@moira.beam.kill = moira.beam.kill.a*1.711@0.3:-13 + moira.beam.kill.b*1.075:-10
+# moira.energy.empty: Biotic energy empty, own: 50E5 + 518B.
+# Trigger: the spray's energy runs dry (0F76 #1273: 2802 beside the StateAbility #1278), H ids, M when; 50E5 + 518B (audience 1).
+# Layers: a 50E5 271139619 Sound 1.26 s, net -10.5; b 518B 222257255 RanSeq 2.04 s +40 cents, net -11.
+@moira.energy.empty = moira.energy.empty.a:-11 + moira.energy.empty.b*1.023:-11.5
+# moira.energy.empty_3p: Biotic energy empty, heard by others: 518D (70 m).
+# Trigger: the spray's energy runs dry (0F76 #1273: 2802 beside the StateAbility #1278), H ids, M when; 518D (70 m).
+# Layers: a 518D 851515192 RanSeq 2.04 s +40 cents, net -14.
+@moira.energy.empty_3p = moira.energy.empty_3p.a*1.023:-7.5
+# moira.orb.choose: Biotic Orb readied, own: 43A1.
+# Trigger: E pressed (10E4 #190: 1FD9 = 43A1, audience 1), H.
+# Layers: a 43A1 168425639 RanSeq 1.13-1.36 s x4, net -18.5; b 43A1 1051677037 RanSeq 1.02-1.08 s x2, net -14.
+@moira.orb.choose = moira.orb.choose.a:-19 + moira.orb.choose.b:-14.5
+# moira.orb.choose_3p: Biotic Orb readied, heard by others: 4413.
+# Trigger: E pressed, others: 1FD9's 4413 (38 m; 4414 the quieter twin), H.
+# Layers: a 4413 699823920 RanSeq 1.33-1.36 s x2 +430 cents, net -23; b 4413 1001963825 RanSeq 1.02-1.08 s x2 +430 cents, net -18.
+@moira.orb.choose_3p = moira.orb.choose_3p.a*1.282:-16.5 + moira.orb.choose_3p.b*1.282:-11.5
+# moira.orb.choose_loop: Biotic Orb held, own: 438A.
+# Trigger: while choosing (10E4 #186 held effect 1FCF = 438A, audience 1, a 6.45 s loop), H.
+# Layers: a 438A 511008532 Sound 6.45 s, net -19.
+# LOOP LENGTH 6.453 s: play it again every LOOP LENGTH (the built file runs 6.45 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.orb.choose_loop = moira.orb.choose_loop.a:-19.5
+# moira.orb.cancel: Biotic Orb cancelled, own: 448D.
+# Trigger: E again / no choice in time (10E4 #233: 2066 = 448D, audience 1), H.
+# Layers: a 448D 750498824 RanSeq 0.85-1.12 s x2 -25 cents, net -14.
+@moira.orb.cancel = moira.orb.cancel.a*0.986:-14.5
+# moira.orb.cancel_3p: Biotic Orb cancelled, heard by others: 448E.
+# Trigger: the same, others: 2066's 448E (70 m), H.
+# Layers: a 448E 350492487 RanSeq 0.85-1.12 s x2 -25 cents, net -26.
+@moira.orb.cancel_3p = moira.orb.cancel_3p.a*0.986:-19.5
+# moira.orb.throw_heal: Heal orb thrown, own: 5E42.
+# Trigger: heal orb thrown (10E4 #235: 209F = 5E42, audience 1), H ids, M which orb.
+# Layers: a 5E42 544943736 RanSeq 0.83-1.11 s x5 +84 cents, net -9; b 5E42 584509543 Sound 0.67 s, net -14.
+@moira.orb.throw_heal = moira.orb.throw_heal.a*1.050:-9.5 + moira.orb.throw_heal.b:-14.5
+# moira.orb.throw_heal_3p: Heal orb thrown, heard by others: 44C5.
+# Trigger: the same, others: 209F's 44C5 (70 m; 44C7 the quieter twin).
+# Layers: a 44C5 378135358 RanSeq 0.83-1.11 s x5 +84 cents, net -12.
+@moira.orb.throw_heal_3p = moira.orb.throw_heal_3p.a*1.050:-5.5
+# moira.orb.throw_damage: Damage orb thrown, own: 5E43.
+# Trigger: damage orb thrown (10E4 #210 true -> #234: 209E = 5E43, audience 1), H.
+# Layers: a 5E43 517402266 RanSeq 1.21-1.50 s x5 -30 cents, net -17.5; b 5E43 423788399 RanSeq 0.92-1.11 s x3 -130
+#  cents, net -9.5; c 5E43 329642001 Sound 0.37 s, net -14.
+@moira.orb.throw_damage = moira.orb.throw_damage.a*0.983:-18 + moira.orb.throw_damage.b*0.928@0.03:-10 + moira.orb.throw_damage.c:-14.5
+# moira.orb.throw_damage_3p: Damage orb thrown, heard by others: 44C2 + 96F9.
+# Trigger: the same, others: 209E's 44C2 + 96F9 (70 m, different pitches: both played).
+# Layers: a 44C2 246482360 RanSeq 1.21-1.50 s x5 -30 cents, net -21.5; b 96F9 554794153 RanSeq 1.21-1.50 s x5 +430
+#  cents, net -27.5; c 44C2 752992266 RanSeq 0.92-1.11 s x3 -130 cents, net -8.5; d 96F9 948831973 RanSeq 0.92-1.11 s
+#  x3 +330 cents, net -14.5.
+@moira.orb.throw_damage_3p = moira.orb.throw_damage_3p.a*0.983:-15 + moira.orb.throw_damage_3p.b*1.282:-21 + moira.orb.throw_damage_3p.c*0.928@0.03:-2 + moira.orb.throw_damage_3p.d*1.210@0.03:-8
+# moira.orb.loop_heal: Heal orb hums, own: 4391.
+# Trigger: the heal orb in flight (1E60 child 1B42's 1F8E = 4391, audience 1), H.
+# Layers: a 4391 771493683 RanSeq 4.28-4.51 s x2 +626 cents, net -9, played x3; b 4391 609948232 Sound 13.64 s +626 cents, net -2.
+# LOOP LENGTH 9.503 s: play it again every LOOP LENGTH (the built file runs 9.50 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.orb.loop_heal = moira.orb.loop_heal.a*1.436:-9.5 + moira.orb.loop_heal.a*1.436@3.141:-9.5 + moira.orb.loop_heal.a*1.436@6.282:-9.5 + moira.orb.loop_heal.b*1.436:-2.5
+# moira.orb.loop_heal_3p: Heal orb hums, heard by others: 4392.
+# Trigger: the same, others: 4392 (70 m), H.
+# Layers: a 4392 291718068 RanSeq 4.28-4.51 s x2 +426 cents, net -26, played x5; b 4392 558427600 Sound 13.64 s -134
+#  cents, net -23.
+# LOOP LENGTH 14.741 s: play it again every LOOP LENGTH (the built file runs 17.63 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.orb.loop_heal_3p = moira.orb.loop_heal_3p.a*1.279:-19.5 + moira.orb.loop_heal_3p.a*1.279@3.525:-19.5 + moira.orb.loop_heal_3p.a*1.279@7.051:-19.5 + moira.orb.loop_heal_3p.a*1.279@10.576:-19.5 + moira.orb.loop_heal_3p.a*1.279@14.102:-19.5 + moira.orb.loop_heal_3p.b*0.926:-16.5
+# moira.orb.end_heal: Heal orb fades, own: 4391 Stop-event.
+# Trigger: the heal orb ends (7 s or its 300 pool spent: 4391's Stop event), H ids, M when.
+# Layers: a 4391 Stop-event 309741853 RanSeq 0.95-1.15 s x4 -205 cents, net -7.5.
+@moira.orb.end_heal = moira.orb.end_heal.a*0.888:-8
+# moira.orb.end_heal_3p: Heal orb fades, heard by others: 4392 Stop-event.
+# Trigger: the same, others: 4392's Stop event.
+# Layers: a 4392 Stop-event 546252088 RanSeq 0.95-1.15 s x4 -205 cents, net -13.5.
+@moira.orb.end_heal_3p = moira.orb.end_heal_3p.a*0.888:-7
+# moira.orb.loop_damage: Damage orb hums, own: 436D.
+# Trigger: the damage orb in flight (1E61 child 1E62's 1F7C = 436D, audience 1), H.
+# Layers: a 436D 165553504 RanSeq 5.54-5.96 s x2, net -17; b 436D 280520396 Sound 6.71 s +556 cents, net -11, played x2.
+# LOOP LENGTH 5.955 s: play it again every LOOP LENGTH (the built file runs 9.74 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.orb.loop_damage = moira.orb.loop_damage.a:-17.5 + moira.orb.loop_damage.b*1.379:-11.5 + moira.orb.loop_damage.b*1.379@4.868:-11.5
+# moira.orb.loop_damage_3p: Damage orb hums, heard by others: 4370.
+# Trigger: the same, others: 4370 (70 m), H.
+# Layers: a 4370 779795797 RanSeq 9.32-9.51 s x2 +70 cents, net -17; b 4370 736425081 Sound 6.71 s +556 cents, net -10, played x2.
+# LOOP LENGTH 9.130 s: play it again every LOOP LENGTH (the built file runs 9.74 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.orb.loop_damage_3p = moira.orb.loop_damage_3p.a*1.041:-10.5 + moira.orb.loop_damage_3p.b*1.379:-3.5 + moira.orb.loop_damage_3p.b*1.379@4.868:-3.5
+# moira.orb.end_damage: Damage orb fades: 4370 Stop-event.
+# Trigger: the damage orb ends: 4370's Stop event (436D has none), H ids, M when.
+# Layers: a 4370 Stop-event 72876326 RanSeq 1.36-1.61 s x4 +380 cents, net -17.
+@moira.orb.end_damage = moira.orb.end_damage.a*1.245:-10.5
+# moira.orb.bounce_heal: Heal orb bounces, own: 43AF.
+# Trigger: the heal orb hits the world (contact set 0611, type 2: 43AF, audience 1), H.
+# Layers: a 43AF 307623293 RanSeq 0.78-1.18 s x9 -60 cents, net -24.
+@moira.orb.bounce_heal = moira.orb.bounce_heal.a*0.966:-24.5
+# moira.orb.bounce_heal_3p: Heal orb bounces, heard by others: 43AE.
+# Trigger: the same, others: 0611's 43AE (40 m; 44AC 20 m, the near copy).
+# Layers: a 43AE 459907654 RanSeq 1.01-1.53 s x12 +75 cents, net -16; b 43AE 956962618 RanSeq 0.66-0.96 s x5 -50
+#  cents, net -21.5; c 43AE 769825104 RanSeq 0.20-0.24 s x5 -105 cents, net -21.5.
+@moira.orb.bounce_heal_3p = moira.orb.bounce_heal_3p.a*1.044:-9.5 + moira.orb.bounce_heal_3p.b*0.972:-15 + moira.orb.bounce_heal_3p.c*0.941@0.032:-15
+# moira.orb.bounce_damage: Damage orb bounces, own: 4435.
+# Trigger: the damage orb hits the world (contact set 0612, type 2: 4435, audience 1), H.
+# Layers: a 4435 309912534 RanSeq 0.72-1.01 s x9 -30 cents, net -19.
+@moira.orb.bounce_damage = moira.orb.bounce_damage.a*0.983:-19.5
+# moira.orb.bounce_damage_3p: Damage orb bounces, heard by others: 4436.
+# Trigger: the same, others: 0612's 4436 (55 m).
+# Layers: a 4436 652299450 RanSeq 0.72-1.01 s x9 +120 cents, net -24.5.
+@moira.orb.bounce_damage_3p = moira.orb.bounce_damage_3p.a*1.072:-18
+# moira.orb.tick_damage: Damage orb drains you: 436E.
+# Trigger: a damage orb's tendril on a target (1101: 2043 = 436E, no range, the target's, M), H ids.
+# Layers: a 436E 274801569 Sound 4.55 s, net -21; b 436E 859014389 Sound 5.26 s +1953 cents, net -9, played x3.
+# LOOP LENGTH 4.552 s: play it again every LOOP LENGTH (the built file runs 5.11 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.orb.tick_damage = moira.orb.tick_damage.a:-21.5 + moira.orb.tick_damage.b*3.090:-9.5 + moira.orb.tick_damage.b*3.090@1.702:-9.5 + moira.orb.tick_damage.b*3.090@3.404:-9.5
+# moira.orb.tick_damage_3p: Damage orb drains, heard by others: 436F.
+# Trigger: the same, others: 2043's 436F (45 m; 4371 its twin).
+# Layers: a 436F 237387372 Sound 4.55 s, net -20.5; b 436F 279148555 Sound 5.26 s +2103 cents, net -14.5, played x3.
+# LOOP LENGTH 4.552 s: play it again every LOOP LENGTH (the built file runs 4.68 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.orb.tick_damage_3p = moira.orb.tick_damage_3p.a:-14 + moira.orb.tick_damage_3p.b*3.369:-8 + moira.orb.tick_damage_3p.b*3.369@1.561:-8 + moira.orb.tick_damage_3p.b*3.369@3.122:-8
+# moira.orb.nourish (EXTRA): Ethical Nourishment, own: C3F9.
+# Trigger: perk Ethical Nourishment's burst on an ally (1102: 65DE = C3F9, no range), H.
+# Layers: a C3F9 668754226 RanSeq 1.43-1.57 s x4, net -7.5.
+@moira.orb.nourish = moira.orb.nourish.a:-8
+# moira.orb.nourish_3p (EXTRA): Ethical Nourishment, heard by others: C3FA.
+# Trigger: the same, others: 65DE's C3FA (70 m; C3FB its twin).
+# Layers: a C3FA 522533907 RanSeq 1.63-1.82 s x4, net -12.5.
+@moira.orb.nourish_3p = moira.orb.nourish_3p.a:-6
+# moira.fade.in: Fade, own: 41ED.
+# Trigger: SHIFT (0F7C: 1F19 = 41ED, audience 1), H.
+# Layers: a 41ED 159718655 RanSeq 0.94-1.18 s x5, net -10; b 41ED 443937190 Sound 0.43 s, net -10.5.
+@moira.fade.in = moira.fade.in.a:-10.5 + moira.fade.in.b:-11
+# moira.fade.in_3p: Fade, heard by others: 41EE + 45C8.
+# Trigger: the same, others: 1F19's 41EE + 45C8 (70 m).
+# Layers: a 45C8 207024566 RanSeq 0.94-1.18 s x5, net -19; b 41EE 563274801 RanSeq 0.98-1.26 s x2, net -11; c 41EE
+#  809484970 Sound 0.14 s, net -21.
+@moira.fade.in_3p = moira.fade.in_3p.a:-12.5 + moira.fade.in_3p.b:-4.5 + moira.fade.in_3p.c:-14.5
+# moira.fade.out: Fade ends, own: 41EC.
+# Trigger: Fade ends after 0.75 s (0F7C: 1F1A = 41EC, audience 1), H.
+# Layers: a 41EC 766656652 RanSeq 1.16-1.35 s x5, net -10.
+@moira.fade.out = moira.fade.out.a:-10.5
+# moira.fade.out_3p: Fade ends, heard by others: 41EF + 45C7.
+# Trigger: the same, others: 1F1A's 41EF + 45C7 (70 m).
+# Layers: a 45C7 364730282 RanSeq 1.16-1.35 s x5, net -20; b 41EF 648479532 RanSeq 1.17-1.32 s x4, net -12.
+@moira.fade.out_3p = moira.fade.out_3p.a:-13.5 + moira.fade.out_3p.b:-5.5
+# moira.fade.loop (EXTRA): Faded: 16CB + 181C.
+# Trigger: while faded (0F7C #54: 1F18, 16CB + 181C, no range), H ids, M that it is the faded hum.
+# Layers: a 16CB 516213715 RanSeq 5.38 s -500 cents, net -18.5, played x2; b 181C 871928746 RanSeq 5.38 s -830 cents, net -11.5.
+# LOOP LENGTH 8.691 s: play it again every LOOP LENGTH (the built file runs 14.37 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.fade.loop = moira.fade.loop.a*0.749:-19 + moira.fade.loop.a*0.749@7.183:-19 + moira.fade.loop.b*0.619:-12
+# moira.ult.cast: Coalescence cast, own: 5E45.
+# Trigger: Q (1007 #219: 1FD3 = 5E45, no range), H ids, M own.
+# Layers: a 5E45 832284976 Sound 2.19 s, net -7.5; b 5E45 50020236 Sound 1.85 s, net -13.
+@moira.ult.cast = moira.ult.cast.a:-8 + moira.ult.cast.b:-13.5
+# moira.ult.cast_3p: Coalescence cast, heard by others: 43A3 + 43A2.
+# Trigger: the same, others: 1FD3's 43A3 + 43A2 (75 m).
+# Layers: a 43A3 660046852 Sound 2.48 s, net -11; b 43A2 807542956 Sound 2.45 s, net -19; c 43A2 443108533 Sound 1.25
+#  s +450 cents, net -22; d 43A3 487843953 Sound 0.98 s, net -21.
+@moira.ult.cast_3p = moira.ult.cast_3p.a:-4.5 + moira.ult.cast_3p.b:-12.5 + moira.ult.cast_3p.c*1.297@0.07:-15.5 + moira.ult.cast_3p.d@0.3:-14.5
+# moira.ult.start: Coalescence begins, own: 433D + 433E.
+# Trigger: the beam opens after the 0.5 s cast (1007: 1F8C = 433D + 1FC6's one-shot 433E), H ids, M own.
+# Layers: a 433E 728364029 RanSeq 0.52-0.62 s x3 +250 cents, net -21; b 433D 1038619842 Sound 3.17 s, net -17.
+@moira.ult.start = moira.ult.start.a*1.155@0.2:-21.5 + moira.ult.start.b:-17.5
+# moira.ult.start_3p: Coalescence begins, heard by others: 4342 + 4395.
+# Trigger: the same, others: 1F8C's 4342 + 4395 (75 m).
+# Layers: a 4342 583350935 Sound 3.17 s, net -17; b 4395 1025628147 Sound 3.37 s +480 cents, net -19.
+@moira.ult.start_3p = moira.ult.start_3p.a:-10.5 + moira.ult.start_3p.b*1.320:-12.5
+# moira.ult.loop: Coalescence held, own: 433E loop.
+# Trigger: the 8 s beam held (1007: 1FC6 = 433E loops), H ids.
+# Layers: a 433E 944142839 Sound 7.63 s, net -7.5.
+# LOOP LENGTH 7.635 s: play it again every LOOP LENGTH (the built file runs 7.63 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.ult.loop = moira.ult.loop.a:-8
+# moira.ult.loop_3p: Coalescence held, heard by others: 4340 loops.
+# Trigger: the same, others: 1FC6's 4340 (75 m; 4362, 70 m, a quieter copy).
+# Layers: a 4340 961208204 RanSeq 8.76-10.59 s x2, net -14; b 4340 95746722 Sound 6.01 s, net -17, played x2.
+# Left out: 4340 987732895 (-37 dB).
+# LOOP LENGTH 10.587 s: play it again every LOOP LENGTH (the built file runs 12.02 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.ult.loop_3p = moira.ult.loop_3p.a:-7.5 + moira.ult.loop_3p.b:-10.5 + moira.ult.loop_3p.b@6.011:-10.5
+# moira.ult.end: Coalescence ends, own: 5E44 + 433E Stop-event.
+# Trigger: the beam ends (1007: 1F8D = 5E44 + 433E's Stop event), H ids.
+# Layers: a 433E Stop-event 849599129 RanSeq 0.95-1.30 s x3 +1060 cents, net -15.5; b 5E44 368551272 Sound 1.84 s, net
+#  -5.5; c 5E44 1056319471 Sound 1.33 s, net -17.
+@moira.ult.end = moira.ult.end.a*1.845@0.8:-16 + moira.ult.end.b:-6 + moira.ult.end.c:-17.5
+# moira.ult.end_3p: Coalescence ends, heard by others: 4341 + 4394.
+# Trigger: the same, others: 1F8D's 4341 + 4394 (75 m).
+# Layers: a 4341 478430008 Sound 1.25 s, net -25; b 4341 943953892 Sound 1.93 s, net -39; c 4394 115658208 Sound 2.14
+#  s +230 cents, net -27; d 4394 1047106903 Sound 1.25 s, net -29; e 4341 544103749 Sound 2.42 s +450 cents, net -44;
+#  f 4394 352243041 Sound 2.42 s +450 cents, net -36.
+@moira.ult.end_3p = moira.ult.end_3p.a:-18.5 + moira.ult.end_3p.b:-32.5 + moira.ult.end_3p.c*1.142:-20.5 + moira.ult.end_3p.d:-22.5 + moira.ult.end_3p.e*1.297@0.1:-37.5 + moira.ult.end_3p.f*1.297@0.1:-29.5
+# moira.ult.target (EXTRA): Coalescence on you: 43B9.
+# Trigger: a target in the beam (101D: 1F42 = 43B9, no range: the target's own, M; also contact set 05F6 type 0).
+# Layers: a 43B9 223023317 Sound 6.26 s -127 cents, net -11; b 43B9 834527095 Sound 5.99 s -127 cents, net -1.
+# LOOP LENGTH 6.741 s: play it again every LOOP LENGTH (the built file runs 6.74 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.ult.target = moira.ult.target.a*0.929:-11.5 + moira.ult.target.b*0.929:-1.5
+# moira.ult.target_3p (EXTRA): Coalescence on a target: 43CA.
+# Trigger: the same, others: 101D's 2041 = 43CA (75 m).
+# Layers: a 43CA 785117896 Sound 6.26 s -477 cents, net -12, played x2; b 43CA 929688048 Sound 5.99 s -1023 cents, net -1.5.
+# LOOP LENGTH 10.812 s: play it again every LOOP LENGTH (the built file runs 16.50 s: shorter layers are tiled to fill
+# the loop and the last tile runs over; Overwatch's layers loop on their own lengths, which one file cannot do).
+@moira.ult.target_3p = moira.ult.target_3p.a*0.759:-5.5 + moira.ult.target_3p.a*0.759@8.251:-5.5 + moira.ult.target_3p.b*0.554:+5
+# moira.melee: Quick melee: 5D97.
+# Trigger: V (the shared quick melee 0043: 6BD4 = 5D97), H.
+# Layers: a 5D97 586080618 RanSeq 0.29-0.63 s x10, net +2; b 5D97 503841111 RanSeq 0.28-0.30 s x8, net -3.5; c 5D97
+#  587249142 RanSeq 0.13-0.31 s x7 +600 cents, net -9.5; d 5D97 682948121 Sound 1.21 s, net -4.
+@moira.melee = moira.melee.a:+1.5 + moira.melee.b@0.06:-4 + moira.melee.c*1.414@0.035:-10 + moira.melee.d:-4.5
+
+# ===== Sources (layers of the rules above; not events of their own). One line per file (random variants).
+# moira.grasp.spray_start.a: 5E48 play 557353625 (5 files, 0.601-0.695 s, 2ch); net -11.5 dB, +0 cents, @0.000 s. H.
+moira.grasp.spray_start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AABBD.03F.ogg
+moira.grasp.spray_start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AACB9.03F.ogg
+moira.grasp.spray_start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AAB6F.03F.ogg
+moira.grasp.spray_start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AAB7F.03F.ogg
+moira.grasp.spray_start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AAB4B.03F.ogg
+# moira.grasp.spray_start.b: 5E48 play 36383791 (1 file, 0.737 s, 1ch); net -21 dB, +0 cents, @0.000 s. H.
+moira.grasp.spray_start.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AABA1.03F.ogg
+# moira.grasp.spray_start_3p.a: 434B play 771124446 (5 files, 0.601-0.695 s, 2ch); net -14.5 dB, +0 cents, @0.000 s. H.
+moira.grasp.spray_start_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/00000000434B.02C/0000002AABBD.03F.ogg
+moira.grasp.spray_start_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/00000000434B.02C/0000002AACB9.03F.ogg
+moira.grasp.spray_start_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/00000000434B.02C/0000002AAB6F.03F.ogg
+moira.grasp.spray_start_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/00000000434B.02C/0000002AAB7F.03F.ogg
+moira.grasp.spray_start_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/00000000434B.02C/0000002AAB4B.03F.ogg
+# moira.grasp.spray_loop.a: 5E48 play 112410841 (1 file, 4.303 s, 2ch); net +4.5 dB, +347 cents, @0.000 s, period 3.521 s. H.
+moira.grasp.spray_loop.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AAB4C.03F.ogg
+# moira.grasp.spray_loop.b: 5E48 play 172914453 (1 file, 4.894 s, 2ch); net -9.5 dB, +200 cents, @0.000 s, period 4.360 s. H.
+moira.grasp.spray_loop.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AABAB.03F.ogg
+# moira.grasp.spray_loop.c: 5E48 play 1006855211 (1 file, 9.103 s, 2ch); net +2 dB, +0 cents, @0.000 s, period 9.103 s. H.
+moira.grasp.spray_loop.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AAB5E.03F.ogg
+# moira.grasp.spray_loop.d: 5E48 play 28548506 (1 file, 7.437 s, 2ch); net -11.5 dB, +1880 cents, @0.000 s, period 2.511 s. H.
+moira.grasp.spray_loop.d = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AAB4F.03F.ogg
+# moira.grasp.spray_loop.e: 5E48 play 433971667 (1 file, 3.917 s, 2ch); net -15 dB, +413 cents, @0.000 s, period 3.086 s. H.
+moira.grasp.spray_loop.e = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AAB77.03F.ogg
+# moira.grasp.spray_loop.f: 5E48 play 150842943 (1 file, 6.763 s, 2ch); net -14.5 dB, +0 cents, @0.075 s, period 6.763 s. H.
+moira.grasp.spray_loop.f = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/000000005E48.02C/0000002AAB7C.03F.ogg
+# moira.grasp.spray_loop_3p.a: 434B play 387983950 (1 file, 6.763 s, 2ch); net -13.5 dB, +0 cents, @0.000 s, period 6.763 s. H.
+moira.grasp.spray_loop_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/00000000434B.02C/0000002AAB7C.03F.ogg
+# moira.grasp.spray_loop_3p.b: 434B play 389436640 (1 file, 5.143 s, 2ch); net +14.5 dB, -95 cents, @0.000 s, period 5.433 s. H.
+moira.grasp.spray_loop_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/00000000434B.02C/0000002AAB61.03F.ogg
+# moira.grasp.spray_loop_3p.c: 434B play 769043504 (1 file, 4.303 s, 2ch); net +8 dB, +188 cents, @0.000 s, period 3.860 s. H.
+moira.grasp.spray_loop_3p.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/00000000434B.02C/0000002AAB4C.03F.ogg
+# moira.grasp.spray_loop_3p.d: 434B play 807235364 (1 file, 9.103 s, 2ch); net +3.5 dB, +0 cents, @0.000 s, period 9.103 s. H.
+moira.grasp.spray_loop_3p.d = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F63.00D/Sounds/00000000434B.02C/0000002AAB5E.03F.ogg
+# moira.beam.start.a: 72DA play 333477295 (6 files, 0.457-0.646 s, 2ch); net -2.5 dB, +0 cents, @0.000 s. H.
+moira.beam.start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AABAE.03F.ogg
+moira.beam.start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AAB5F.03F.ogg
+moira.beam.start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AAB45.03F.ogg
+moira.beam.start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AAB52.03F.ogg
+moira.beam.start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AAB67.03F.ogg
+moira.beam.start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AAB59.03F.ogg
+# moira.beam.start_3p.a: 752F play 451004687 (5 files, 0.679-0.932 s, 2ch); net -18 dB, -30 cents, @0.000 s, avoid repeat 3. H.
+moira.beam.start_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000752F.02C/0000002AAB62.03F.ogg
+moira.beam.start_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000752F.02C/0000002AAB6E.03F.ogg
+moira.beam.start_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000752F.02C/0000002AAB76.03F.ogg
+moira.beam.start_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000752F.02C/0000002AAB6D.03F.ogg
+moira.beam.start_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000752F.02C/0000002AAB69.03F.ogg
+# moira.beam.loop.a: 72DA play 331947962 (1 file, 3.237 s, 2ch); net -7.5 dB, +83 cents, @0.000 s, period 3.085 s. H.
+moira.beam.loop.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AACB8.03F.ogg
+# moira.beam.loop.b: 72DA play 819825639 (1 file, 11.795 s, 2ch); net +0.5 dB, +150 cents, @0.000 s, period 10.816 s. H.
+moira.beam.loop.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AAB6C.03F.ogg
+# moira.beam.loop.c: 72DA play 28548506 (1 file, 7.437 s, 2ch); net -11.5 dB, +1880 cents, @0.000 s, period 2.511 s. H.
+moira.beam.loop.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AAB4F.03F.ogg
+# moira.beam.loop_3p.a: 752F play 330869441 (1 file, 11.795 s, 2ch); net -8.5 dB, +150 cents, @0.000 s, period 10.816 s. H.
+moira.beam.loop_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000752F.02C/0000002AAB6C.03F.ogg
+# moira.beam.loop_3p.b: 752F play 770316280 (1 file, 3.237 s, 2ch); net -18 dB, -451 cents, @0.000 s, period 4.200 s. H.
+moira.beam.loop_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000752F.02C/0000002AACB8.03F.ogg
+# moira.beam.loop_target.a: 7530 play 229196649 (1 file, 11.795 s, 2ch); net -8.5 dB, +150 cents, @0.000 s, period 10.816 s. H.
+moira.beam.loop_target.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/000000007530.02C/0000002AAB6C.03F.ogg
+# moira.beam.loop_target.b: 7530 play 381460393 (1 file, 3.237 s, 2ch); net -16 dB, -451 cents, @0.000 s, period 4.200 s. H.
+moira.beam.loop_target.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/000000007530.02C/0000002AACB8.03F.ogg
+# moira.beam.stop.a: 72DA stop 166531410 (4 files, 1.167-1.412 s, 2ch); net -5.5 dB, -100 cents, @0.000 s. H.
+moira.beam.stop.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AAB5A.03F.ogg
+moira.beam.stop.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AAB58.03F.ogg
+moira.beam.stop.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AAB48.03F.ogg
+moira.beam.stop.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/0000000072DA.02C/0000002AAB7A.03F.ogg
+# moira.beam.stop_3p.a: 752F stop 884219453 (4 files, 1.167-1.412 s, 2ch); net -14.5 dB, -100 cents, @0.000 s. H.
+moira.beam.stop_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000752F.02C/0000002AAB5A.03F.ogg
+moira.beam.stop_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000752F.02C/0000002AAB58.03F.ogg
+moira.beam.stop_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000752F.02C/0000002AAB48.03F.ogg
+moira.beam.stop_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000752F.02C/0000002AAB7A.03F.ogg
+# moira.beam.lock.a: 735B play 708190454 (6 files, 0.663-1.111 s, 2ch); net -1.5 dB, +0 cents, @0.000 s, avoid repeat 3. H.
+moira.beam.lock.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000735B.02C/0000002AABA8.03F.ogg
+moira.beam.lock.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000735B.02C/0000002AAB50.03F.ogg
+moira.beam.lock.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000735B.02C/0000002AACB7.03F.ogg
+moira.beam.lock.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000735B.02C/0000002AAB56.03F.ogg
+moira.beam.lock.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000735B.02C/0000002AAB4E.03F.ogg
+moira.beam.lock.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F31.00D/Sounds/00000000735B.02C/0000002AAB54.03F.ogg
+# moira.beam.kill.a: 448F play 831827502 (3 files, 0.948-1.303 s, 2ch); net -12.5 dB, +930 cents, @0.300 s. H.
+moira.beam.kill.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002068.00D/Sounds/00000000448F.02C/0000002AAB44.03F.ogg
+moira.beam.kill.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002068.00D/Sounds/00000000448F.02C/0000002AAB49.03F.ogg
+moira.beam.kill.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002068.00D/Sounds/00000000448F.02C/0000002AAB57.03F.ogg
+# moira.beam.kill.b: 448F play 641108083 (2 files, 2.268-2.273 s, 2ch); net -9.5 dB, +125 cents, @0.000 s. H.
+moira.beam.kill.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002068.00D/Sounds/00000000448F.02C/0000002AABAF.03F.ogg
+moira.beam.kill.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002068.00D/Sounds/00000000448F.02C/0000002AAB5D.03F.ogg
+# moira.energy.empty.a: 50E5 play 271139619 (1 file, 1.257 s, 2ch); net -10.5 dB, +0 cents, @0.000 s. H.
+moira.energy.empty.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002802.00D/Sounds/0000000050E5.02C/0000002A7194.03F.ogg
+# moira.energy.empty.b: 518B play 222257255 (1 file, 2.039 s, 2ch); net -11 dB, +40 cents, @0.000 s. H.
+moira.energy.empty.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002802.00D/Sounds/00000000518B.02C/0000002AC7A7.03F.ogg
+# moira.energy.empty_3p.a: 518D play 851515192 (1 file, 2.039 s, 2ch); net -14 dB, +40 cents, @0.000 s. H.
+moira.energy.empty_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002802.00D/Sounds/00000000518D.02C/0000002AC7A7.03F.ogg
+# moira.orb.choose.a: 43A1 play 168425639 (4 files, 1.129-1.356 s, 2ch); net -18.5 dB, +0 cents, @0.000 s. H.
+moira.orb.choose.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD9.00D/Sounds/0000000043A1.02C/0000002AA692.03F.ogg
+moira.orb.choose.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD9.00D/Sounds/0000000043A1.02C/0000002AA5E1.03F.ogg
+moira.orb.choose.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD9.00D/Sounds/0000000043A1.02C/0000002AA53A.03F.ogg
+moira.orb.choose.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD9.00D/Sounds/0000000043A1.02C/0000002AA538.03F.ogg
+# moira.orb.choose.b: 43A1 play 1051677037 (2 files, 1.025-1.076 s, 1ch); net -14 dB, +0 cents, @0.000 s. H.
+moira.orb.choose.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD9.00D/Sounds/0000000043A1.02C/0000002AA540.03F.ogg
+moira.orb.choose.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD9.00D/Sounds/0000000043A1.02C/0000002AA681.03F.ogg
+# moira.orb.choose_3p.a: 4413 play 699823920 (2 files, 1.329-1.356 s, 2ch); net -23 dB, +430 cents, @0.000 s. H.
+moira.orb.choose_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD9.00D/Sounds/000000004413.02C/0000002AA692.03F.ogg
+moira.orb.choose_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD9.00D/Sounds/000000004413.02C/0000002AA5E1.03F.ogg
+# moira.orb.choose_3p.b: 4413 play 1001963825 (2 files, 1.025-1.076 s, 1ch); net -18 dB, +430 cents, @0.000 s. H.
+moira.orb.choose_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD9.00D/Sounds/000000004413.02C/0000002AA540.03F.ogg
+moira.orb.choose_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD9.00D/Sounds/000000004413.02C/0000002AA681.03F.ogg
+# moira.orb.choose_loop.a: 438A play 511008532 (1 file, 6.453 s, 1ch); net -19 dB, +0 cents, @0.000 s, period 6.453 s. H.
+moira.orb.choose_loop.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FCF.00D/Sounds/00000000438A.02C/0000002AA68F.03F.ogg
+# moira.orb.cancel.a: 448D play 750498824 (2 files, 0.855-1.124 s, 2ch); net -14 dB, -25 cents, @0.000 s. H.
+moira.orb.cancel.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002066.00D/Sounds/00000000448D.02C/0000002AE7B4.03F.ogg
+moira.orb.cancel.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002066.00D/Sounds/00000000448D.02C/0000002AE764.03F.ogg
+# moira.orb.cancel_3p.a: 448E play 350492487 (2 files, 0.855-1.124 s, 2ch); net -26 dB, -25 cents, @0.000 s. H.
+moira.orb.cancel_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002066.00D/Sounds/00000000448E.02C/0000002AE7B4.03F.ogg
+moira.orb.cancel_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002066.00D/Sounds/00000000448E.02C/0000002AE764.03F.ogg
+# moira.orb.throw_heal.a: 5E42 play 544943736 (5 files, 0.833-1.113 s, 1ch); net -9 dB, +84 cents, @0.000 s. H.
+moira.orb.throw_heal.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209F.00D/Sounds/000000005E42.02C/0000002B06C6.03F.ogg
+moira.orb.throw_heal.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209F.00D/Sounds/000000005E42.02C/0000002B06C3.03F.ogg
+moira.orb.throw_heal.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209F.00D/Sounds/000000005E42.02C/0000002B06C8.03F.ogg
+moira.orb.throw_heal.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209F.00D/Sounds/000000005E42.02C/0000002B06CB.03F.ogg
+moira.orb.throw_heal.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209F.00D/Sounds/000000005E42.02C/0000002B06CA.03F.ogg
+# moira.orb.throw_heal.b: 5E42 play 584509543 (1 file, 0.671 s, 1ch); net -14 dB, +0 cents, @0.000 s. H.
+moira.orb.throw_heal.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209F.00D/Sounds/000000005E42.02C/0000002B0693.03F.ogg
+# moira.orb.throw_heal_3p.a: 44C5 play 378135358 (5 files, 0.833-1.113 s, 1ch); net -12 dB, +84 cents, @0.000 s. H.
+moira.orb.throw_heal_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209F.00D/Sounds/0000000044C5.02C/0000002B06C6.03F.ogg
+moira.orb.throw_heal_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209F.00D/Sounds/0000000044C5.02C/0000002B06C3.03F.ogg
+moira.orb.throw_heal_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209F.00D/Sounds/0000000044C5.02C/0000002B06C8.03F.ogg
+moira.orb.throw_heal_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209F.00D/Sounds/0000000044C5.02C/0000002B06CB.03F.ogg
+moira.orb.throw_heal_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209F.00D/Sounds/0000000044C5.02C/0000002B06CA.03F.ogg
+# moira.orb.throw_damage.a: 5E43 play 517402266 (5 files, 1.207-1.497 s, 2ch); net -17.5 dB, -30 cents, @0.000 s. H.
+moira.orb.throw_damage.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/000000005E43.02C/0000002AE75A.03F.ogg
+moira.orb.throw_damage.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/000000005E43.02C/0000002AE7B9.03F.ogg
+moira.orb.throw_damage.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/000000005E43.02C/0000002AE765.03F.ogg
+moira.orb.throw_damage.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/000000005E43.02C/0000002AE760.03F.ogg
+moira.orb.throw_damage.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/000000005E43.02C/0000002AE76A.03F.ogg
+# moira.orb.throw_damage.b: 5E43 play 423788399 (3 files, 0.919-1.111 s, 1ch); net -9.5 dB, -130 cents, @0.030 s. H.
+moira.orb.throw_damage.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/000000005E43.02C/0000002AE7BA.03F.ogg
+moira.orb.throw_damage.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/000000005E43.02C/0000002AE7C5.03F.ogg
+moira.orb.throw_damage.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/000000005E43.02C/0000002AE7C2.03F.ogg
+# moira.orb.throw_damage.c: 5E43 play 329642001 (1 file, 0.372 s, 1ch); net -14 dB, +0 cents, @0.000 s. H.
+moira.orb.throw_damage.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/000000005E43.02C/0000002AE7B7.03F.ogg
+# moira.orb.throw_damage_3p.a: 44C2 play 246482360 (5 files, 1.207-1.497 s, 2ch); net -21.5 dB, -30 cents, @0.000 s. H.
+moira.orb.throw_damage_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000044C2.02C/0000002AE75A.03F.ogg
+moira.orb.throw_damage_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000044C2.02C/0000002AE7B9.03F.ogg
+moira.orb.throw_damage_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000044C2.02C/0000002AE765.03F.ogg
+moira.orb.throw_damage_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000044C2.02C/0000002AE760.03F.ogg
+moira.orb.throw_damage_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000044C2.02C/0000002AE76A.03F.ogg
+# moira.orb.throw_damage_3p.b: 96F9 play 554794153 (5 files, 1.207-1.497 s, 2ch); net -27.5 dB, +430 cents, @0.000 s. H.
+moira.orb.throw_damage_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000096F9.02C/0000002AE75A.03F.ogg
+moira.orb.throw_damage_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000096F9.02C/0000002AE7B9.03F.ogg
+moira.orb.throw_damage_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000096F9.02C/0000002AE765.03F.ogg
+moira.orb.throw_damage_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000096F9.02C/0000002AE760.03F.ogg
+moira.orb.throw_damage_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000096F9.02C/0000002AE76A.03F.ogg
+# moira.orb.throw_damage_3p.c: 44C2 play 752992266 (3 files, 0.916-1.111 s, 1ch); net -8.5 dB, -130 cents, @0.030 s. H.
+moira.orb.throw_damage_3p.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000044C2.02C/0000002AE75E.03F.ogg
+moira.orb.throw_damage_3p.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000044C2.02C/0000002AE78F.03F.ogg
+moira.orb.throw_damage_3p.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000044C2.02C/0000002AE761.03F.ogg
+# moira.orb.throw_damage_3p.d: 96F9 play 948831973 (3 files, 0.916-1.111 s, 1ch); net -14.5 dB, +330 cents, @0.030 s. H.
+moira.orb.throw_damage_3p.d = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000096F9.02C/0000002AE75E.03F.ogg
+moira.orb.throw_damage_3p.d = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000096F9.02C/0000002AE78F.03F.ogg
+moira.orb.throw_damage_3p.d = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/00000000209E.00D/Sounds/0000000096F9.02C/0000002AE761.03F.ogg
+# moira.orb.loop_heal.a: 4391 play 771493683 (2 files, 4.276-4.509 s, 1ch); net -9 dB, +626 cents, @0.000 s, period 3.141 s. H.
+moira.orb.loop_heal.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004391.02C/0000002AD6E7.03F.ogg
+moira.orb.loop_heal.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004391.02C/0000002AD736.03F.ogg
+# moira.orb.loop_heal.b: 4391 play 609948232 (1 file, 13.643 s, 1ch); net -2 dB, +626 cents, @0.000 s, period 9.503 s. H.
+moira.orb.loop_heal.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004391.02C/0000002AD7AD.03F.ogg
+# moira.orb.loop_heal_3p.a: 4392 play 291718068 (2 files, 4.276-4.509 s, 1ch); net -26 dB, +426 cents, @0.000 s,
+#  period 3.525 s. H.
+moira.orb.loop_heal_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004392.02C/0000002AD6E7.03F.ogg
+moira.orb.loop_heal_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004392.02C/0000002AD736.03F.ogg
+# moira.orb.loop_heal_3p.b: 4392 play 558427600 (1 file, 13.643 s, 1ch); net -23 dB, -134 cents, @0.000 s, period 14.741 s. H.
+moira.orb.loop_heal_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004392.02C/0000002AD7AD.03F.ogg
+# moira.orb.end_heal.a: 4391 stop 309741853 (4 files, 0.951-1.153 s, 1ch); net -7.5 dB, -205 cents, @0.000 s. H.
+moira.orb.end_heal.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004391.02C/0000002B06AF.03F.ogg
+moira.orb.end_heal.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004391.02C/0000002B06C5.03F.ogg
+moira.orb.end_heal.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004391.02C/0000002B06C7.03F.ogg
+moira.orb.end_heal.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004391.02C/0000002B06C2.03F.ogg
+# moira.orb.end_heal_3p.a: 4392 stop 546252088 (4 files, 0.951-1.153 s, 1ch); net -13.5 dB, -205 cents, @0.000 s. H.
+moira.orb.end_heal_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004392.02C/0000002B06AF.03F.ogg
+moira.orb.end_heal_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004392.02C/0000002B06C5.03F.ogg
+moira.orb.end_heal_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004392.02C/0000002B06C7.03F.ogg
+moira.orb.end_heal_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F8E.00D/Sounds/000000004392.02C/0000002B06C2.03F.ogg
+# moira.orb.loop_damage.a: 436D play 165553504 (2 files, 5.544-5.955 s, 1ch); net -17 dB, +0 cents, @0.000 s, period 5.955 s. H.
+moira.orb.loop_damage.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F7C.00D/Sounds/00000000436D.02C/0000002AC176.03F.ogg
+moira.orb.loop_damage.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F7C.00D/Sounds/00000000436D.02C/0000002AC172.03F.ogg
+# moira.orb.loop_damage.b: 436D play 280520396 (1 file, 6.712 s, 1ch); net -11 dB, +556 cents, @0.000 s, period 4.868 s. H.
+moira.orb.loop_damage.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F7C.00D/Sounds/00000000436D.02C/0000002AD78F.03F.ogg
+# moira.orb.loop_damage_3p.a: 4370 play 779795797 (2 files, 9.323-9.507 s, 1ch); net -17 dB, +70 cents, @0.000 s,
+#  period 9.130 s. H.
+moira.orb.loop_damage_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F7C.00D/Sounds/000000004370.02C/0000002AE7BB.03F.ogg
+moira.orb.loop_damage_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F7C.00D/Sounds/000000004370.02C/0000002AE763.03F.ogg
+# moira.orb.loop_damage_3p.b: 4370 play 736425081 (1 file, 6.712 s, 1ch); net -10 dB, +556 cents, @0.000 s, period 4.868 s. H.
+moira.orb.loop_damage_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F7C.00D/Sounds/000000004370.02C/0000002AD78F.03F.ogg
+# moira.orb.end_damage.a: 4370 stop 72876326 (4 files, 1.356-1.615 s, 1ch); net -17 dB, +380 cents, @0.000 s. H.
+moira.orb.end_damage.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F7C.00D/Sounds/000000004370.02C/0000002AE7BF.03F.ogg
+moira.orb.end_damage.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F7C.00D/Sounds/000000004370.02C/0000002AE768.03F.ogg
+moira.orb.end_damage.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F7C.00D/Sounds/000000004370.02C/0000002AE7B8.03F.ogg
+moira.orb.end_damage.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Effects/000000001F7C.00D/Sounds/000000004370.02C/0000002AE76B.03F.ogg
+# moira.orb.bounce_heal.a: 43AF play 307623293 (9 files, 0.775-1.183 s, 2ch); net -24 dB, -60 cents, @0.000 s. H.
+moira.orb.bounce_heal.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AF.02C/0000002B343B.03F.ogg
+moira.orb.bounce_heal.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AF.02C/0000002B3437.03F.ogg
+moira.orb.bounce_heal.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AF.02C/0000002B343E.03F.ogg
+moira.orb.bounce_heal.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AF.02C/0000002B3439.03F.ogg
+moira.orb.bounce_heal.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AF.02C/0000002B343D.03F.ogg
+moira.orb.bounce_heal.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AF.02C/0000002B343C.03F.ogg
+moira.orb.bounce_heal.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AF.02C/0000002B342E.03F.ogg
+moira.orb.bounce_heal.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AF.02C/0000002B3433.03F.ogg
+moira.orb.bounce_heal.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AF.02C/0000002B343F.03F.ogg
+# moira.orb.bounce_heal_3p.a: 43AE play 459907654 (12 files, 1.015-1.529 s, 2ch); net -16 dB, +75 cents, @0.000 s,
+#  avoid repeat 2. H.
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6AEA.03F.ogg
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6AFB.03F.ogg
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6AFA.03F.ogg
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6B05.03F.ogg
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6AED.03F.ogg
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6AF9.03F.ogg
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6AD5.03F.ogg
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6AD0.03F.ogg
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6AF8.03F.ogg
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6AFE.03F.ogg
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6AFF.03F.ogg
+moira.orb.bounce_heal_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6AD4.03F.ogg
+# moira.orb.bounce_heal_3p.b: 43AE play 956962618 (5 files, 0.655-0.959 s, 1ch); net -21.5 dB, -50 cents, @0.000 s. H.
+moira.orb.bounce_heal_3p.b = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002B342F.03F.ogg
+moira.orb.bounce_heal_3p.b = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002B3446.03F.ogg
+moira.orb.bounce_heal_3p.b = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002B342D.03F.ogg
+moira.orb.bounce_heal_3p.b = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002B3430.03F.ogg
+moira.orb.bounce_heal_3p.b = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002B3431.03F.ogg
+# moira.orb.bounce_heal_3p.c: 43AE play 769825104 (5 files, 0.201-0.244 s, 1ch); net -21.5 dB, -105 cents, @0.032 s,
+#  avoid repeat 6. H.
+moira.orb.bounce_heal_3p.c = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6230.03F.ogg
+moira.orb.bounce_heal_3p.c = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A6229.03F.ogg
+moira.orb.bounce_heal_3p.c = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A622C.03F.ogg
+moira.orb.bounce_heal_3p.c = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A622B.03F.ogg
+moira.orb.bounce_heal_3p.c = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/0000000043AE.02C/0000002A622A.03F.ogg
+# moira.orb.bounce_damage.a: 4435 play 309912534 (9 files, 0.716-1.009 s, 2ch); net -19 dB, -30 cents, @0.000 s, avoid
+#  repeat 5. H.
+moira.orb.bounce_damage.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004435.02C/0000002B3435.03F.ogg
+moira.orb.bounce_damage.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004435.02C/0000002B3449.03F.ogg
+moira.orb.bounce_damage.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004435.02C/0000002B3438.03F.ogg
+moira.orb.bounce_damage.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004435.02C/0000002B3448.03F.ogg
+moira.orb.bounce_damage.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004435.02C/0000002B3432.03F.ogg
+moira.orb.bounce_damage.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004435.02C/0000002B3434.03F.ogg
+moira.orb.bounce_damage.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004435.02C/0000002B3436.03F.ogg
+moira.orb.bounce_damage.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004435.02C/0000002B3447.03F.ogg
+moira.orb.bounce_damage.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004435.02C/0000002B343A.03F.ogg
+# moira.orb.bounce_damage_3p.a: 4436 play 652299450 (9 files, 0.716-1.009 s, 2ch); net -24.5 dB, +120 cents, @0.000 s,
+#  avoid repeat 5. H.
+moira.orb.bounce_damage_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004436.02C/0000002B3435.03F.ogg
+moira.orb.bounce_damage_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004436.02C/0000002B3449.03F.ogg
+moira.orb.bounce_damage_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004436.02C/0000002B3438.03F.ogg
+moira.orb.bounce_damage_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004436.02C/0000002B3448.03F.ogg
+moira.orb.bounce_damage_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004436.02C/0000002B3432.03F.ogg
+moira.orb.bounce_damage_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004436.02C/0000002B3434.03F.ogg
+moira.orb.bounce_damage_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004436.02C/0000002B3436.03F.ogg
+moira.orb.bounce_damage_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004436.02C/0000002B3447.03F.ogg
+moira.orb.bounce_damage_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/000000004436.02C/0000002B343A.03F.ogg
+# moira.orb.tick_damage.a: 436E play 274801569 (1 file, 4.552 s, 2ch); net -21 dB, +0 cents, @0.000 s, period 4.552 s. H.
+moira.orb.tick_damage.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000436E.02C/0000002AE766.03F.ogg
+# moira.orb.tick_damage.b: 436E play 859014389 (1 file, 5.259 s, 2ch); net -9 dB, +1953 cents, @0.000 s, period 1.702 s. H.
+moira.orb.tick_damage.b = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000436E.02C/0000002AE76C.03F.ogg
+# moira.orb.tick_damage_3p.a: 436F play 237387372 (1 file, 4.552 s, 2ch); net -20.5 dB, +0 cents, @0.000 s, period 4.552 s. H.
+moira.orb.tick_damage_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000436F.02C/0000002AE766.03F.ogg
+# moira.orb.tick_damage_3p.b: 436F play 279148555 (1 file, 5.259 s, 2ch); net -14.5 dB, +2103 cents, @0.000 s, period 1.561 s. H.
+moira.orb.tick_damage_3p.b = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000436F.02C/0000002AE76C.03F.ogg
+# moira.orb.nourish.a: C3F9 play 668754226 (4 files, 1.425-1.569 s, 2ch); net -7.5 dB, +0 cents, @0.000 s. H.
+moira.orb.nourish.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000C3F9.02C/0000003190C6.03F.ogg
+moira.orb.nourish.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000C3F9.02C/0000003190C4.03F.ogg
+moira.orb.nourish.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000C3F9.02C/0000003190C3.03F.ogg
+moira.orb.nourish.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000C3F9.02C/0000003190C5.03F.ogg
+# moira.orb.nourish_3p.a: C3FA play 522533907 (4 files, 1.633-1.825 s, 2ch); net -12.5 dB, +0 cents, @0.000 s. H.
+moira.orb.nourish_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000C3FA.02C/0000002ABD32.03F.ogg
+moira.orb.nourish_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000C3FA.02C/0000002ABD4C.03F.ogg
+moira.orb.nourish_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000C3FA.02C/0000002ABD42.03F.ogg
+moira.orb.nourish_3p.a = ../../research/moira/sounds/ExtraSounds/Moira/Kit/Sounds/00000000C3FA.02C/0000002ABD48.03F.ogg
+# moira.fade.in.a: 41ED play 159718655 (5 files, 0.940-1.177 s, 2ch); net -10 dB, +0 cents, @0.000 s. H.
+moira.fade.in.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000041ED.02C/0000002AC146.03F.ogg
+moira.fade.in.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000041ED.02C/0000002AC140.03F.ogg
+moira.fade.in.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000041ED.02C/0000002AC13C.03F.ogg
+moira.fade.in.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000041ED.02C/0000002AC14C.03F.ogg
+moira.fade.in.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000041ED.02C/0000002AC14A.03F.ogg
+# moira.fade.in.b: 41ED play 443937190 (1 file, 0.431 s, 2ch); net -10.5 dB, +0 cents, @0.000 s. H.
+moira.fade.in.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000041ED.02C/0000002AC149.03F.ogg
+# moira.fade.in_3p.a: 45C8 play 207024566 (5 files, 0.940-1.177 s, 2ch); net -19 dB, +0 cents, @0.000 s. H.
+moira.fade.in_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000045C8.02C/0000002AC146.03F.ogg
+moira.fade.in_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000045C8.02C/0000002AC140.03F.ogg
+moira.fade.in_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000045C8.02C/0000002AC13C.03F.ogg
+moira.fade.in_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000045C8.02C/0000002AC14C.03F.ogg
+moira.fade.in_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000045C8.02C/0000002AC14A.03F.ogg
+# moira.fade.in_3p.b: 41EE play 563274801 (2 files, 0.985-1.265 s, 2ch); net -11 dB, +0 cents, @0.000 s, avoid repeat 3. H.
+moira.fade.in_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000041EE.02C/0000002AC151.03F.ogg
+moira.fade.in_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000041EE.02C/0000002AC153.03F.ogg
+# moira.fade.in_3p.c: 41EE play 809484970 (1 file, 0.140 s, 1ch); net -21 dB, +0 cents, @0.000 s. H.
+moira.fade.in_3p.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F19.00D/Sounds/0000000041EE.02C/0000002AC14E.03F.ogg
+# moira.fade.out.a: 41EC play 766656652 (5 files, 1.159-1.353 s, 2ch); net -10 dB, +0 cents, @0.000 s. H.
+moira.fade.out.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000041EC.02C/0000002AC147.03F.ogg
+moira.fade.out.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000041EC.02C/0000002AC13D.03F.ogg
+moira.fade.out.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000041EC.02C/0000002AC148.03F.ogg
+moira.fade.out.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000041EC.02C/0000002AC145.03F.ogg
+moira.fade.out.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000041EC.02C/0000002AC13F.03F.ogg
+# moira.fade.out_3p.a: 45C7 play 364730282 (5 files, 1.159-1.353 s, 2ch); net -20 dB, +0 cents, @0.000 s. H.
+moira.fade.out_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000045C7.02C/0000002AC147.03F.ogg
+moira.fade.out_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000045C7.02C/0000002AC13D.03F.ogg
+moira.fade.out_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000045C7.02C/0000002AC148.03F.ogg
+moira.fade.out_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000045C7.02C/0000002AC145.03F.ogg
+moira.fade.out_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000045C7.02C/0000002AC13F.03F.ogg
+# moira.fade.out_3p.b: 41EF play 648479532 (4 files, 1.172-1.319 s, 2ch); net -12 dB, +0 cents, @0.000 s, avoid repeat 3. H.
+moira.fade.out_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000041EF.02C/0000002A7561.03F.ogg
+moira.fade.out_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000041EF.02C/0000002A757F.03F.ogg
+moira.fade.out_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000041EF.02C/0000002A77BD.03F.ogg
+moira.fade.out_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F1A.00D/Sounds/0000000041EF.02C/0000002A755F.03F.ogg
+# moira.fade.loop.a: 16CB play 516213715 (1 file, 5.381 s, 1ch); net -18.5 dB, -500 cents, @0.000 s, period 7.183 s. H.
+moira.fade.loop.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F18.00D/Sounds/0000000016CB.02C/0000002AE17D.03F.ogg
+# moira.fade.loop.b: 181C play 871928746 (1 file, 5.381 s, 1ch); net -11.5 dB, -830 cents, @0.000 s, period 8.691 s. H.
+moira.fade.loop.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F18.00D/Sounds/00000000181C.02C/0000002AE17D.03F.ogg
+# moira.ult.cast.a: 5E45 play 832284976 (1 file, 2.188 s, 2ch); net -7.5 dB, +0 cents, @0.000 s. H.
+moira.ult.cast.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD3.00D/Sounds/000000005E45.02C/0000002AFA63.03F.ogg
+# moira.ult.cast.b: 5E45 play 50020236 (1 file, 1.852 s, 1ch); net -13 dB, +0 cents, @0.000 s. H.
+moira.ult.cast.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD3.00D/Sounds/000000005E45.02C/0000002AFA73.03F.ogg
+# moira.ult.cast_3p.a: 43A3 play 660046852 (1 file, 2.476 s, 2ch); net -11 dB, +0 cents, @0.000 s. H.
+moira.ult.cast_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD3.00D/Sounds/0000000043A3.02C/0000002AFABF.03F.ogg
+# moira.ult.cast_3p.b: 43A2 play 807542956 (1 file, 2.449 s, 2ch); net -19 dB, +0 cents, @0.000 s. H.
+moira.ult.cast_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD3.00D/Sounds/0000000043A2.02C/0000002AFABB.03F.ogg
+# moira.ult.cast_3p.c: 43A2 play 443108533 (1 file, 1.247 s, 2ch); net -22 dB, +450 cents, @0.070 s. H.
+moira.ult.cast_3p.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD3.00D/Sounds/0000000043A2.02C/0000002AFA5D.03F.ogg
+# moira.ult.cast_3p.d: 43A3 play 487843953 (1 file, 0.983 s, 2ch); net -21 dB, +0 cents, @0.300 s. H.
+moira.ult.cast_3p.d = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FD3.00D/Sounds/0000000043A3.02C/0000002AFA5F.03F.ogg
+# moira.ult.start.a: 433E play 728364029 (3 files, 0.516-0.620 s, 1ch); net -21 dB, +250 cents, @0.200 s. H.
+moira.ult.start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FC6.00D/Sounds/00000000433E.02C/0000002AFABE.03F.ogg
+moira.ult.start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FC6.00D/Sounds/00000000433E.02C/0000002AFA61.03F.ogg
+moira.ult.start.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FC6.00D/Sounds/00000000433E.02C/0000002AFA62.03F.ogg
+# moira.ult.start.b: 433D play 1038619842 (1 file, 3.167 s, 2ch); net -17 dB, +0 cents, @0.000 s. H.
+moira.ult.start.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F8C.00D/Sounds/00000000433D.02C/0000002AFA76.03F.ogg
+# moira.ult.start_3p.a: 4342 play 583350935 (1 file, 3.167 s, 2ch); net -17 dB, +0 cents, @0.000 s. H.
+moira.ult.start_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F8C.00D/Sounds/000000004342.02C/0000002AFA76.03F.ogg
+# moira.ult.start_3p.b: 4395 play 1025628147 (1 file, 3.372 s, 2ch); net -19 dB, +480 cents, @0.000 s. H.
+moira.ult.start_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F8C.00D/Sounds/000000004395.02C/0000002AFA6B.03F.ogg
+# moira.ult.loop.a: 433E play 944142839 (1 file, 7.635 s, 2ch); net -7.5 dB, +0 cents, @0.000 s, period 7.635 s. H.
+moira.ult.loop.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FC6.00D/Sounds/00000000433E.02C/0000002AFA69.03F.ogg
+# moira.ult.loop_3p.a: 4340 play 961208204 (2 files, 8.761-10.587 s, 2ch); net -14 dB, +0 cents, @0.000 s, period 10.587 s. H.
+moira.ult.loop_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FC6.00D/Sounds/000000004340.02C/0000002AD778.03F.ogg
+moira.ult.loop_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FC6.00D/Sounds/000000004340.02C/0000002AD6FB.03F.ogg
+# moira.ult.loop_3p.b: 4340 play 95746722 (1 file, 6.011 s, 1ch); net -17 dB, +0 cents, @0.000 s, period 6.011 s. H.
+moira.ult.loop_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FC6.00D/Sounds/000000004340.02C/0000002AD72A.03F.ogg
+# moira.ult.end.a: 433E stop 849599129 (3 files, 0.948-1.303 s, 2ch); net -15.5 dB, +1060 cents, @0.800 s. H.
+moira.ult.end.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FC6.00D/Sounds/00000000433E.02C/0000002AAB44.03F.ogg
+moira.ult.end.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FC6.00D/Sounds/00000000433E.02C/0000002AAB49.03F.ogg
+moira.ult.end.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001FC6.00D/Sounds/00000000433E.02C/0000002AAB57.03F.ogg
+# moira.ult.end.b: 5E44 play 368551272 (1 file, 1.844 s, 2ch); net -5.5 dB, +0 cents, @0.000 s. H.
+moira.ult.end.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F8D.00D/Sounds/000000005E44.02C/0000002AFA9A.03F.ogg
+# moira.ult.end.c: 5E44 play 1056319471 (1 file, 1.332 s, 1ch); net -17 dB, +0 cents, @0.000 s. H.
+moira.ult.end.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F8D.00D/Sounds/000000005E44.02C/0000002AFABD.03F.ogg
+# moira.ult.end_3p.a: 4341 play 478430008 (1 file, 1.247 s, 2ch); net -25 dB, +0 cents, @0.000 s. H.
+moira.ult.end_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F8D.00D/Sounds/000000004341.02C/0000002AFA71.03F.ogg
+# moira.ult.end_3p.b: 4341 play 943953892 (1 file, 1.929 s, 2ch); net -39 dB, +0 cents, @0.000 s. H.
+moira.ult.end_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F8D.00D/Sounds/000000004341.02C/0000002AFA6D.03F.ogg
+# moira.ult.end_3p.c: 4394 play 115658208 (1 file, 2.140 s, 2ch); net -27 dB, +230 cents, @0.000 s. H.
+moira.ult.end_3p.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F8D.00D/Sounds/000000004394.02C/0000002AFA67.03F.ogg
+# moira.ult.end_3p.d: 4394 play 1047106903 (1 file, 1.247 s, 2ch); net -29 dB, +0 cents, @0.000 s. H.
+moira.ult.end_3p.d = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F8D.00D/Sounds/000000004394.02C/0000002AFA71.03F.ogg
+# moira.ult.end_3p.e: 4341 play 544103749 (1 file, 2.420 s, 2ch); net -44 dB, +450 cents, @0.100 s. H.
+moira.ult.end_3p.e = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F8D.00D/Sounds/000000004341.02C/0000002AFA98.03F.ogg
+# moira.ult.end_3p.f: 4394 play 352243041 (1 file, 2.420 s, 2ch); net -36 dB, +450 cents, @0.100 s. H.
+moira.ult.end_3p.f = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F8D.00D/Sounds/000000004394.02C/0000002AFA98.03F.ogg
+# moira.ult.target.a: 43B9 play 223023317 (1 file, 6.264 s, 2ch); net -11 dB, -127 cents, @0.000 s, period 6.741 s. H.
+moira.ult.target.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F42.00D/Sounds/0000000043B9.02C/0000002AC171.03F.ogg
+# moira.ult.target.b: 43B9 play 834527095 (1 file, 5.988 s, 2ch); net -1 dB, -127 cents, @0.000 s, period 6.444 s. H.
+moira.ult.target.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000001F42.00D/Sounds/0000000043B9.02C/0000002AFAC1.03F.ogg
+# moira.ult.target_3p.a: 43CA play 785117896 (1 file, 6.264 s, 2ch); net -12 dB, -477 cents, @0.000 s, period 8.251 s. H.
+moira.ult.target_3p.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002041.00D/Sounds/0000000043CA.02C/0000002AC171.03F.ogg
+# moira.ult.target_3p.b: 43CA play 929688048 (1 file, 5.988 s, 2ch); net -1.5 dB, -1023 cents, @0.000 s, period 10.812 s. H.
+moira.ult.target_3p.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000002041.00D/Sounds/0000000043CA.02C/0000002AFAC1.03F.ogg
+# moira.melee.a: 5D97 play 586080618 (10 files, 0.287-0.633 s, 2ch); net +2 dB, +0 cents, @0.000 s, avoid repeat 6. H.
+moira.melee.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AFDF1.03F.ogg
+moira.melee.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AFEB4.03F.ogg
+moira.melee.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AFE5D.03F.ogg
+moira.melee.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AFD0A.03F.ogg
+moira.melee.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AFCDB.03F.ogg
+moira.melee.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AFE5B.03F.ogg
+moira.melee.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AFE5C.03F.ogg
+moira.melee.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AFE92.03F.ogg
+moira.melee.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AFD1F.03F.ogg
+moira.melee.a = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AFDEB.03F.ogg
+# moira.melee.b: 5D97 play 503841111 (8 files, 0.284-0.300 s, 2ch); net -3.5 dB, +0 cents, @0.060 s. H.
+moira.melee.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AE2D4.03F.ogg
+moira.melee.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AE2A0.03F.ogg
+moira.melee.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AE27D.03F.ogg
+moira.melee.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AE2E6.03F.ogg
+moira.melee.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AE338.03F.ogg
+moira.melee.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AE32F.03F.ogg
+moira.melee.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AE297.03F.ogg
+moira.melee.b = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AE275.03F.ogg
+# moira.melee.c: 5D97 play 587249142 (7 files, 0.127-0.311 s, 1ch); net -9.5 dB, +600 cents, @0.035 s, avoid repeat 3. H.
+moira.melee.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002ABB7F.03F.ogg
+moira.melee.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002ABC22.03F.ogg
+moira.melee.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002ABC51.03F.ogg
+moira.melee.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002ABC2B.03F.ogg
+moira.melee.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002ABC46.03F.ogg
+moira.melee.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002ABC48.03F.ogg
+moira.melee.c = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002ABC41.03F.ogg
+# moira.melee.d: 5D97 play 682948121 (1 file, 1.207 s, 2ch); net -4 dB, +0 cents, @0.000 s. H.
+moira.melee.d = ../../research/moira/extract/Heroes/Moira/Skin/Overwatch/Overwatch/Entities/Gameplay3P/Effects/000000006BD4.00D/Sounds/000000005D97.02C/0000002AFEB1.03F.ogg
+
+# ===== Subtitles (the jar's lang names none of her events)
+$moira.grasp.spray_start = Biotic Grasp sprays
+$moira.grasp.spray_start_3p = Biotic Grasp sprays
+$moira.grasp.spray_loop = Biotic Grasp sprays
+$moira.grasp.spray_loop_3p = Biotic Grasp sprays
+$moira.beam.start = Biotic Grasp drains
+$moira.beam.start_3p = Biotic Grasp drains
+$moira.beam.loop = Biotic Grasp drains
+$moira.beam.loop_3p = Biotic Grasp drains
+$moira.beam.loop_target = Biotic Grasp drains you
+$moira.beam.stop = Biotic Grasp stops
+$moira.beam.stop_3p = Biotic Grasp stops
+$moira.beam.lock = Biotic Grasp locks on
+$moira.beam.kill = Biotic Grasp kills
+$moira.energy.empty = Moira's energy runs out
+$moira.energy.empty_3p = Moira's energy runs out
+$moira.orb.choose = Moira readies an orb
+$moira.orb.choose_3p = Moira readies an orb
+$moira.orb.choose_loop = The orb waits
+$moira.orb.cancel = Moira cancels the orb
+$moira.orb.cancel_3p = Moira cancels the orb
+$moira.orb.throw_heal = Moira throws a healing orb
+$moira.orb.throw_heal_3p = Moira throws a healing orb
+$moira.orb.throw_damage = Moira throws a damage orb
+$moira.orb.throw_damage_3p = Moira throws a damage orb
+$moira.orb.loop_heal = A healing orb hums
+$moira.orb.loop_heal_3p = A healing orb hums
+$moira.orb.end_heal = A healing orb fades
+$moira.orb.end_heal_3p = A healing orb fades
+$moira.orb.loop_damage = A damage orb hums
+$moira.orb.loop_damage_3p = A damage orb hums
+$moira.orb.end_damage = A damage orb fades
+$moira.orb.bounce_heal = An orb bounces
+$moira.orb.bounce_heal_3p = An orb bounces
+$moira.orb.bounce_damage = An orb bounces
+$moira.orb.bounce_damage_3p = An orb bounces
+$moira.orb.tick_damage = A damage orb drains
+$moira.orb.tick_damage_3p = A damage orb drains
+$moira.orb.nourish = An orb nourishes
+$moira.orb.nourish_3p = An orb nourishes
+$moira.fade.in = Moira fades
+$moira.fade.in_3p = Moira fades
+$moira.fade.out = Moira reappears
+$moira.fade.out_3p = Moira reappears
+$moira.fade.loop = Moira is faded
+$moira.ult.cast = Moira casts Coalescence
+$moira.ult.cast_3p = Moira casts Coalescence
+$moira.ult.start = Coalescence surges
+$moira.ult.start_3p = Coalescence surges
+$moira.ult.loop = Coalescence surges
+$moira.ult.loop_3p = Coalescence surges
+$moira.ult.end = Coalescence ends
+$moira.ult.end_3p = Coalescence ends
+$moira.ult.target = Coalescence touches you
+$moira.ult.target_3p = Coalescence touches a target
+$moira.melee = Moira strikes
+
+# ===== For the integration: each event, loop or one-shot, who it is built for, its length, and what triggers it
+# (own = the player the effect plays on, in the head: Moira, or the target for target copies; 3p = everyone else, at her
+# / the orb / the target; both = one rule for everyone). 'EXTRA' = in the data but not needed for the
+# kit's moments. Not built: see 'Not mapped'.
+#   moira.grasp.spray_start            one-shot own  0.74 s; PRIMARY held (0F76 #168: the held effect 1F63 while the
+#     spray runs), H ids, M start / loop split; 5E48's one-shot layers (no range, audience 1)
+#   moira.grasp.spray_start_3p         one-shot 3p   0.69 s; PRIMARY held (0F76 #168: the held effect 1F63 while the
+#     spray runs), H ids, M start / loop split; 434B's one-shot layers (38 m)
+#   moira.grasp.spray_loop             LOOP     own  loop 9.103 s; PRIMARY held (0F76 #168: the held effect 1F63 while
+#     the spray runs), H ids, M start / loop split; 5E48's loops
+#   moira.grasp.spray_loop_3p          LOOP     3p   loop 9.103 s; PRIMARY held (0F76 #168: the held effect 1F63 while
+#     the spray runs), H ids, M start / loop split; 434B's loops (38 m)
+#   moira.beam.start                   one-shot own  0.65 s; SECONDARY held on a target (0F76 #633 / #640: beam effect
+#     1F31 to the locked target), H ids, M split; 72DA's one-shot layer
+#   moira.beam.start_3p                one-shot 3p   0.95 s; SECONDARY held on a target (0F76 #633 / #640: beam effect
+#     1F31 to the locked target), H ids; 752F's one-shot layer (38 m)
+#   moira.beam.loop                    LOOP     own  loop 10.816 s; SECONDARY held on a target (0F76 #633 / #640: beam
+#     effect 1F31 to the locked target), H ids; 72DA's loops
+#   moira.beam.loop_3p                 LOOP     3p   loop 10.816 s; SECONDARY held on a target (0F76 #633 / #640: beam
+#     effect 1F31 to the locked target), H ids; 752F's loops (38 m)
+#   moira.beam.loop_target (EXTRA)     LOOP     3p   loop 10.816 s; the beam's target, when it is the local player
+#     (0F76 #539 / #1223: 2061 = 7530, 38 m), H ids, M who
+#   moira.beam.stop                    one-shot own  1.50 s; SECONDARY held on a target (0F76 #633 / #640: beam effect
+#     1F31 to the locked target), H ids; released or the target lost: 72DA's Stop event
+#   moira.beam.stop_3p                 one-shot 3p   1.50 s; SECONDARY held on a target (0F76 #633 / #640: beam effect
+#     1F31 to the locked target), H ids; 752F's Stop event (38 m)
+#   moira.beam.lock                    one-shot both 1.11 s; SECONDARY held on a target (0F76 #633 / #640: beam effect
+#     1F31 to the locked target), H ids; 735B (no range, a 0.66-1.11 s one-shot in 1F31 beside the loop; L that it
+#     marks the lock)
+#   moira.beam.kill (EXTRA)            one-shot both 2.11 s; a beam target dies (0F76 #547: 2068 = 448F, no range), H ids, M when
+#   moira.energy.empty                 one-shot own  1.99 s; the spray's energy runs dry (0F76 #1273: 2802 beside the
+#     StateAbility #1278), H ids, M when; 50E5 + 518B (audience 1)
+#   moira.energy.empty_3p              one-shot 3p   1.99 s; the spray's energy runs dry (0F76 #1273: 2802 beside the
+#     StateAbility #1278), H ids, M when; 518D (70 m)
+#   moira.orb.choose                   one-shot own  1.36 s; E pressed (10E4 #190: 1FD9 = 43A1, audience 1), H
+#   moira.orb.choose_3p                one-shot 3p   1.06 s; E pressed, others: 1FD9's 4413 (38 m; 4414 the quieter twin), H
+#   moira.orb.choose_loop              LOOP     own  loop 6.453 s; while choosing (10E4 #186 held effect 1FCF = 438A,
+#     audience 1, a 6.45 s loop), H
+#   moira.orb.cancel                   one-shot own  1.14 s; E again / no choice in time (10E4 #233: 2066 = 448D, audience 1), H
+#   moira.orb.cancel_3p                one-shot 3p   1.14 s; the same, others: 2066's 448E (70 m), H
+#   moira.orb.throw_heal               one-shot own  1.06 s; heal orb thrown (10E4 #235: 209F = 5E42, audience 1), H
+#     ids, M which orb
+#   moira.orb.throw_heal_3p            one-shot 3p   1.06 s; the same, others: 209F's 44C5 (70 m; 44C7 the quieter twin)
+#   moira.orb.throw_damage             one-shot own  1.52 s; damage orb thrown (10E4 #210 true -> #234: 209E = 5E43,
+#     audience 1), H
+#   moira.orb.throw_damage_3p          one-shot 3p   1.52 s; the same, others: 209E's 44C2 + 96F9 (70 m, different
+#     pitches: both played)
+#   moira.orb.loop_heal                LOOP     own  loop 9.503 s; the heal orb in flight (1E60 child 1B42's 1F8E =
+#     4391, audience 1), H
+#   moira.orb.loop_heal_3p             LOOP     3p   loop 14.741 s; the same, others: 4392 (70 m), H
+#   moira.orb.end_heal                 one-shot own  1.30 s; the heal orb ends (7 s or its 300 pool spent: 4391's Stop
+#     event), H ids, M when
+#   moira.orb.end_heal_3p              one-shot 3p   1.30 s; the same, others: 4392's Stop event
+#   moira.orb.loop_damage              LOOP     own  loop 5.955 s; the damage orb in flight (1E61 child 1E62's 1F7C =
+#     436D, audience 1), H
+#   moira.orb.loop_damage_3p           LOOP     3p   loop 9.130 s; the same, others: 4370 (70 m), H
+#   moira.orb.end_damage               one-shot both 1.30 s; the damage orb ends: 4370's Stop event (436D has none), H ids, M when
+#   moira.orb.bounce_heal              one-shot own  1.22 s; the heal orb hits the world (contact set 0611, type 2:
+#     43AF, audience 1), H
+#   moira.orb.bounce_heal_3p           one-shot 3p   1.46 s; the same, others: 0611's 43AE (40 m; 44AC 20 m, the near copy)
+#   moira.orb.bounce_damage            one-shot own  1.03 s; the damage orb hits the world (contact set 0612, type 2:
+#     4435, audience 1), H
+#   moira.orb.bounce_damage_3p         one-shot 3p   0.94 s; the same, others: 0612's 4436 (55 m)
+#   moira.orb.tick_damage              LOOP     own  loop 4.552 s; a damage orb's tendril on a target (1101: 2043 =
+#     436E, no range, the target's, M), H ids
+#   moira.orb.tick_damage_3p           LOOP     3p   loop 4.552 s; the same, others: 2043's 436F (45 m; 4371 its twin)
+#   moira.orb.nourish (EXTRA)          one-shot own  1.57 s; perk Ethical Nourishment's burst on an ally (1102: 65DE =
+#     C3F9, no range), H
+#   moira.orb.nourish_3p (EXTRA)       one-shot 3p   1.82 s; the same, others: 65DE's C3FA (70 m; C3FB its twin)
+#   moira.fade.in                      one-shot own  1.18 s; SHIFT (0F7C: 1F19 = 41ED, audience 1), H
+#   moira.fade.in_3p                   one-shot 3p   1.26 s; the same, others: 1F19's 41EE + 45C8 (70 m)
+#   moira.fade.out                     one-shot own  1.35 s; Fade ends after 0.75 s (0F7C: 1F1A = 41EC, audience 1), H
+#   moira.fade.out_3p                  one-shot 3p   1.35 s; the same, others: 1F1A's 41EF + 45C7 (70 m)
+#   moira.fade.loop (EXTRA)            LOOP     both loop 8.691 s; while faded (0F7C #54: 1F18, 16CB + 181C, no
+#     range), H ids, M that it is the faded hum
+#   moira.ult.cast                     one-shot own  2.19 s; Q (1007 #219: 1FD3 = 5E45, no range), H ids, M own
+#   moira.ult.cast_3p                  one-shot 3p   2.48 s; the same, others: 1FD3's 43A3 + 43A2 (75 m)
+#   moira.ult.start                    one-shot own  3.17 s; the beam opens after the 0.5 s cast (1007: 1F8C = 433D +
+#     1FC6's one-shot 433E), H ids, M own
+#   moira.ult.start_3p                 one-shot 3p   3.17 s; the same, others: 1F8C's 4342 + 4395 (75 m)
+#   moira.ult.loop                     LOOP     own  loop 7.635 s; the 8 s beam held (1007: 1FC6 = 433E loops), H ids
+#   moira.ult.loop_3p                  LOOP     3p   loop 10.587 s; the same, others: 1FC6's 4340 (75 m; 4362, 70 m, a
+#     quieter copy)
+#   moira.ult.end                      one-shot own  1.84 s; the beam ends (1007: 1F8D = 5E44 + 433E's Stop event), H ids
+#   moira.ult.end_3p                   one-shot 3p   1.97 s; the same, others: 1F8D's 4341 + 4394 (75 m)
+#   moira.ult.target (EXTRA)           LOOP     own  loop 6.741 s; a target in the beam (101D: 1F42 = 43B9, no range:
+#     the target's own, M; also contact set 05F6 type 0)
+#   moira.ult.target_3p (EXTRA)        LOOP     3p   loop 10.812 s; the same, others: 101D's 2041 = 43CA (75 m)
+#   moira.melee                        one-shot both 1.21 s; V (the shared quick melee 0043: 6BD4 = 5D97), H

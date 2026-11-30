@@ -1,0 +1,57 @@
+package dev.overcraft.client;
+
+import dev.overcraft.client.effect.MoiraFx;
+import dev.overcraft.entity.BioticOrbEntity;
+import dev.overcraft.hero.HeroManager;
+import dev.overcraft.moira.Moira;
+import dev.overcraft.moira.MoiraStats;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Moira on every client: her synced look (HeroManager.MOIRA_LOOK) into MoiraFx each tick, and who her orbs reach for their tendrils. */
+public final class ClientMoira {
+	private ClientMoira() {
+	}
+
+	public static void tick(Minecraft mc) {
+		if (mc.level == null) {
+			return;
+		}
+		for (Player p : mc.level.players()) {
+			Integer look = "moira".equals(p.getAttached(HeroManager.HERO)) ? p.getAttached(HeroManager.MOIRA_LOOK) : null;
+			int l = look == null || !p.isAlive() ? 0 : look;
+			MoiraFx.spray(p, (l & Moira.LOOK_SPRAY) != 0);
+			MoiraFx.coalescence(p, (l & Moira.LOOK_ULT) != 0);
+			int target = (l >>> Moira.LOOK_TARGET_SHIFT) - 1;
+			Entity e = target >= 0 ? mc.level.getEntity(target) : null;
+			MoiraFx.beam(p, e);
+		}
+	}
+
+	/**
+	 * Who an orb's tendrils reach, as her client can tell (only the look: the server's Allies decides who is healed or hurt): the heal
+	 * orb the hurt players and creatures that aren't monsters within 5 m, the damage orb monsters and other players within 4 m.
+	 */
+	public static List<LivingEntity> orbTargets(BioticOrbEntity orb) {
+		List<LivingEntity> out = new ArrayList<>();
+		boolean heal = orb.heal();
+		double radius = heal ? MoiraStats.ORB_HEAL_RADIUS : MoiraStats.ORB_DAMAGE_RADIUS;
+		var at = orb.getBoundingBox().getCenter();
+		for (LivingEntity e : orb.level().getEntitiesOfClass(LivingEntity.class, orb.getBoundingBox().inflate(radius + 1))) {
+			if (!e.isAlive() || e.isInvisible() || Math.sqrt(e.getBoundingBox().distanceToSqr(at)) > radius) {
+				continue;
+			}
+			boolean monster = e instanceof Enemy;
+			if (heal ? !monster && e.getHealth() < e.getMaxHealth() : monster || e instanceof Player && e != orb.getOwner()) {
+				out.add(e);
+			}
+		}
+		return out;
+	}
+}
