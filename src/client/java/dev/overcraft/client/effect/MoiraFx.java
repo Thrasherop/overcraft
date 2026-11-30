@@ -469,17 +469,60 @@ public final class MoiraFx {
 
 	/** A band from {@code from} to {@code to} held under key: made once, moved and stretched each frame (Fx.attach), a frame's life. */
 	private static void band(String key, String mask, Palette colour, Vec3 from, Vec3 to, float width, float alpha) {
+		band(key, mask, colour, from, to, width, alpha, false);
+	}
+
+	/** The same; {@code near}: her own view's, the first 4 m in short pieces that ramp in (each piece repeats its texture: ours). */
+	private static void band(String key, String mask, Palette colour, Vec3 from, Vec3 to, float width, float alpha, boolean near) {
+		band(key, mask, colour, from, to, width, alpha, near, 0);
+	}
+
+	/**
+	 * The same, flowing: {@code scroll} m/s outward. Its pieces run on a grid that slides along the beam at that speed, so the texture
+	 * each one carries moves with it (Fx's quads have no UV offset); with a flow the width breathes +-12 % in a wave that travels with
+	 * it, the ribbons' twist. Ours, both: the renderers' UV scroll and twist rates aren't in what the cards read (1F09 C102-C115,
+	 * work_fxx_cards_coal.txt: no scroll field).
+	 */
+	private static void band(String key, String mask, Palette colour, Vec3 from, Vec3 to, float width, float alpha, boolean near, float scroll) {
 		Vec3 piece = to.subtract(from);
 		float len = (float) piece.length();
 		if (len < 0.2f) {
 			return;
 		}
-		Particle p = Fx.attach(key, from.add(piece.scale(0.5)), () -> {
-			Particle b = Fx.particle(mask, colour);
-			return b == null ? null : b.life(0.15f).fade(0.01f, 0.5f);
-		});
-		if (p != null) {
-			p.axis(piece).size(len, len).aspect(width / len).alpha(alpha).nearFade(Math.min(1, width * 2));
+		// in pieces, each turned to the camera about its own middle: one 30 m quad turned about its middle 15 m off showed a short
+		// wedge in third person and, seen end on from her own eyes, a flat sheet over the screen (the coordinator's play, 2026-11-29:
+		// m13_coal / m15_coal3p). In her own view the first 4 m in 0.5 m pieces, then 3 m ones; each fades near the camera over 3 m (by
+		// its own middle), so the end at her hand ramps in instead of ending in a straight edge. End to end: overlapping, the added
+		// light showed a bright bar at every join
+		Vec3 dir = piece.scale(1 / len);
+		float now = Fx.now();
+		float nearEnd = near ? Math.min(4, len) : 0;
+		int i = 0;
+		for (int region = 0; region < 2; region++) {
+			float a = region == 0 ? 0 : nearEnd, b = region == 0 ? nearEnd : len, grid = region == 0 ? 0.5f : 3f;
+			if (b - a < 1.0E-3f) {
+				continue;
+			}
+			float shift = scroll > 0 ? (now * scroll) % grid : 0;
+			for (float c = a + shift - (shift > 0 ? grid : 0); c < b - 1.0E-3f; c += grid) {
+				float s0 = Math.max(c, a), s1 = Math.min(c + grid, b);
+				float pieceLen = s1 - s0;
+				if (pieceLen < 0.02f) {
+					continue;
+				}
+				float at = (s0 + s1) / 2;
+				// the gold keeps its width: breathing, its 1.5 m edge stepped piece by piece (played from the side, e_side_1)
+				float breathe = scroll > 0 && !mask.equals("moira_coal_core") ? 0.12f : 0;
+				float w = width * (1 + breathe * (float) Math.sin(2 * Math.PI * (at / 5 - now * scroll / 5)));
+				Particle p = Fx.attach(key + "/" + i, from.add(dir.scale(at)), () -> {
+					Particle q = Fx.particle(mask, colour);
+					return q == null ? null : q.life(0.15f).fade(0.01f, 0.5f);
+				});
+				if (p != null) {
+					p.axis(piece).size(pieceLen, pieceLen).aspect(w / pieceLen).alpha(alpha).nearFade(3);
+				}
+				i++;
+			}
 		}
 	}
 
@@ -675,17 +718,22 @@ public final class MoiraFx {
 		String key = "moira_coal/" + moira.getId() + "/";
 		Palette gold = enemy ? Palette.MOIRA_COAL_GOLD_ENEMY : Palette.MOIRA_COAL_GOLD;
 		Palette purple = enemy ? Palette.MOIRA_COAL_PURPLE_ENEMY : Palette.MOIRA_COAL_PURPLE;
-		band(key + "g0", "moira_coal_core", gold, from, to, 1.5f * k, 0.35f);
-		band(key + "g1", "moira_coal_core", gold, from, to, 1.2f * k, 0.5f);
-		band(key + "p0", "moira_coal_band", purple, from, to, 1.0f * k, 0.8f);
-		band(key + "p1", "moira_coal_band", purple, from, to, 0.8f * k, 0.8f);
-		band(key + "s0", "moira_coal_streaks", Palette.MOIRA_COAL_PURPLE, from, to, 0.6f * k, 0.5f);
+		Vec3 start = from;
+		// the data's alphas added up to white over the middle (seen from the side): the gold ribbons at 0.25 / 0.35 (ours); each flows
+		// outward at its own speed, 4-12 m/s (ours: band)
+		band(key + "g0", "moira_coal_core", gold, start, to, 1.5f * k, 0.25f, own, 4);
+		band(key + "g1", "moira_coal_core", gold, start, to, 1.2f * k, 0.35f, own, 5);
+		band(key + "p0", "moira_coal_band", purple, start, to, 1.0f * k, 0.8f, own, 7);
+		band(key + "p1", "moira_coal_band", purple, start, to, 0.8f * k, 0.8f, own, 9);
+		band(key + "s0", "moira_coal_streaks", Palette.MOIRA_COAL_PURPLE, start, to, 0.6f * k, 0.5f, own, 12);
 		Particle g = Fx.attach(key + "glow", from, () -> {
 			Particle p = Fx.particle("glow", Palette.MOIRA_COAL_GLOW);
 			return p == null ? null : p.life(0.3f).fade(0.05f, 0.6f);
 		});
 		if (g != null) {
-			g.size(0.84f * k, 0.84f * k).alpha(0.8f).nearFade(own ? 0.2f : 0.5f);
+			// in her own view 0.12 m (ours): at 0.42 and 0.25 it covered her hand as a yellow disc, 0.6 m from her eyes (c5_1p)
+			float glow = own ? 0.12f : 0.84f;
+			g.size(glow, glow).alpha(0.8f).nearFade(own ? 0.2f : 0.5f);
 		}
 		if (first) {
 			Particle f = Fx.particle("glow", Palette.MOIRA_COAL_GLOW);

@@ -127,6 +127,8 @@ public final class HeroAnimator {
 	private int pharahLook;
 	/** Illari in Captive Sun's flight (HeroManager.ILLARI_FLIGHT). */
 	private boolean illariFlying;
+	/** Moira firing Coalescence (HeroManager.MOIRA_LOOK's LOOK_ULT): her body on the ult's own move blend (moira.txt alias 86). */
+	private boolean moiraUlt;
 	/** Sojourn: sliding (the synced flag), when the slide began and when a slide jump left the ground (seconds). */
 	private boolean sojourn, sojournSliding;
 	/** Cassidy (his Deadeye's first-person clips are left out: below). */
@@ -2005,6 +2007,9 @@ public final class HeroAnimator {
 		pharahLook = pharahNow == null ? 0 : pharahNow;
 		illariFlying = "illari".equals(entity.getAttached(dev.overcraft.hero.HeroManager.HERO))
 			&& Boolean.TRUE.equals(entity.getAttached(dev.overcraft.hero.HeroManager.ILLARI_FLIGHT));
+		Integer moiraLook = "moira".equals(entity.getAttached(dev.overcraft.hero.HeroManager.HERO))
+			? entity.getAttached(dev.overcraft.hero.HeroManager.MOIRA_LOOK) : null;
+		moiraUlt = moiraLook != null && (moiraLook & dev.overcraft.moira.Moira.LOOK_ULT) != 0;
 		boolean sojourn = "sojourn".equals(entity.getAttached(dev.overcraft.hero.HeroManager.HERO));
 		this.sojourn = sojourn;
 		this.cassidy = "cassidy".equals(entity.getAttached(dev.overcraft.hero.HeroManager.HERO));
@@ -2287,7 +2292,25 @@ public final class HeroAnimator {
 				case "_back_right" -> "hover_rb";
 				case "_right" -> "hover_r";
 				default -> "hover_rf";
-			};		} else if (illariFlying && model.clips.containsKey("flight")) {
+			};		} else if (moiraUlt && onGround && model.clips.containsKey("ult_move")) {
+			// Coalescence: her whole body on its own move blend for the 8 s (1007 sets alias 175, its locomotion alias 86: moira.txt
+			// ult_move, a 2D blend by her motion against her facing; its centre standing). It stood in her plain stance (the owner:
+			// "coalesence isnt animated as it should be")
+			// standing, its stand: the base tree's ult_hold (alias 2 under 1007 #178's category 8D, moira.txt); the move blend's centre
+			// is a stride (played standing still, 2026-11-29: legs apart)
+			String d = moving ? direction(forward, left) : "";
+			next = !moving && model.clips.containsKey("ult_hold") ? "ult_hold" : "ult_move" + switch (d) {
+				case "_forward" -> "_f";
+				case "_forward_right" -> "_rf";
+				case "_right" -> "_r";
+				case "_back_right" -> "_rb";
+				case "_back" -> "_b";
+				case "_back_left" -> "_lb";
+				case "_left" -> "_l";
+				case "_forward_left" -> "_lf";
+				default -> "";
+			};
+		} else if (illariFlying && model.clips.containsKey("flight")) {
 			// Captive Sun's flight (illari.txt: flight D482, its 2D blend's centre; the directions not driven: ours)
 			next = "flight";
 		} else if (!onGround && entity.isInWater()) {

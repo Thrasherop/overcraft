@@ -1148,6 +1148,11 @@ EFFECT_MASKS = {
     "moira_orb_swirl": ("Moira", "Orb", "000000011949", 1),
     "moira_coal_strands": ("Moira", "Coalescence", "0000000127C6", 1),
     "moira_coal_streaks": ("Moira", "Coalescence", "00000002C857", 1),
+    # Coalescence's ribbons as the data pairs them (1F09: gold 16E9D x C495, purple 127C6 x 19167, moira-effects.md); C495 is a
+    # 0 -> 1 -> 0 ramp along U, the falloff across the ribbon's width (the particle's U runs across a streak: Fx.emit)
+    "moira_coal_noise": ("Moira", "Coalescence", "000000016E9D", 1),
+    "moira_coal_falloff": ("Moira", "Coalescence", "00000000C495", 1),
+    "moira_coal_tile": ("Moira", "Coalescence", "000000019167", 1),
 }
 
 
@@ -1155,6 +1160,10 @@ EFFECT_MASKS = {
 # masks the game draws mirrored across their right edge into the whole icon (Lifeline's ground marker 7432: the left
 # half of a paw in a crosshair, research\jetpack_cat\assets2.md): <name>_full.png, twice as wide
 MIRRORED = {"cat_paw_marker"}
+# masks the game lays over a sphere mesh that we draw as a flat sprite: a noise tile fills its square, so the sprite showed
+# as a square (Moira's orb shell 11949 on 507F, played 2026-11-29). Baked with the sphere's outline: x sqrt(1 - r^2),
+# nothing past r = 1 (ours: the shape of the mesh it's laid on)
+SPHERED = {"moira_orb_swirl"}
 # masks the game multiplies on one mesh, baked into one (the particle draws a single mask): <name>.png = the product of
 # the listed masks, each stretched over the same UVs. Lifeline's rings (7490, research\jetpack_cat\assets2.md): the
 # 299E3 noise times the 1C7A strip, which across the torus's tube (its V) lights the outer rim and fades top and bottom
@@ -1226,12 +1235,12 @@ PRODUCTS = {"cat_ring_band": ("cat_ring_line", "cat_band"),
             # Moira's (moira-effects.md): the beam's and the orbs' tendrils' ribbons 12201 x 19167 (1F31 C58, 1F8F C7, 1F7D C7),
             # Coalescence's purple ribbon 127C6 x 19167 (1F09 C111) and gold one 16E9D x C495 (C102)
             "moira_beam_band": ("juno_cast_ribbon", "cat_glow_noise"),
-            "moira_coal_band": ("moira_coal_strands", "cat_glow_noise"),
-            "moira_coal_core": ("cat_cone_line", "juno_ray_ground")}
+            "moira_coal_band": ("moira_coal_strands", "moira_coal_tile"),
+            "moira_coal_core": ("moira_coal_noise", "moira_coal_falloff")}
 
 # products stretched to full brightness (ours: the data's colours are HDR, and three masks multiplied left the hook's
 # bubbles at a third, unseen in play)
-STRETCHED = {"mercy_wing_glow", "cat_bubble_band", "cat_slash_band", "cat_dome_glow", "cat_shock_sphere", "cat_bell_band"}
+STRETCHED = {"mercy_wing_glow", "cat_bubble_band", "cat_slash_band", "cat_dome_glow", "cat_shock_sphere", "cat_bell_band", "moira_coal_core", "moira_coal_band"}
 
 EFFECT_MODELS = {"torii": ("Kiriko", "KitsuneRush", "00000001048D"),
                  # D.Va's Defense Matrix (dva-effects.md): the field's tube (narrowing to the emitter), its hexagonal ring frame
@@ -1475,6 +1484,27 @@ def bake_cat_flame(out):
     return made + 2
 
 
+def sphere(path):
+    """The mask in path times a sphere's outline seen face on (SPHERED)."""
+    import numpy as np
+    from PIL import Image
+    img = Image.open(path)
+    mode = img.mode
+    a = np.asarray(img.convert("RGBA") if mode not in ("L", "LA", "RGB", "RGBA") else img).astype(np.float32)
+    h, w = a.shape[:2]
+    y, x = np.mgrid[0:h, 0:w]
+    r2 = ((x + 0.5) / w * 2 - 1) ** 2 + ((y + 0.5) / h * 2 - 1) ** 2
+    k = np.sqrt(np.clip(1 - r2, 0, 1))
+    if a.ndim == 2:
+        a = a * k
+    elif mode in ("LA", "RGBA"):
+        a[..., -1] *= k
+        a[..., :-1] *= k[..., None]
+    else:
+        a *= k[..., None]
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), mode if mode in ("L", "LA", "RGB", "RGBA") else "RGBA").save(path)
+
+
 def add_effects(*sources, only=""):
     """Copies the effects' masks into assets/overcraft/textures/effect/ (flipbooks as <name>_<frame>.png), and
     converts their meshes (the torii gate) into hero_models/. Each from the first source folder that has it: Jetpack
@@ -1505,6 +1535,8 @@ def add_effects(*sources, only=""):
                 whole.paste(half, (0, 0))
                 whole.paste(ImageOps.mirror(half), (half.width, 0))
                 whole.save(out / f"{name}_full.png")
+            if name in SPHERED:
+                sphere(dest)
     for name, parts in PRODUCTS.items():
         if name.startswith(only) and all((out / f"{part}.png").exists() for part in parts):
             from PIL import Image, ImageChops
