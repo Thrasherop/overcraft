@@ -467,6 +467,10 @@ public final class MoiraFx {
 		}
 	}
 
+	/** The ribbons baked with soft edges on all four sides, and the share of their length each end's ramp takes (build_asset_pack.py). */
+	private static final java.util.Set<String> SOFT_EDGED = java.util.Set.of("moira_coal_core", "moira_coal_band", "moira_coal_streaks");
+	private static final float EDGE_RAMP = 0.15f;
+
 	/** A band from {@code from} to {@code to} held under key: made once, moved and stretched each frame (Fx.attach), a frame's life. */
 	private static void band(String key, String mask, Palette colour, Vec3 from, Vec3 to, float width, float alpha) {
 		band(key, mask, colour, from, to, width, alpha, false);
@@ -514,12 +518,15 @@ public final class MoiraFx {
 				// the gold keeps its width: breathing, its 1.5 m edge stepped piece by piece (played from the side, e_side_1)
 				float breathe = scroll > 0 && !mask.equals("moira_coal_core") ? 0.12f : 0;
 				float w = width * (1 + breathe * (float) Math.sin(2 * Math.PI * (at / 5 - now * scroll / 5)));
+				// soft-edged masks (build_asset_pack SOFT_EDGED: their ends ramp over EDGE_RAMP of their length) laid one ramp longer at
+				// each end, so where two meet the ramps add up to one and nothing ends in a straight line (n1_coal1p)
+				float quad = SOFT_EDGED.contains(mask) ? pieceLen / (1 - EDGE_RAMP) : pieceLen;
 				Particle p = Fx.attach(key + "/" + i, from.add(dir.scale(at)), () -> {
 					Particle q = Fx.particle(mask, colour);
 					return q == null ? null : q.life(0.15f).fade(0.01f, 0.5f);
 				});
 				if (p != null) {
-					p.axis(piece).size(pieceLen, pieceLen).aspect(w / pieceLen).alpha(alpha).nearFade(3);
+					p.axis(piece).size(quad, quad).aspect(w / quad).alpha(alpha).nearFade(3);
 				}
 				i++;
 			}
@@ -726,27 +733,32 @@ public final class MoiraFx {
 		band(key + "p0", "moira_coal_band", purple, start, to, 1.0f * k, 0.8f, own, 7);
 		band(key + "p1", "moira_coal_band", purple, start, to, 0.8f * k, 0.8f, own, 9);
 		band(key + "s0", "moira_coal_streaks", Palette.MOIRA_COAL_PURPLE, start, to, 0.6f * k, 0.5f, own, 12);
-		Particle g = Fx.attach(key + "glow", from, () -> {
-			Particle p = Fx.particle("glow", Palette.MOIRA_COAL_GLOW);
+		// in her own view a soft glow (the orb's broad mercy_glow, 0.3 m at 0.35, ours): the "glow" mask through MOIRA_COAL_GLOW's
+		// steep ramp drew a hard-edged yellow disc in front of her hand, 0.6 m from her eyes (the coordinator's n1_coal1p)
+		Particle g = Fx.attach(key + (own ? "glow1p" : "glow"), from, () -> {
+			Particle p = own ? Fx.particle("mercy_glow", Palette.MOIRA_ORB_HEAL_GLOW) : Fx.particle("glow", Palette.MOIRA_COAL_GLOW);
 			return p == null ? null : p.life(0.3f).fade(0.05f, 0.6f);
 		});
 		if (g != null) {
-			// in her own view 0.12 m (ours): at 0.42 and 0.25 it covered her hand as a yellow disc, 0.6 m from her eyes (c5_1p)
-			float glow = own ? 0.12f : 0.84f;
-			g.size(glow, glow).alpha(0.8f).nearFade(own ? 0.2f : 0.5f);
+			if (own) {
+				g.size(0.3f, 0.3f).alpha(0.35f).nearFade(0.2f);
+			} else {
+				g.size(0.84f, 0.84f).alpha(0.8f).nearFade(0.5f);
+			}
 		}
-		if (first) {
+		if (first && !own) {
 			Particle f = Fx.particle("glow", Palette.MOIRA_COAL_GLOW);
 			if (f != null) {
 				Fx.add(f.at(from).life(0.5f).size(2.5f * k, 0.8f * k).alpha(0.7f).fade(0.02f, 0.6f).nearFade(1));
 			}
 		}
-		for (int i = h.coalWisps.take(10); i > 0; i--) {
+		// in her own view 4 a second at 0.04 m (ours): at 10 and 0.085 m they floated round her hand as pink discs (n1_coal1p)
+		for (int i = h.coalWisps.take(own ? 4 : 10); i > 0; i--) {
 			Particle w = Fx.particle("spark#4", Palette.MOIRA_COAL_HAND);
 			if (w == null) {
 				break;
 			}
-			Fx.add(w.at(from).velocity(randomUnit().scale(0.5)).life(range(0.25f, 0.75f)).size(0.17f * k, 0.05f).spin(range(0, 6.28f), 0)
+			Fx.add(w.at(from).velocity(randomUnit().scale(0.5)).life(range(0.25f, 0.75f)).size(own ? 0.04f : 0.17f, 0.02f).spin(range(0, 6.28f), 0)
 				.loop(12).fade(0.05f, 0.6f).nearFade(own ? 0.2f : 0.4f));
 		}
 	}

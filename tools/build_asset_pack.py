@@ -1164,6 +1164,10 @@ MIRRORED = {"cat_paw_marker"}
 # as a square (Moira's orb shell 11949 on 507F, played 2026-11-29). Baked with the sphere's outline: x sqrt(1 - r^2),
 # nothing past r = 1 (ours: the shape of the mesh it's laid on)
 SPHERED = {"moira_orb_swirl"}
+# ribbons we draw in pieces (MoiraFx.band): soft on all four sides, sin(pi u)^0.5 across U (the width) and a linear ramp over
+# the first and last 15 % of V (the length, MoiraFx.EDGE_RAMP), so pieces laid a ramp's length over each other add up to one and
+# nothing ends in a straight line (the coordinator's n1_coal1p: a hard edge down her own view; ours, not the data's)
+SOFT_EDGED = {"moira_coal_core", "moira_coal_band", "moira_coal_streaks"}
 # masks the game multiplies on one mesh, baked into one (the particle draws a single mask): <name>.png = the product of
 # the listed masks, each stretched over the same UVs. Lifeline's rings (7490, research\jetpack_cat\assets2.md): the
 # 299E3 noise times the 1C7A strip, which across the torus's tube (its V) lights the outer rim and fades top and bottom
@@ -1505,6 +1509,27 @@ def sphere(path):
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), mode if mode in ("L", "LA", "RGB", "RGBA") else "RGBA").save(path)
 
 
+def soft_edges(path, ramp=0.15):
+    """The mask in path faded to nothing at all four edges (SOFT_EDGED)."""
+    import numpy as np
+    from PIL import Image
+    img = Image.open(path)
+    mode = img.mode if img.mode in ("L", "LA", "RGB", "RGBA") else "RGBA"
+    a = np.asarray(img.convert(mode)).astype(np.float32)
+    h, w = a.shape[:2]
+    u = (np.arange(w) + 0.5) / w
+    v = (np.arange(h) + 0.5) / h
+    k = np.sqrt(np.sin(np.pi * u))[None, :] * np.clip(np.minimum(v, 1 - v) / ramp, 0, 1)[:, None]
+    if a.ndim == 2:
+        a = a * k
+    elif mode in ("LA", "RGBA"):
+        a[..., -1] *= k
+        a[..., :-1] *= k[..., None]
+    else:
+        a *= k[..., None]
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), mode).save(path)
+
+
 def add_effects(*sources, only=""):
     """Copies the effects' masks into assets/overcraft/textures/effect/ (flipbooks as <name>_<frame>.png), and
     converts their meshes (the torii gate) into hero_models/. Each from the first source folder that has it: Jetpack
@@ -1550,6 +1575,9 @@ def add_effects(*sources, only=""):
                 product = product.point(lambda v: min(255, v * 255 // top))
             product.save(out / f"{name}.png")
             copied += 1
+    for name in SOFT_EDGED:
+        if name.startswith(only) and (out / f"{name}.png").exists():
+            soft_edges(out / f"{name}.png")
     if "cat_".startswith(only) or only.startswith("cat_"):
         copied += bake_cat_arcs(out)
         copied += bake_cat_flame(out)
