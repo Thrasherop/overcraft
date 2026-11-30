@@ -4,6 +4,32 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## 2026-11-29: 0.3.139
+
+- **Moira, hero 21 (#187, owner: "we actually need to add moira next").** Support, Medic, 225 health, her whole kit from her
+  data (build 154088) and the live patch notes (her last number change BZ 2026-10-06; nothing in 2026-11): Biotic Grasp's heal
+  spray (projectiles, 80/s plus 51 over 3 s after, 100 energy drained 12.5/s) and drain beam (19.3 m lock, 65/s, heals her 30/s,
+  refills energy 21.875/s), Biotic Orb (heal 75/s in 5 m / damage 60/s in 4 m, bounces, 7 s, 8 s cooldown), Fade (0.75 s,
+  invulnerable and unseen, +250 % speed, 6 s cooldown), Coalescence (2700, 8 s, 30 m: allies 140/s, enemies 85/s, herself 55/s,
+  through barriers, her ult pose and her hand up in first person), Medic, the four perks, HUD (energy, orb, Fade, the ult's
+  timer), select card, models, sounds, voice, 14 emotes. Every number in `MoiraStats` names its source. A critic's ten findings
+  fixed and replayed (melee in Fade, sleep/hack/stun ending Coalescence, the orb passing barriers, the Ender Dragon, two Moiras'
+  heals, line of sight, Fade while riding...). Record: `techniques/heroes/moira.md`.
+- Played by hand (2026-11-29, real mouse and keys; aims by `look`): picked on join, from H (Moira, Ana and back), after two
+  deaths and on a rejoin; spray on a hurt villager 4 -> 10.4 in 1 s then +4.1; beam on a husk -10.1 in 2 s, her +5; damage orb 86
+  on the husk and 84 on a cow; heal orb 4 -> 13.3; Fade (hands gone, V did nothing inside it, 40 after); Coalescence through a
+  villager (to full), a husk (-81/s) and a cow (killed), charge spent; G off and on; a night fight in a normal world (beamed
+  zombies, killed by about 25 of them, back as Moira); both perk picks in the Alt menu, Phantom Step's second Shift ends Fade.
+  Coalescence's look came back twice from play (a hard-edged wedge in her view, a short cone from behind, her body not posed:
+  owner, "coalesence isnt animated as it should be"): now the data's ribbons, flowing, soft-edged, her ult clips. The damage
+  orb drew as a flat square: its swirl is baked round now (`SPHERED`).
+- **The asset pack's glows are back.** The 0.3.137 / 0.3.138 bundles had 4 of the pack's 86 glow tables (most heroes' lit
+  parts unlit): rebuilt, and `build_asset_pack.py zip` now refuses a pack with gaps. `ASSETS_NEEDED` is 0.3.139 (an older pack
+  has no Moira and is flagged in the pause menu).
+- Looked into, not merged: Tracer's floating select-screen pistol (#183): her data keeps the right pistol 39 cm off her palm
+  for the whole hold; she keeps her idle (branch fix/tracer-showcase).
+- Not tried: a second player with her (an ally healed, an enemy Moira), lava, boats, the Nether in a fight, 13 of her 14 emotes.
+
 ## 2026-11-25: 0.3.138
 
 - **Animal heads take hits (#186, owner: "sheep, chickens, cows, etc don't register hits when you hit the actual head").**
