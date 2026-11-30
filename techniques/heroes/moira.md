@@ -55,3 +55,17 @@ Health read with `/data get` before and after; husks with their 2 armor taken of
   twice to the skeleton: the harness aims by `/data` reads a second apart, which isn't a player's aim.
 - Not tried: real mouse and keys (desktop control), a second player (her Fade seen by an ally, the orb's tendrils on another client),
   the Nether fight, lava, boats, Toggle options, the remaining 12 emotes (Mic Drop didn't start from the harness; not looked into).
+
+## Critique fixes (2026-11-29, an independent read-only critic; each reproduced on the unfixed build first, then replayed)
+- Quick melee in Fade hit for 40 (20 -> 16.8): blocked (20 in Fade, 16.8 after it). Coalescence ran on through `cut sleep` /
+  `stun` / `hack`: ends on each, its charge spent. The orb reflected off an enemy Sigma bot's barrier: it passes now, and doesn't reach
+  anyone through one (Barriers.between per target). Coalescence on a 100-health villager behind a glass pane: 8 -> 20; now 8 (one in
+  the open beside it 8 -> 20); the spray asks the same sight. Two Moiras' (her and a bot) heals over time on one ally gave 51: now 102.
+  The beam's refill on a husk with 20 armor: 47 -> 64 % in 2.2 s; now flat, 47 -> 100 %. Fade in a boat worked: refused now.
+- Coalescence and the damage orb skipped the dragon: they hit its parts now (a live dragon 200 -> 177.6 in ~2.5 s). A NoAI dragon's
+  parts aren't placed (EnderDragon.aiStep), so test on a live one.
+- Not reproduced: the orb outliving a death (an orb whose owner is gone discards itself, OwProjectile); the explicit discard on death,
+  equip and throw went in anyway. Mic Drop plays (`emote_mic_drop_1`); its earlier miss came mid-ability.
+- Destruction's Divide stays held, as the data reads (MoiraStats.DIVIDE); the orb's 0.5 / 25 fields look like a size and a shared
+  volley field (Illari's pylon throw carries its 0.15 radius in m_EB9D57C8; m_1DB42474 is 15-25 on many volleys), not a damping: unused.
+- Coalescence's time left shows under the crosshair (Valkyrie's bar).

@@ -64,6 +64,8 @@ public final class Moira implements HeroKit {
 
 	@Override
 	public void equip(ServerPlayer player, HeroState s) {
+		// a fresh kit has no orb out: the last life's goes (the critic: a respawn left it flying, two at once)
+		clearWorld(player, s.moira);
 		s.moira.clear();
 		s.ability1Cooldown = 0;
 		s.ability2Cooldown = 0;
@@ -193,7 +195,8 @@ public final class Moira implements HeroKit {
 				if (!Allies.isAlly(player, e) || !e.isAlive() || r.hit.contains(e.getId())) {
 					continue;
 				}
-				if (Combat.clipEntity(e, SPRAY_RADIUS, r.at, to).isPresent()) {
+				// in the round's sight: its 0.75 m reached past a corner to an ally behind a block (the critic; W: terrain blocks it)
+				if (Combat.clipEntity(e, SPRAY_RADIUS, r.at, to).isPresent() && Combat.inSight(level, r.at, e, player)) {
 					r.hit.add(e.getId());
 					sprayHit(player, e);
 				}
@@ -211,7 +214,7 @@ public final class Moira implements HeroKit {
 		float healed = Combat.heal(ally, SPRAY_HEAL);
 		healedBySpray(player, healed);
 		long now = player.level().getGameTime();
-		HOTS.put(ally.getUUID(), new Hot(player.getUUID(), ally, now + Ow.ticks(SPRAY_HOT_DELAY), now + Ow.ticks(SPRAY_HOT_DELAY + SPRAY_HOT_TIME)));
+		HOTS.put(hotKey(player.getUUID(), ally.getUUID()), new Hot(player.getUUID(), ally, now + Ow.ticks(SPRAY_HOT_DELAY), now + Ow.ticks(SPRAY_HOT_DELAY + SPRAY_HOT_TIME)));
 		Effects.play(player.level(), "moira_spray_hit", ally.getBoundingBox().getCenter(), Vec3.ZERO, ally, 0, player);
 	}
 
@@ -229,11 +232,16 @@ public final class Moira implements HeroKit {
 	private record Hot(UUID owner, LivingEntity target, long from, long until) {
 	}
 
-	private static final Map<UUID, Hot> HOTS = new HashMap<>();
+	/** Each Moira's on each ally: one key per pair, so two Moiras' heals over time run side by side (the critic: they overwrote). */
+	private static final Map<String, Hot> HOTS = new HashMap<>();
+
+	private static String hotKey(UUID owner, UUID target) {
+		return owner + "/" + target;
+	}
 
 	/** Every server tick: her spray's heals over time (51 over 3 s, a twentieth a tick). */
 	public static void tickAll(MinecraftServer server) {
-		for (Iterator<Map.Entry<UUID, Hot>> it = HOTS.entrySet().iterator(); it.hasNext(); ) {
+		for (Iterator<Map.Entry<String, Hot>> it = HOTS.entrySet().iterator(); it.hasNext(); ) {
 			Hot h = it.next().getValue();
 			ServerPlayer owner = server.getPlayerList().getPlayer(h.owner());
 			LivingEntity e = h.target();
@@ -277,10 +285,11 @@ public final class Moira implements HeroKit {
 			if (player.tickCount % 5 == 0) {
 				Effects.hitMarker(player, target, false);
 			}
-			// her drain: 30 a second to her while it's on an enemy (#587), and energy back for the damage (#210)
+			// her drain: 30 a second to her while it's on an enemy (#587), and energy back at a flat 21.875 a second while it damages
+			// one (W; it scaled with the damage dealt, so armor cut it: the critic)
 			if (!Allies.isBystander(player, target)) {
 				Combat.heal(player, BEAM_SELF_HEAL / 20.0);
-				m.energy = Math.min(ENERGY, m.energy + BEAM_ENERGY / 20.0 * dealt / (BEAM_DAMAGE / 20.0));
+				m.energy = Math.min(ENERGY, m.energy + BEAM_ENERGY / 20.0);
 				if (m.energy >= ENERGY_RESTART) {
 					m.emptied = false;
 				}
@@ -383,10 +392,8 @@ public final class Moira implements HeroKit {
 	}
 
 	private static void throwOrb(ServerPlayer player, HeroState s, MoiraState m, boolean heal) {
-		BioticOrbEntity old = orb(player, m);
-		if (old != null) {
-			old.discard();
-		}
+		// one orb at a time: every one of hers still out goes
+		clearWorld(player, m);
 		Vec3 from = hand(player, false);
 		BioticOrbEntity orb = new BioticOrbEntity(player, player.level(), heal);
 		orb.launch(from, aimPoint(player, 60).subtract(from), Ow.speed(ORB_SPEED));
@@ -413,7 +420,9 @@ public final class Moira implements HeroKit {
 		HeroState s = HeroManager.state(owner);
 		boolean any = false;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius + 1))) {
-			if (!e.isAlive() || Math.sqrt(e.getBoundingBox().distanceToSqr(at)) > radius || !Combat.inSight(level, at, e, orb)) {
+			if (!e.isAlive() || Math.sqrt(e.getBoundingBox().distanceToSqr(at)) > radius || !Combat.inSight(level, at, e, orb)
+				// it passes barriers, but doesn't reach anyone through an enemy one (W Moira: "it does not target enemies or allies through them")
+				|| Barriers.between(level, at, e.getBoundingBox().getCenter(), owner) != null) {
 				continue;
 			}
 			if (heal) {
@@ -456,10 +465,44 @@ public final class Moira implements HeroKit {
 				break;
 			}
 		}
+		if (!heal && orb.pool > 1.0E-6) {
+			// the Ender Dragon by its parts in reach (its own box is 16 m wide; it was skipped: the critic)
+			float dealt = hitDragons(level, owner, new AABB(at, at).inflate(radius + 1),
+				part -> Math.sqrt(part.getBoundingBox().distanceToSqr(at)) <= radius, Math.min(orb.pool, ORB_DAMAGE / 20.0), ORB_BLOW, orb.tickCount);
+			orb.pool -= dealt;
+			any |= dealt > 0;
+		}
 		orb.slowed = any;
 		if (orb.pool <= 1.0E-6) {
 			orb.discard();
 		}
+	}
+
+	/**
+	 * An area of hers on the Ender Dragon: once per dragon per tick, through the first of its parts that {@code touches} says is in it
+	 * (Combat.damagePart: Minecraft's rule, the head whole, the rest a quarter). Returns what it dealt (Overwatch points).
+	 */
+	private static float hitDragons(ServerLevel level, ServerPlayer owner, AABB box, java.util.function.Predicate<net.minecraft.world.entity.boss.enderdragon.EnderDragonPart> touches,
+		double ow, Blow blow, int tick) {
+		float total = 0;
+		java.util.Set<EnderDragon> done = new java.util.HashSet<>();
+		for (Entity e : level.getEntities((Entity) null, box, e -> e instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragonPart)) {
+			var part = (net.minecraft.world.entity.boss.enderdragon.EnderDragonPart) e;
+			if (!part.parentMob.isAlive() || done.contains(part.parentMob) || !touches.test(part)) {
+				continue;
+			}
+			done.add(part.parentMob);
+			float dealt = Barriers.pierce(() -> Combat.damagePart(level, part, Combat.hitscan(owner), ow, blow));
+			if (dealt > 0) {
+				Combat.credit(owner, dealt, part.parentMob);
+				Combat.addFireForDamage(owner, dealt, part.parentMob);
+				if (tick % 5 == 0) {
+					Effects.hitMarker(owner, part.parentMob, false);
+				}
+			}
+			total += dealt;
+		}
+		return total;
 	}
 
 	public static void orbBounced(ServerPlayer owner, BioticOrbEntity orb) {
@@ -599,6 +642,11 @@ public final class Moira implements HeroKit {
 		if (m.ult < 0) {
 			return;
 		}
+		if (Sleep.asleep(player) || dev.overcraft.sombra.Hack.silenced(player)) {
+			// a sleep, a stun or a hack ends it, its charge spent (W Moira: "Stuns and hacks end the ability"; it ran on: the critic)
+			endUlt(player, s, m);
+			return;
+		}
 		int t = ++m.ult;
 		s.ultActive = Math.max(1, Ow.ticks(ULT_CAST + ULT_TIME) - t);
 		// +40 % while it lasts (D 1BCB #182), renewed each tick
@@ -636,7 +684,9 @@ public final class Moira implements HeroKit {
 			}
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, end).inflate(ULT_RADIUS + 1))) {
-			if (e == player || !e.isAlive() || e instanceof EnderDragon || Combat.clipEntity(e, ULT_RADIUS, from, end).isEmpty()) {
+			// in its sight too: its 1.375 m reached round a wall's edge (the critic; W: terrain blocks it)
+			if (e == player || !e.isAlive() || e instanceof EnderDragon || Combat.clipEntity(e, ULT_RADIUS, from, end).isEmpty()
+				|| !Combat.inSight(level, from, e, player)) {
 				continue;
 			}
 			if (Allies.isAlly(player, e)) {
@@ -662,6 +712,11 @@ public final class Moira implements HeroKit {
 					}
 				}
 			}
+		}
+		if (!healOnly) {
+			// the Ender Dragon by the first of its parts in the beam, once a tick (it was skipped: the critic)
+			hitDragons(level, player, new AABB(from, end).inflate(ULT_RADIUS + 1), part -> Combat.clipEntity(part, ULT_RADIUS, from, end).isPresent(),
+				ULT_DAMAGE * scale / 20.0, ULT_BLOW, player.tickCount);
 		}
 	}
 
@@ -704,7 +759,8 @@ public final class Moira implements HeroKit {
 		}
 		boolean silenced = dev.overcraft.sombra.Hack.silenced(player);
 		if ((pressed & HeroInputPayload.PRESS_ABILITY_1) != 0 && !silenced) {
-			if (m.fade < 0 && s.ability1Cooldown <= 0 && m.throwing < 0) {
+			// not while riding (Ashe's and Widowmaker's rule: in a boat it faded her through it)
+			if (m.fade < 0 && s.ability1Cooldown <= 0 && m.throwing < 0 && !player.isPassenger()) {
 				startFade(player, s, m);
 			} else if (m.fade >= Ow.ticks(PHANTOM_CANCEL_AFTER) && s.has(Perk.MOIRA_PHANTOM_STEP)) {
 				// Phantom Step: Shift ends it from 0.3 s in (0F7C #478 / #488)
@@ -820,8 +876,11 @@ public final class Moira implements HeroKit {
 			endUlt(player, s, m);
 		}
 		if (why.forGood()) {
-			// what she put in the world goes with her; through G and death it runs its course (HeroKit.leavePlay)
+			// what she put in the world goes with her; through G and death the heals over time run their course (HeroKit.leavePlay)
 			HOTS.values().removeIf(h -> h.owner().equals(player.getUUID()));
+		}
+		if (why.forGood() || why == HeroKit.OutOfPlay.DEATH) {
+			// her orb dies with her (the critic: a respawn's new orb flew beside the last life's)
 			clearWorld(player, m);
 		}
 		player.removeAttached(HeroManager.MOIRA_LOOK);

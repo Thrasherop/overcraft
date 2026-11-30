@@ -57,7 +57,7 @@ public final class MoiraStats {
 	public static final double BEAM_RANGE = 19.3;
 	/** On whatever crosses her aim within 0.7 m (D v12389 0.7, L its unit; W "soft lock-on with a 0.7 m radius") M. */
 	public static final double BEAM_LOCK = 0.7;
-	/** Kept while its box stays within this of her aim (ours: the data re-picks the nearest each check, M; 2 x the pick's width). */
+	/** Kept while its box stays within this of her aim (ours, L: the data re-picks the nearest each check, M; 2 x the pick's width). */
 	public static final double BEAM_KEEP = 1.4;
 	/**
 	 * Energy it gives back: 21.875 a second of damage dealt (W "21.875/s"; the data's 0B34 3.0 per damage event scaled by frame time,
@@ -74,7 +74,11 @@ public final class MoiraStats {
 	public static final double ORB_SPEED = 20, ORB_TIME = 7;
 	/** With a target in reach it slows to x0.275, 5.5 m/s (D 0DCA / 0EBD, #532; W 5.5 m/s) H/M. */
 	public static final double ORB_SLOW = 0.275;
-	/** It bounces off blocks up to 99 times (D m_360294F0 99) H; keeping its speed (ours: the speed fields m_EB9D57C8 0.5 / m_1DB42474 25 are unread) L. */
+	/**
+	 * It bounces off blocks up to 99 times (D m_360294F0 99) H; keeping its speed (ours, L: the bounce block's m_EB9D57C8 0.5 / m_1DB42474 25
+	 * have no named reader in her graphs and no other hero's map reads them; a damping of 0.5 would halve a 20 m/s orb to near nothing in
+	 * three bounces, which the game's own tip 70A1, "very effective when it can bounce around in small rooms", doesn't fit: left unread).
+	 */
 	public static final int ORB_BOUNCES = 99;
 	/** Its box, 0.3 m round (ours: no model, the effect's size). */
 	public static final float ORB_SIZE = 0.3f;
@@ -106,9 +110,14 @@ public final class MoiraStats {
 	public static final double ULT_HEAL = 140, ULT_DAMAGE = 85, ULT_SELF_HEAL = 55;
 	/** She moves 40 % faster (D 1BCB, #182; W 7.7 m/s) H. */
 	public static final double ULT_SPEED = 0.4;
-	/** Destruction's Divide: in Coalescence the left button heals only, the right damages only, x1.3 (D 1007 #531 / #532, v65930 0.3; BZ 2026-02-10) H. */
+	/**
+	 * Destruction's Divide: in Coalescence the left button heals only, the right damages only, x1.3 (D 1007 #531 / #532, v65930 0.3; BZ
+	 * 2026-02-10) H. Held, not toggled: #531 / #532 are StateLogicalButton states whose live output stacks the other side's flag to 0
+	 * (StateStack #526 / #525: a stack lasts while its state does, so it lifts with the button) M; the perk's text says "toggled".
+	 */
 	public static final double DIVIDE = 0.3;
 	/** Ethical Nourishment: the heal orb's first 30 on each ally at once (D 1102 #187; W) H. */
+	// Reversal (D 10E4 #761): E again turns her orb back, once an orb (ours, L: the data's message chain past the gate isn't read)
 	public static final double NOURISH = 30;
 
 	/** Where her hands are from her eyes (m: right, up, ahead; ours, by her model: hp 000A Weapon_R / 000B Weapon_L). */

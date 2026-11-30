@@ -37,7 +37,8 @@ public final class QuickMelee {
 	}
 
 	public static void use(ServerPlayer hero, HeroState s) {
-		if (s.meleeCooldown > 0) {
+		// not in Moira's Fade ("you cannot shoot": the string 6624; V hit for 40 there: the critic)
+		if (s.meleeCooldown > 0 || dev.overcraft.moira.Moira.faded(hero)) {
 			return;
 		}
 		s.meleeCooldown = Ow.ticks(COOLDOWN);

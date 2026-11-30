@@ -124,18 +124,10 @@ public class BioticOrbEntity extends OwProjectile {
 		}
 	}
 
-	/** An enemy barrier turns it back as a wall would (ours). */
+	/** Through barriers (W Moira: "it pierces barriers, but it does not target enemies or allies through them": Moira.orbTick). */
 	@Override
-	public void hitBarrier(Vec3 at, Vec3 normal) {
-		double into = dir.dot(normal);
-		dir = dir.subtract(normal.scale(2 * into)).normalize();
-		setPos(at.add(normal.scale(0.2)));
-		needsSync = true;
-	}
-
-	@Override
-	public void hitBarrier(Vec3 at) {
-		hitBarrier(at, dir.scale(-1));
+	public boolean passesBarriers() {
+		return true;
 	}
 
 	@Override

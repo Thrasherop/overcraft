@@ -303,6 +303,11 @@ public final class ReticleHud {
 		mark(cy + 40);
 		platedNumber(g, String.valueOf((int) Math.ceil(energy * 100)), cx, cy + 70, 22, emptied ? 0xFFE04040 : WHITE);
 		y = cy + 78;
+		if ((s.mode() & dev.overcraft.moira.Moira.MODE_ULT) != 0) {
+			// Coalescence's time left, as Valkyrie's (the critic: no timer)
+			timedBar(g, HeroArt.ultimate(Hero.MOIRA), s.activeLeft() / (float) (dev.overcraft.moira.MoiraStats.ULT_CAST
+				+ dev.overcraft.moira.MoiraStats.ULT_TIME), s.activeLeft(), cy);
+		}
 	}
 
 	/** Moira's gold (her heal spray's, moira-effects.md: ours the shade). */
