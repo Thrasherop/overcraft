@@ -4,6 +4,23 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## 2026-12-05: 0.3.140
+
+- **Diagnostics for a dedicated server (owner: "significantly more logging so that you know what was happening and why during
+  lag spikes, crashes"; "be careful not to hammer disk too hard").** `logs/overcraft/` on the server and each player's game: a
+  day log (a heartbeat a minute, joins, heroes, deaths, commands, warnings, slow ticks), and a report per lag spike, hang, crash
+  or mark with the stuck thread's stacks sampled while it happened, where the tick went (packets, each dimension, entities by
+  type, autosave, each of the mod's systems), the players and entities, memory and GC, and the minute before. `/lagmark [note]`
+  for any player marks a moment on both sides. Minecraft's crash reports name the mod's report. Read them with
+  `py tools/diag_lookup.py <logs> "<time>"`. Everything detailed stays in memory until a report needs it; one low-priority
+  writer thread; the folder is capped at 256 MB. How it works: `techniques/testing/diagnostics.md`.
+- The 2026-12-01 speedrun's logs, read: the one real crash was Minecraft's watchdog (a chest's treasure-map loot searching for a
+  structure while chunk saving held the disk); two stalls (23 s, 12 s) the log can't explain; 10 kicks for "floating too long".
+- Tested (dev client, its own server): forced stalls of 0.6 s (a spike report) and 3.5 s (a hang report at 2 s, then a spike),
+  a forced crash (Minecraft's report with the section, the mod's report, the line), `/lagmark` from the player (both reports,
+  the chat line; a second within 15 s refused), heartbeats on both sides. Not tried: a dedicated server (the owner runs it:
+  it needs its EULA accepted), a second player, real keys (the screen was locked: keys sent didn't reach the game).
+
 ## 2026-11-29: 0.3.139
 
 - **Moira, hero 21 (#187, owner: "we actually need to add moira next").** Support, Medic, 225 health, her whole kit from her

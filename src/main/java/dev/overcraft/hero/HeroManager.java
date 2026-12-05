@@ -345,6 +345,7 @@ public final class HeroManager {
 
 	/** G: hero mode on or off (only with a hero picked). */
 	public static void setHeroMode(ServerPlayer player, boolean on) {
+		dev.overcraft.diag.Diag.line("S", "MODE " + player.getGameProfile().name() + " -> " + (on ? "hero" : "minecraft"));
 		if (hero(player) != null) {
 			// a request for the mode she's already in changes nothing (D.Va's G-back hook fully healed a hurt mech on it: the
 			// critic's finding, 2026-11-11)
@@ -490,6 +491,7 @@ public final class HeroManager {
 	}
 
 	public static void select(ServerPlayer player, @Nullable Hero hero) {
+		dev.overcraft.diag.Diag.line("S", "HERO " + player.getGameProfile().name() + " -> " + (hero == null ? "none" : hero.displayName));
 		if (hero != null && (!hero.playable || kit(hero) == null)) {
 			return;
 		}
@@ -693,6 +695,10 @@ public final class HeroManager {
 	}
 
 	public static void onInput(ServerPlayer player, HeroInputPayload input) {
+		// presses only, into the flight recorder (memory): the held buttons come every tick
+		if (input.pressed() != 0 || input.extra() != 0) {
+			dev.overcraft.diag.Diag.event("S", "INPUT " + player.getGameProfile().name() + " pressed " + input.pressed() + " extra " + input.extra());
+		}
 		HeroState state = STATES.get(player.getUUID());
 		if (state == null || state.hero == null) {
 			return;

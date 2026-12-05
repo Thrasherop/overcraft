@@ -49,6 +49,7 @@ with [CLAUDE.md](../CLAUDE.md) (the rules) and [HANDOFF.md](../HANDOFF.md) (the 
 - **Testing and review**
   - [hand_play](testing/hand_play.md): playing it like a player, catching glitches, test worlds.
   - [harness](testing/harness.md): the dev harness, its commands and its traps.
+  - [diagnostics](testing/diagnostics.md): **lag spikes and crashes from a timestamp**: the logs/overcraft folder, /lagmark, tools/diag_lookup.py (0.3.140).
   - [visual_review](testing/visual_review.md): comparing with the real game, frames at exact times, critique agents.
   - [critique_rules](testing/critique_rules.md): the critique of the ally, barrier, Catnapper and headshot rules (fix/rules, 2026-11-04).
   - [polish_method](testing/polish_method.md): **how the polish runs work**: builder, a fresh critic each round, reproduce first, stamped raw evidence, mutations, real keys. The owner's pick; start here for any QA run.

@@ -53,6 +53,13 @@ loom {
 			vmArg "-Dovercraft.devPort=${System.getenv('OC_DEV_PORT2') ?: '25600'}"
 			programArgs "--username", "Viewer"
 		}
+		// a dedicated server (what players host the mod on): its own folder, so it never shares a world with a dev client.
+		// Port 25570, so it can't collide with a LAN world; the harness isn't loaded (no -Dovercraft.dev)
+		server {
+			runDir "runserver"
+			vmArg "-Xmx${System.getenv('OC_SERVER_XMX') ?: '3G'}"
+			programArgs "--nogui", "--port", "25570"
+		}
 		// a third, for a third agent working beside the other two (harness OC_DEV_PORT=25601)
 		client3 {
 			client()

@@ -1,0 +1,77 @@
+# Diagnostics: finding a lag spike or crash from a timestamp
+
+Up: [techniques map](../README.md). Beside: [harness](harness.md), [hand_play](hand_play.md).
+
+Why (owner, 2026-12-05): players asked for a dedicated server after the 2026-12-01 speedrun, which had "multiple server
+crashes", lag and bugs. The owner can hand over a timestamp and the logs; this is what makes that enough. Disk stays quiet
+("be careful not to hammer disk too hard").
+
+## What the mod writes (0.3.140 on), in `<game or server folder>/logs/overcraft/`
+
+- `diag-<date>.log`: one line per thing worth keeping, local time to the millisecond (the file's first line names the zone):
+  - `START` (versions, Java, cores, max heap, GC, the zone) and `MODS` (every other mod loaded), once per launch;
+  - `HB` a heartbeat each minute, per side: the tick's (or frame's) avg/p50/p95/p99/max, slow and spike counts, TPS, heap and
+    the minute's GC, the slowest parts, each player (hero, mode, place, health, ping), entities and chunks per dimension, the
+    most numerous entities, the mod's own entities, entity tick time by type, the mod's systems' time, packets by type;
+  - `SLOW` (a tick over 100 ms, a frame over 100 ms) and `SPIKE` (over 250 ms tick / 300 ms frame), with where the time went
+    and where the thread mostly was; `HANG` (still running at 2 s, 15 s, 45 s);
+  - `JOIN`, `LEAVE`, `HERO`, `MODE`, `PERK`, `DEATH`, `RESPAWN`, `DIMENSION`, `COMMAND` (a player's), `CONNECTED`/`DISCONNECTED`
+    (client), `MARK`, `CRASH`, `REPORT <file>`;
+  - every WARN/ERROR in the game's log (any mod's, Minecraft's "Can't keep up!", "moved too quickly"), a repeat within 10 s
+    counted, not rewritten; GC pauses of 100 ms or more.
+  Earlier days are gzipped.
+- `spike-*.txt` (at most one per 30 s per loop, the next one names the biggest it skipped), `hang-*.txt` (written by the
+  sampler while the tick is still stuck, so a watchdog kill at 60 s still leaves it), `crash-*.txt`, `mark-*.txt`: whole
+  reports. A spike's: the tick's parts (packets, each dimension and its entities, autosave, `overcraft` and each of its
+  systems, other), the server (or render) thread's stack every 10 ms from 100 ms in (self, inclusive, the mod's nearest
+  frame, the distinct stacks), the last 200 ticks, the state, memory/GC/CPU, and the last minute of the flight recorder.
+- Minecraft's crash reports get an "Overcraft diagnostics" line naming the mod's report, with the last 30 s of events.
+
+The flight recorder (`FlightRecorder`) is memory only: 16k entries, every ability press, every WARN, every mod log line,
+GC runs, mob deaths, autosaves. It reaches the disk only inside a report.
+
+Caps: 400 reports a day; the folder held under 256 MB (oldest first); lines queue for one low-priority writer thread that
+never blocks the game (a full queue drops and counts). A tested session with forced spikes, a hang and a crash: 314 KB.
+
+## `/lagmark [note]`
+
+Any player, no permission needed, 15 s apart: writes a server `mark-*.txt` (the last minute's ticks, the state, two minutes
+of events) and has their own game write its `mark-*.txt` too. Tell players: "when it lags, type /lagmark".
+
+## Reading them
+
+```
+py tools/diag_lookup.py <logs folder or zip> "2026-12-01 20:47"     # +/- 5 min: heartbeats, the mod's lines, reports, Minecraft's log
+py tools/diag_lookup.py <logs folder or zip> --spikes               # every report, biggest first
+```
+
+The server's folder (`logs/`, `crash-reports/`) and each player's `.minecraft/logs/` can all go in one zip.
+
+## How it measures (dev.overcraft.diag; mixins in dev.overcraft.mixin.diag, client in dev.overcraft.client.diag)
+
+- `LoopWatch`: a loop's units (the server tick: `MinecraftServer.processPacketsAndTick`; the server's work between ticks:
+  `pollTask` outside a tick; the client frame: `Minecraft.runTick`, in a world only). Phases are added by hooks; what no hook
+  measured is `other`.
+- The between-tick loop matters: a command, a chunk load finishing or a task another thread queued runs there, outside the
+  tick. Before it was watched, a forced 3.5 s stall showed only as "Can't keep up!" (found testing).
+- The packets phase is timed after `processQueuedPackets`, not at `tickServer`'s head: a paused integrated server never
+  calls `MinecraftServer.tickServer` (found testing: an empty "where the tick went").
+- `Sampler`: one thread, a volatile read per loop every 10 ms; stacks only past 100 ms into a unit.
+- Entity time: two `nanoTime` per `ServerLevel.tickNonPassenger`, by type. Packets: counted by type at
+  `ServerCommonPacketListenerImpl.send`.
+- Crashes: `CrashReport.saveToFile` (server, watchdog and client all save through it).
+
+## Dev only
+
+`/ocdiagtest stall <ms>` (a busy wait in a task between ticks) and `/ocdiagtest crash` (throws on the next tick: a command's
+own exception is caught by the command system), registered only with `-Dovercraft.dev=true`.
+
+## What it found on its first runs (2026-12-05)
+
+- Joining a world: the server stalls 300-500 ms and the client freezes 2-3 s, mostly first-time class loading plus file
+  reads (`HeroState.<init>`, `OvercraftClient` END_CLIENT_TICK lambda, `HudDraw.image`): dev runs load classes from loose
+  files; to measure again on the real jar.
+- The 2026-12-01 speedrun's logs (before this existed): the watchdog crash at 20:47:18 was a chest's exploration-map loot
+  searching for a structure while the region file IO worker was writing (`StructureCheck.tryLoadFromStorage` join); the
+  server had 1.5 GB of heap with 7 players (1.17 GB used). Two stalls of 23 s and 12 s with no cause in the log. 10 kicks for
+  "floating too long" (hero movement on a server without allow-flight). The 2026-11-15 "crashes" were a port already in use.

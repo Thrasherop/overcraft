@@ -43,7 +43,8 @@
 		"EntityShadowMixin",
 		"HudFontTextureMixin",
 		"HeroChatFormatMixin",
-		"InventoryDollMixin"
+		"InventoryDollMixin",
+		"diag.MinecraftDiagMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

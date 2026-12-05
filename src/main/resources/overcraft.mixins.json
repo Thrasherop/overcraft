@@ -36,7 +36,12 @@
 		"PotgDropMixin",
 		"HealOrHarmMixin",
 		"PotgCrystalMixin",
-		"PotgEyeMixin"
+		"PotgEyeMixin",
+		"diag.CrashReportDiagMixin",
+		"diag.MinecraftServerDiagMixin",
+		"diag.ServerLevelDiagMixin",
+		"diag.PacketSendDiagMixin",
+		"diag.CommandsDiagMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

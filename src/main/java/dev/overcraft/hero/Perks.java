@@ -164,6 +164,7 @@ public final class Perks {
 
 	/** A pick from the client: only a perk of the tier that's waiting, for the hero being played. */
 	public static void pick(ServerPlayer player, @Nullable Perk perk) {
+		dev.overcraft.diag.Diag.line("S", "PERK " + player.getGameProfile().name() + " -> " + perk);
 		HeroState state = HeroManager.state(player);
 		if (perk == null || state == null || state.hero != perk.hero) {
 			return;

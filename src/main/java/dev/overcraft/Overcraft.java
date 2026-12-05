@@ -98,6 +98,11 @@ public class Overcraft implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		// first, so everything after it (and a crash while loading) is recorded (owner, 2026-12-05)
+		dev.overcraft.diag.Diag.init();
+		ServerLifecycleEvents.SERVER_STARTED.register(dev.overcraft.diag.ServerDiag::started);
+		ServerLifecycleEvents.SERVER_STOPPING.register(dev.overcraft.diag.ServerDiag::stopping);
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> dev.overcraft.diag.ServerDiag.stopped());
 		OcItems.init();
 		OcEntities.init();
 		OcSounds.init();
@@ -118,6 +123,7 @@ public class Overcraft implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(dev.overcraft.net.LifelineGrabPayload.TYPE, dev.overcraft.net.LifelineGrabPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PingPayload.TYPE, PingPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PingPayload.TYPE, PingPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(dev.overcraft.diag.MarkPayload.TYPE, dev.overcraft.diag.MarkPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(dev.overcraft.net.StatsPayload.TYPE, dev.overcraft.net.StatsPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HeroSyncPayload.TYPE, HeroSyncPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HeroActionPayload.TYPE, HeroActionPayload.CODEC);
@@ -191,52 +197,86 @@ public class Overcraft implements ModInitializer {
 
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			// a Play of the Game showing holds the world still, the mod's ticks with it (PotgReplay)
-			if (dev.overcraft.potg.PotgReplay.tick(server)) {
+			// each system's time, for the diagnostics (a lag spike's report says which one it was)
+			long t = System.nanoTime();
+			boolean held = dev.overcraft.potg.PotgReplay.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("PotgReplay", t);
+			if (held) {
 				return;
 			}
 			KitsuneRush.tickAll(server);
+			t = dev.overcraft.diag.ServerDiag.lap("KitsuneRush", t);
 			Combat.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Combat", t);
 			// Illari's Sunburns and Sunstruck marks
 			dev.overcraft.illari.Illari.tickAll(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Illari", t);
 			// Ashe's Dynamite burns and Viper's Stings
 			dev.overcraft.ashe.Ashe.tickAll(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Ashe", t);
 			// Widowmaker's poisons and Seeker Mine darts
 			dev.overcraft.widowmaker.Widowmaker.tickAll(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Widowmaker", t);
 			// Moira's spray's heals over time
 			dev.overcraft.moira.Moira.tickAll(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Moira", t);
 			// Silver Bullet's bleeds
 			dev.overcraft.cassidy.Cassidy.tickBleeds(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Cassidy.tickBleeds", t);
 			dev.overcraft.hero.Effects.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Effects", t);
 			HeroManager.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("HeroManager", t);
 			dev.overcraft.mercy.Boosts.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Boosts", t);
 			dev.overcraft.ana.Nano.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Nano", t);
 			dev.overcraft.ana.Anesthetic.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Anesthetic", t);
 			dev.overcraft.sombra.HotfixHeal.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("HotfixHeal", t);
 			dev.overcraft.sombra.Cyberspace.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Cyberspace", t);
 			dev.overcraft.sombra.Hack.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Hack", t);
 			dev.overcraft.brigitte.Inspire.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Inspire", t);
 			dev.overcraft.brigitte.RepairPack.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("RepairPack", t);
 			dev.overcraft.juno.Torpedoes.tickAll(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Torpedoes", t);
 			dev.overcraft.juno.HyperRing.tickAll(server);
+			t = dev.overcraft.diag.ServerDiag.lap("HyperRing", t);
 			dev.overcraft.juno.OrbitalRay.tickAll(server);
+			t = dev.overcraft.diag.ServerDiag.lap("OrbitalRay", t);
 			dev.overcraft.sojourn.Disruptor.tickAll(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Disruptor", t);
 			dev.overcraft.brigitte.Brigitte.tickPushes();
+			t = dev.overcraft.diag.ServerDiag.lap("Brigitte.tickPushes", t);
 			dev.overcraft.brigitte.Barrier.tickProjectiles(server);
+			t = dev.overcraft.diag.ServerDiag.lap("Barrier.tickProjectiles", t);
 			Souls.tick(server, dev.overcraft.mercy.MercyStats.SOUL_TIME);
+			t = dev.overcraft.diag.ServerDiag.lap("Souls", t);
 			// Play of the Game: the scoring and the recorders (the whole run), the last of the tick
 			dev.overcraft.potg.PlayScore.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("PlayScore", t);
 			dev.overcraft.potg.PotgRecorder.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("PotgRecorder", t);
 			dev.overcraft.potg.PlayerStats.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("PlayerStats", t);
 			// the dragon fight's end-phase music, from a third of its health (#45)
 			dev.overcraft.potg.EndPhase.tick(server);
+			t = dev.overcraft.diag.ServerDiag.lap("EndPhase", t);
 		});
 		ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> {
+			dev.overcraft.diag.Diag.line("S", "JOIN " + listener.player.getGameProfile().name() + " (ping " + listener.latency() + " ms)");
 			HeroManager.onJoin(listener.player);
 			dev.overcraft.potg.EndPhase.joined(listener.player);
 		});
 		// a player who starts seeing someone hears of the states others heard begin (#96)
 		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register(HeroManager::showState);
 		ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> {
+			dev.overcraft.diag.Diag.line("S", "LEAVE " + listener.player.getGameProfile().name());
 			HeroManager.onLeave(listener.player);
 			Comms.forget(listener.player);
 		});
@@ -246,6 +286,8 @@ public class Overcraft implements ModInitializer {
 				return;
 			}
 			boolean resurrected = Souls.resurrecting(newPlayer);
+			dev.overcraft.diag.Diag.line("S", "RESPAWN " + newPlayer.getGameProfile().name() + (resurrected ? " (resurrected)" : "") + " in "
+				+ newPlayer.level().dimension().identifier().getPath());
 			// the mode they died in, on the new player before the kit measures their body (D.Va respawned in Minecraft mode
 			// got the mech's 675 on a plain-sized player: her mode wasn't on the new player yet, found playing 2026-11-18)
 			if (oldPlayer.hasAttached(HeroManager.HERO_MODE)) {
@@ -259,7 +301,11 @@ public class Overcraft implements ModInitializer {
 		});
 		// Play of the Game: a player's first entry into the Nether and the End (PotgValues, owner 2026-11-11)
 		net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register(
-			(player, origin, destination) -> dev.overcraft.potg.PlayerStats.entered(player));
+			(player, origin, destination) -> {
+				dev.overcraft.diag.Diag.line("S", "DIMENSION " + player.getGameProfile().name() + ": " + origin.dimension().identifier().getPath() + " -> "
+					+ destination.dimension().identifier().getPath());
+				dev.overcraft.potg.PlayerStats.entered(player);
+			});
 
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (Combat.refusesDamage(entity, source)) {
@@ -282,12 +328,20 @@ public class Overcraft implements ModInitializer {
 		ServerLivingEntityEvents.AFTER_DEATH.register(Souls::onDeath);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> {
 			OvercraftCommand.register(dispatcher);
+			dev.overcraft.diag.ServerDiag.register(dispatcher);
 			dev.overcraft.lifeweaver.Freaks.register(dispatcher);
 		});
 		// a hero who dies leaves play at once (#100: HeroKit.leavePlay): Brigitte's barrier goes down (it stood on over her body,
 		// and she came back in its stance: #88), a tow or a carry lets go, a stealth ends
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			Combat.clearHealing(entity);
+			if (entity instanceof ServerPlayer player) {
+				dev.overcraft.diag.Diag.line("S", "DEATH " + player.getGameProfile().name() + ": " + source.getMsgId()
+					+ (source.getEntity() != null ? " by " + source.getEntity().getType().toShortString() : "") + " at "
+					+ player.level().dimension().identifier().getPath() + " " + player.blockPosition().toShortString());
+			} else {
+				dev.overcraft.diag.Diag.event("S", "DIED " + entity.getType().toShortString() + " (" + source.getMsgId() + ")");
+			}
 			if (entity instanceof ServerPlayer player) {
 				HeroManager.onDeath(player);
 				dev.overcraft.potg.PlayScore.died(player);

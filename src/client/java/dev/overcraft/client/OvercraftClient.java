@@ -42,6 +42,8 @@ import net.minecraft.world.phys.Vec3;
 public class OvercraftClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		// the client's side of the diagnostics: frame spikes, a heartbeat, /lagmark (dev.overcraft.diag.Diag)
+		dev.overcraft.client.diag.ClientDiag.init();
 		FxRender.init();
 		ClientHero.init();
 		DevServer.startIfEnabled();
