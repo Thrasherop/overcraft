@@ -41,7 +41,8 @@
 		"diag.MinecraftServerDiagMixin",
 		"diag.ServerLevelDiagMixin",
 		"diag.PacketSendDiagMixin",
-		"diag.CommandsDiagMixin"
+		"diag.CommandsDiagMixin",
+		"diag.AllowFlightDevMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

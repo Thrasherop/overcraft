@@ -40,6 +40,10 @@ public final class ServerDiag {
 	public static final LoopWatch TASK = new LoopWatch("between-tick task", "S", 100, 250, 100);
 	private static boolean inTick;
 	private static volatile boolean crashNextTick;
+	/** Dev only (/ocdiagtest noflight): the integrated server acts as a dedicated one without allow-flight, so its "floating too long" kick can be tested (#188). */
+	public static volatile boolean devNoFlight;
+	/** Dev only (/ocdiagtest floatfix false): Minecraft's kick left alone for heroes, to show the fix is what stops it (#188). */
+	public static volatile boolean devFloatFixOff;
 	private static volatile MinecraftServer server;
 	private static long tickStart;
 	private static long lastBeat;
@@ -334,7 +338,19 @@ public final class ServerDiag {
 				.then(Commands.literal("crash").executes(c -> {
 					crashNextTick = true;
 					return 1;
-				})));
+				}))
+				.then(Commands.literal("noflight").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+					.executes(c -> {
+						devNoFlight = com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("allow-flight " + (devNoFlight ? "off (as a dedicated server)" : "back on")), false);
+						return 1;
+					})))
+				.then(Commands.literal("floatfix").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+					.executes(c -> {
+						devFloatFixOff = !com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("hero floating fix " + (devFloatFixOff ? "off" : "on")), false);
+						return 1;
+					}))));
 		}
 	}
 

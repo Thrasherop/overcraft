@@ -66,6 +66,12 @@ The server's folder (`logs/`, `crash-reports/`) and each player's `.minecraft/lo
 `/ocdiagtest stall <ms>` (a busy wait in a task between ticks) and `/ocdiagtest crash` (throws on the next tick: a command's
 own exception is caught by the command system), registered only with `-Dovercraft.dev=true`.
 
+`/ocdiagtest noflight true` makes the integrated server answer `allowFlight()` false (`AllowFlightDevMixin`), as a
+dedicated server with `allow-flight=false`: Minecraft's "floating too long" kick (more than 80 ticks in open air without
+falling 0.03125 a tick, with only air within 0.55 below) can then be reproduced in single player, where it never happens
+otherwise. `/ocdiagtest floatfix false` switches off hero mode's clearing of that count (#188) to show the fix is what
+stops it. A `FLOAT` line in the day log names a hero who stayed up 4 s.
+
 ## What it found on its first runs (2026-12-05)
 
 - Joining a world: the server stalls 300-500 ms and the client freezes 2-3 s, mostly first-time class loading plus file

@@ -792,6 +792,9 @@ public final class HeroManager {
 		}
 	}
 
+	/** Ticks in a row each hero-mode player floated (Minecraft's count, cleared each tick): for the diagnostics (#188). */
+	private static final java.util.Map<java.util.UUID, Integer> FLOATING = new java.util.HashMap<>();
+
 	public static void tick(MinecraftServer server) {
 		dev.overcraft.jetpackcat.JetpackCat.tickLetGo(server.getTickCount());
 		dev.overcraft.lifeweaver.Lifeweaver.tickHeals();
@@ -813,6 +816,21 @@ public final class HeroManager {
 			state.canChangeHero = canChangeHero(player, state);
 			HeroKit kit = kit(state.hero);
 			boolean controls = controls(player);
+			if (heroMode(player) && !dev.overcraft.diag.ServerDiag.devFloatFixOff) {
+				// a hero hovers, glides, flies, hangs frozen or asleep in open air for longer than Minecraft's 4 s: a server
+				// without allow-flight kicked them for "floating too long" (#188, ten kicks in the 2026-12-01 speedrun).
+				// Hero movement is the mod's own, so in hero mode that count is cleared; Minecraft mode keeps its check.
+				var connection = (dev.overcraft.mixin.ServerGamePacketListenerAccessor) player.connection;
+				// the diagnostics name who stays up that long and as whom, once per time in the air
+				int floating = connection.overcraft$getAboveGroundTickCount() > 0 ? FLOATING.merge(player.getUUID(), 1, Integer::sum) : 0;
+				if (floating == 0) {
+					FLOATING.remove(player.getUUID());
+				} else if (floating == 80) {
+					dev.overcraft.diag.Diag.line("S", "FLOAT " + player.getGameProfile().name() + " (" + state.hero + ") in the air 4 s without falling:"
+						+ " Minecraft's \"floating too long\" kick, cleared in hero mode (#188)");
+				}
+				connection.overcraft$setAboveGroundTickCount(0);
+			}
 			// Jetpack Cat's flight needs Minecraft's permission to fly; handed back as soon as she isn't in play
 			dev.overcraft.jetpackcat.JetpackCat.keepFlight(player, state, controls);
 			if (!controls && !Sleep.asleep(player)) {
