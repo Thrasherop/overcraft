@@ -4,6 +4,18 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## 2026-12-05: 0.3.141
+
+- **Kicked for "floating too long" on a server (#188).** A hero who stays in open air without falling for over 4 s (Illari's
+  Captive Sun, and any hover, glide or hold in the air) was kicked by a server without `allow-flight`: Minecraft's own anti-fly
+  check. Hero mode now clears that count every tick; Minecraft mode keeps the check. Mercy's Valkyrie and Jetpack Cat already
+  had Minecraft's permission to fly. Each time a hero stays up that long the day log says so (`FLOAT <player> (<hero>)`), so
+  the next logs name the heroes that caused the speedrun's ten kicks. Reproduced and tested on the dev client with
+  `/ocdiagtest noflight true` (its server then checks as a dedicated one without allow-flight): Illari in Captive Sun,
+  rising then hovering, kicked about 4 s in ("Flying is not enabled on this server"); the same steps with the fix flew and
+  landed; the same build with the fix switched off (`/ocdiagtest floatfix false`) kicked again. Driven through the harness's
+  key presses (the screen showed no game window), not a real keyboard. Not tried: a dedicated server, the other heroes.
+
 ## 2026-12-05: 0.3.140
 
 - **Diagnostics for a dedicated server (owner: "significantly more logging so that you know what was happening and why during
@@ -20,16 +32,6 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
   a forced crash (Minecraft's report with the section, the mod's report, the line), `/lagmark` from the player (both reports,
   the chat line; a second within 15 s refused), heartbeats on both sides. Not tried: a dedicated server (the owner runs it:
   it needs its EULA accepted), a second player, real keys (the screen was locked: keys sent didn't reach the game).
-
-- **Kicked for "floating too long" on a server (#188).** A hero who stays in open air without falling for over 4 s (Illari's
-  Captive Sun, and any hover, glide or hold in the air) was kicked by a server without `allow-flight`: Minecraft's own anti-fly
-  check. Hero mode now clears that count every tick; Minecraft mode keeps the check. Mercy's Valkyrie and Jetpack Cat already
-  had Minecraft's permission to fly. Each time a hero stays up that long the day log says so (`FLOAT <player> (<hero>)`), so
-  the next logs name the heroes that caused the speedrun's ten kicks. Reproduced and tested on the dev client with
-  `/ocdiagtest noflight true` (its server then checks as a dedicated one without allow-flight): Illari in Captive Sun,
-  rising then hovering, kicked about 4 s in ("Flying is not enabled on this server"); the same steps with the fix flew and
-  landed; the same build with the fix switched off (`/ocdiagtest floatfix false`) kicked again. Driven through the harness's
-  key presses (the screen showed no game window), not a real keyboard. Not tried: a dedicated server, the other heroes.
 
 ## 2026-11-29: 0.3.139
 
