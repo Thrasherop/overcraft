@@ -30,7 +30,8 @@ import java.util.Set;
  * shown ({@link #echo}). A shot it fires that wasn't called here plays as it arrives; one called here that it never fires (a stun on
  * its way) is a shot without an effect, and nothing is called again until the server fires or a second passes.
  *
- * <p>Not here: Sojourn's Charged Shot (ClientSojourn has its own), the beams and the mech's cannons (held streams), melee weapons.
+ * <p>Not here: Sojourn's Charged Shot (ClientSojourn has its own) and the beams (Mercy's staff, Moira's Biotic Grasp: the server picks
+ * what they lock onto). A stun shows its round trip's worth of shots refused: at 100 ms of lag, Tracer 8, D.Va 5, the others 1 or 2.
  */
 public final class ClientShots {
 	/** Off: every shot waits for the server's copy (the dev harness's "pvp ownshots off"). */
