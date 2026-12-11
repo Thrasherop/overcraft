@@ -140,7 +140,7 @@ public final class Highlights {
 	 * A window just closed with this score (PlayScore, each second): kept if it's among the player's 5 best. A window that
 	 * overlaps a kept one replaces it only if it scores higher. Returns the highlight kept, or null.
 	 */
-	public static @Nullable Highlight offer(ServerPlayer player, PlayScore.Category category, double score, String hero) {
+	public static @Nullable Highlight offer(ServerPlayer player, PlayScore.Category category, double score, String hero, @Nullable String where) {
 		if (score <= 0) {
 			return null;
 		}
@@ -171,7 +171,7 @@ public final class Highlights {
 		h.category = category.title;
 		h.hero = hero;
 		h.epochMs = System.currentTimeMillis();
-		h.dimension = player.level().dimension().identifier().toString();
+		h.dimension = where != null ? where : player.level().dimension().identifier().toString();
 		h.segment = clip.segment();
 		h.endTick = clip.tick();
 		h.entityId = clip.entityId();

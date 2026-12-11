@@ -4,6 +4,11 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## Not in a build yet
+
+- The Highlights list says where a play happened, not where you were when it was scored (a fight in the Overworld, then the End's portal, said THE END; #205).
+- The Highlights key isn't shown on the hero's Controls page until the list opens.
+
 ## 2026-12-11: 0.3.148
 
 Server and players all need this version.

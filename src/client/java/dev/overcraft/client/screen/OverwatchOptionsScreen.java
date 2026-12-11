@@ -165,6 +165,10 @@ public class OverwatchOptionsScreen extends OwScreen {
 		y += 14;
 		rows.add(new Row(Section.MINECRAFT, null, y));
 		for (net.minecraft.client.KeyMapping key : HeroControls.shared()) {
+			if (key == dev.overcraft.client.ClientPotg.HIGHLIGHTS && !dev.overcraft.client.ClientPotg.highlightsOpen()) {
+				// as the menu's button: no hint of it until it opens (owner)
+				continue;
+			}
 			y += ROW_H;
 			rows.add(new Row(null, new Slot(null, key), y));
 		}

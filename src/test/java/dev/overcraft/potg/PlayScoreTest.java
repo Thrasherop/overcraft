@@ -32,4 +32,12 @@ class PlayScoreTest {
 		seconds[PlayScore.WINDOW - 1] = 50;
 		assertEquals(150, PlayScore.windowSum(seconds), 1e-9);
 	}
+
+	/** #205: a fight in the Overworld, then the End's portal, is the Overworld's play. */
+	@Test
+	void aPlayIsWhereMostOfItWas() {
+		assertEquals("overworld", PlayScore.place(new String[]{"overworld", "overworld", "overworld", "the_end"}));
+		assertEquals("the_end", PlayScore.place(new String[]{null, "the_end", null}));
+		org.junit.jupiter.api.Assertions.assertNull(PlayScore.place(new String[2]));
+	}
 }

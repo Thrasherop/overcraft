@@ -54,6 +54,8 @@ public final class PlayScore {
 	static final class Rows {
 		final double[] now = new double[4];
 		final double[][] seconds = new double[4][WINDOW];
+		/** The dimension each of those seconds ended in. */
+		final String[] where = new String[WINDOW];
 		int head;
 		String name = "";
 		double lastUlt;
@@ -285,20 +287,41 @@ public final class PlayScore {
 			r.seconds[c][r.head] = r.now[c];
 			r.now[c] = 0;
 		}
+		ServerPlayer player = server.getPlayerList().getPlayer(id);
+		r.where[r.head] = player == null ? null : player.level().dimension().identifier().toString();
 		r.head = (r.head + 1) % WINDOW;
 		for (int c = 0; c < 4; c++) {
 			sums[c] = windowSum(r.seconds[c]);
 		}
-		ServerPlayer player = server.getPlayerList().getPlayer(id);
 		int c = pick(sums);
 		if (c < 0 || player == null) {
 			return;
 		}
 		Hero hero = HeroManager.hero(player);
-		Highlights.Highlight kept = Highlights.offer(player, Category.values()[c], sums[c], hero == null ? "" : hero.id);
+		Highlights.Highlight kept = Highlights.offer(player, Category.values()[c], sums[c], hero == null ? "" : hero.id, place(r.where));
 		if (kept != null) {
 			Overcraft.LOG.info(String.format(Locale.ROOT, "[POTG] %s: highlight %s %.0f (%s)", r.name, kept.category, kept.score, kept.segment));
 		}
+	}
+
+	/**
+	 * Where a play happened: where most of its seconds were, since those are what the replay shows. Not where the player is as it's scored: a fight in
+	 * the Overworld, then the portal, was listed as THE END (#205); nor where its best second was, as a first entry outscores most fights.
+	 */
+	static @Nullable String place(String[] where) {
+		String best = null;
+		int most = 0;
+		for (String one : where) {
+			int n = 0;
+			for (String other : where) {
+				n += one != null && one.equals(other) ? 1 : 0;
+			}
+			if (n > most) {
+				most = n;
+				best = one;
+			}
+		}
+		return best;
 	}
 
 	/** How long after a best window a death still belongs to it, and how long after the death its pin is taken again (ours). */
