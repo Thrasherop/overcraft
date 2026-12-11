@@ -6,6 +6,7 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+- **Other players move on your screen 50 ms closer to where they really are** (#194): the server sends each player's place every tick, not every second one as Minecraft does. Measured with a strafing player 15 m away: drawn 105 ms behind the server before, 55 ms now. It costs an estimated 13 KB/s more network for a whole server of ten players.
 ## 2026-12-11: 0.3.156
 
 - **Moira's heal spray shows as you press** (#194): its start, its sound and its look no longer wait a round trip for the server (at 100 ms of added lag her hand hadn't moved 80 ms after the press; now the spray is out). The loop you hear and the healing rounds stay the server's. With her energy out, or her right button held first, nothing is shown early, as the server won't spray. Her drain beam's start shows as you press too; what it locks onto stays the server's (an enemy's place differs between your view and the server's, so a lock shown early would jump).

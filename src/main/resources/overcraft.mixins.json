@@ -50,7 +50,7 @@
 		"diag.IOWorkerDiagMixin",
 		"RegionFileWaitMixin",
 		"ServerTaskThreadMixin",
-		"diag.PlayerIntervalDevMixin"
+		"PlayerIntervalMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

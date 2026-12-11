@@ -42,7 +42,7 @@ public final class ServerDiag {
 	private static volatile boolean crashNextTick;
 	/** Dev only (/ocdiagtest noflight): the integrated server acts as a dedicated one without allow-flight, so its "floating too long" kick can be tested (#188). */
 	public static volatile boolean devNoFlight;
-	/** Dev only (DevPvp): players' update interval in ticks; 0 is Minecraft's own (2). */
+	/** Dev only (DevPvp): players' update interval in ticks; 0 is ours (1: PlayerIntervalMixin), 2 Minecraft's. */
 	public static volatile int devPlayerInterval;
 	/** Dev only (/ocdiagtest floatfix false): Minecraft's kick left alone for heroes, to show the fix is what stops it (#188). */
 	public static volatile boolean devFloatFixOff;

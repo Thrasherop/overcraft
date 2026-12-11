@@ -135,7 +135,7 @@ Costs are estimates unless a line says measured. Ten players, all fighting.
    server: none to speak of. Price: the enemy has that much less time to dodge. Work: large; each projectile needs play.
    Slow ones (Ofuda, 18 m/s) gain little. Do the fast ones first: Kunai, Ana's darts, Railgun, Thorns.
 5. **Melee, beams and lock-ons the same way** (Brigitte's flail, Quick Melee, Moira, Tracer's bomb stick). Cost as 1. Work: medium.
-6. **Players sent every tick instead of every second.** Enemies turn 50 ms sooner on your screen (measured: 130 to 80 ms), so
+6. **Players sent every tick instead of every second.** Built in 0.3.157 (`PlayerIntervalMixin`; "pvp interval 2" puts Minecraft's back). Remeasured then, strafing Tracer bot at 15 m, two runs each: drawn 105 ms behind the server at Minecraft's 2 ticks, 55 ms at 1. Enemies turn 50 ms sooner on your screen (measured: 130 to 80 ms), so
    dodging and tracking feel better. **On its own it fixes no hits** (measured, above). Network: about 13 KB/s more for the whole server
    at ten players. Server: small. Work: tiny. Good with 1, pointless alone.
 7. **A wider body for shots only** (next section). No cost. Work: small. After 1: before it, it hardly helps.
