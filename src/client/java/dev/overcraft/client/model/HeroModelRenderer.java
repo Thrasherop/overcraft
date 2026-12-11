@@ -1114,12 +1114,9 @@ public final class HeroModelRenderer {
 			for (int k = 0; k < 3; k++) {
 				int v = idx[t0 + k];
 				int alpha = mark ? Math.round(laid[v * 4 + 3] * 255) : 255;
-				buffer.addVertex(laid[v * 4], laid[v * 4 + 1], laid[v * 4 + 2])
-					.setColor(alpha << 24 | 0xFFFFFF)
-					.setUv(0.5f, 0.5f)
-					.setOverlay(OverlayTexture.NO_OVERLAY)
-					.setLight(FULL_BRIGHT)
-					.setNormal(0, 1, 0);
+				// one call (vertex(): BufferBuilder's direct write for the entity format)
+				buffer.addVertex(laid[v * 4], laid[v * 4 + 1], laid[v * 4 + 2], alpha << 24 | 0xFFFFFF, 0.5f, 0.5f, OverlayTexture.NO_OVERLAY,
+					FULL_BRIGHT, 0, 1, 0);
 			}
 		}
 	}
@@ -1713,6 +1710,8 @@ public final class HeroModelRenderer {
 		/** Dev ("timing glow N"): how glows draw, to measure them: off, whole pieces sorted as they first were, whole unsorted, lit triangles unsorted (the shipped way). */
 		public static final int GLOW_OFF = 0, GLOW_WHOLE_SORTED = 1, GLOW_WHOLE = 2, GLOW_LIT = 3;
 		public static int glow = GLOW_LIT;
+		/** Dev ("timing bulk off"): each vertex written element by element, as before the one-call write, to compare. */
+		public static boolean bulk = true;
 		/** Dev: draw only every this many triangles (1 = all), to see what the vertex count costs. */
 		public static int stride = 1;
 		/** Dev: CPU back-face culling on (compare pictures with it off). */
@@ -2220,11 +2219,14 @@ public final class HeroModelRenderer {
 
 	/** One corner, already in the pose's space. */
 	private static void vertex(VertexConsumer buffer, float[] q, float[] n, float[] uv, int i, int light, int overlay, int color) {
-		buffer.addVertex(q[i * 3], q[i * 3 + 1], q[i * 3 + 2])
-			.setColor(color)
-			.setUv(uv[i * 2], uv[i * 2 + 1])
-			.setOverlay(overlay)
-			.setLight(light)
-			.setNormal(n[i * 3], n[i * 3 + 1], n[i * 3 + 2]);
+		// one call: BufferBuilder writes the entity format straight to memory (its addVertex with every element); other consumers
+		// take it element by element as before (VertexConsumer's own)
+		if (!Timing.bulk) {
+			buffer.addVertex(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]).setColor(color).setUv(uv[i * 2], uv[i * 2 + 1]).setOverlay(overlay)
+				.setLight(light).setNormal(n[i * 3], n[i * 3 + 1], n[i * 3 + 2]);
+			return;
+		}
+		buffer.addVertex(q[i * 3], q[i * 3 + 1], q[i * 3 + 2], color, uv[i * 2], uv[i * 2 + 1], overlay, light, n[i * 3], n[i * 3 + 1],
+			n[i * 3 + 2]);
 	}
 }
