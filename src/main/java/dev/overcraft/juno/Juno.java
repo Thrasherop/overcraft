@@ -158,7 +158,7 @@ public final class Juno implements HeroKit {
 			// the cast (54F8 held for 4A44 #430's 0.5 s, her 1P clip EA1C's B4FC; 75 m), and the line raised at the press (#853):
 			// 16A9 to her and her team, 16AA to her enemies (80 m; 184D, her own copy of 16A9's text, isn't played as well)
 			JunoSounds.split(player, "ult.cast", player.getEyePosition(), 75);
-			dev.overcraft.hero.HeroSounds.ultLine(player, JunoSounds.of("ult.friendly"), JunoSounds.of("ult.enemy"), 5);
+			dev.overcraft.hero.HeroSounds.ultLine(player, JunoSounds.of("ult.friendly"), JunoSounds.of("ult.enemy"));
 		}
 	}
 

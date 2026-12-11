@@ -8,8 +8,6 @@ import dev.overcraft.hero.Effects;
 import dev.overcraft.hero.HeroSounds;
 import dev.overcraft.registry.OcEntities;
 import dev.overcraft.registry.OcSounds;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -38,7 +36,6 @@ public final class KitsuneRush {
 	private static final int MAX_DROP = 30;
 	/** How far above or below the path's floor still counts as in the corridor (ours). */
 	private static final double CORRIDOR_HEIGHT = 4;
-	private static final float ULT_LINE_VOLUME = 4.0f;
 	/** Ticks the fox stays at the end of its run before vanishing in a puff (ours). */
 	private static final int FOX_FADE_TICKS = 6;
 
@@ -80,17 +77,8 @@ public final class KitsuneRush {
 
 	public static void start(ServerPlayer owner) {
 		ACTIVE.add(new KitsuneRush(owner));
-		// the cast line, as Overwatch plays it: Kiriko and her allies hear "Let the Kitsune guide you!", enemies the
-		// Japanese line. Loud enough to carry across a fight (volume 4 = 64 blocks: ours)
-		HeroSounds.toOwner(owner, OcSounds.KIRIKO_ULT_FRIENDLY);
-		for (ServerPlayer listener : owner.level().players()) {
-			if (listener == owner) {
-				continue;
-			}
-			SoundEvent line = Allies.isSelfOrAlly(owner, listener) ? OcSounds.KIRIKO_ULT_FRIENDLY : OcSounds.KIRIKO_ULT_ENEMY;
-			listener.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(line), SoundSource.PLAYERS,
-				owner.getX(), owner.getEyeY(), owner.getZ(), ULT_LINE_VOLUME, 1.0f, owner.getRandom().nextLong()));
-		}
+		// the cast line, as Overwatch plays it: Kiriko and her allies hear "Let the Kitsune guide you!", enemies the Japanese line
+		HeroSounds.ultLine(owner, OcSounds.KIRIKO_ULT_FRIENDLY, OcSounds.KIRIKO_ULT_ENEMY);
 		HeroSounds.split(owner, OcSounds.KIRIKO_RUSH_SUMMON, OcSounds.KIRIKO_RUSH_SUMMON, owner.position());
 		HeroSounds.split(owner, OcSounds.KIRIKO_RUSH_CAST, OcSounds.KIRIKO_RUSH_CAST_3P, owner.getEyePosition());
 		// the caster named, so her own first-person view draws it between her palms instead

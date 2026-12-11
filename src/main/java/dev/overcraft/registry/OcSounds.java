@@ -455,7 +455,7 @@ public final class OcSounds {
 	 * played through dev.overcraft.juno.JunoSounds on the server and dev.overcraft.client.JunoSounds for the loops) and her
 	 * lines by moment (Voice.say: "juno.voice.<moment>"; her wheel lines, "resurrected", "damage_boosted" and "nano_boosted"
 	 * are every hero's, registered in init()). The map's own pick for the ult line: ult.friendly / ult.enemy (16A9 / 16AA),
-	 * not voice.ultimate (184D, the same line), which stays registered but unplayed.
+	 * and voice.ultimate (184D, the same line), her own copy.
 	 */
 	public static final java.util.List<String> JUNO_SOUNDS = java.util.List.of(
 		"boots.double_jump", "boots.double_jump_3p", "boots.hover.loop", "boots.hover.loop_3p", "boots.hover_end",
@@ -479,7 +479,7 @@ public final class OcSounds {
 	 * ("sojourn." + name, played through dev.overcraft.sojourn.SojournSounds on the server and dev.overcraft.client.SojournSounds
 	 * for the loops) and her lines by moment (Voice.say: "sojourn.voice.<moment>"; her wheel lines, "resurrected",
 	 * "damage_boosted" and "nano_boosted" are every hero's, registered in init()). Her set has no reload line (H). The ult line
-	 * is ult.friendly / ult.enemy (0B19 / 0D2F); voice.ultimate (185C, her own copy, the enemy line's text) stays unplayed.
+	 * is ult.friendly / ult.enemy (0B19 / 0D2F); voice.ultimate (185C, her own copy, the enemy line's text) is what they hear themselves.
 	 */
 	public static final java.util.List<String> SOJOURN_SOUNDS = java.util.List.of(
 		"charged.fire", "charged.fire_3p", "charged.fire_low", "charged.fire_low_3p", "charged.fire_mid", "charged.fire_mid_3p",
@@ -507,7 +507,7 @@ public final class OcSounds {
 	 * name, played through dev.overcraft.sigma.SigmaSounds on the server and dev.overcraft.client.SigmaSounds for the loops) and
 	 * his lines by moment (Voice.say: "sigma.voice.<moment>"; his wheel lines, "resurrected", "damage_boosted" and
 	 * "nano_boosted" are every hero's, registered in init()). His set has no reload line (H: no ammunition). The ult line is
-	 * ult.friendly / ult.enemy (0BA4 / 0BA3); voice.ultimate (185B, his own copy, the enemy line's text) stays unplayed.
+	 * ult.friendly / ult.enemy (0BA4 / 0BA3); voice.ultimate (185B, his own copy, the enemy line's text) is what they hear themselves.
 	 */
 	public static final java.util.List<String> SIGMA_SOUNDS = java.util.List.of(
 		"accretion.flight.loop", "accretion.flyby", "accretion.gather", "accretion.gather_3p", "accretion.hit_block",
@@ -533,7 +533,7 @@ public final class OcSounds {
 	/**
 	 * D.Va's voice moments (tools/soundmaps/dva.txt, the voice section; her set 0057.05F; the wheel lines, "resurrected",
 	 * "damage_boosted" and "nano_boosted" are every hero's, registered in init()). The ult line is ult.friendly / ult.enemy
-	 * (04D1 / 03DC); voice.ultimate (183C, her own copy, the enemy line's text) stays unplayed, as Sigma's.
+	 * (04D1 / 03DC); voice.ultimate (183C, her own copy, the enemy line's text) is what they hear themselves, as Sigma's.
 	 */
 	/**
 	 * Pharah's sounds by name ("pharah." + name, played through dev.overcraft.pharah.PharahSounds; the map tools/soundmaps/pharah_sfx.txt

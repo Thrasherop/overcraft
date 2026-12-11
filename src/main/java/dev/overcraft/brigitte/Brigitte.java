@@ -270,7 +270,7 @@ public final class Brigitte implements HeroKit {
 		Combat.animate(player, "ult_start");
 		Effects.play(player.level(), "brigitte_rally", player.position(), flat(player), player, 0, player);
 		BrigitteSounds.split(player, "rally.cast", player.getEyePosition(), 75);
-		dev.overcraft.hero.HeroSounds.ultLine(player, BrigitteSounds.of("ult.friendly"), BrigitteSounds.of("ult.enemy"), 5);
+		dev.overcraft.hero.HeroSounds.ultLine(player, BrigitteSounds.of("ult.friendly"), BrigitteSounds.of("ult.enemy"));
 	}
 
 	private static void rally(ServerPlayer player, HeroState s) {

@@ -712,7 +712,7 @@ public final class Mercy implements HeroKit {
 		Combat.animate(player, s.blasterOut ? "ult_cast_blaster" : "ult_cast");
 		// "Heroes never die!" for allies and her, the enemies' line for them (her data's 08CB / 08CA)
 		dev.overcraft.hero.HeroSounds.ultLine(player, dev.overcraft.registry.OcSounds.MERCY_ULT_FRIENDLY,
-			dev.overcraft.registry.OcSounds.MERCY_ULT_ENEMY, 1);
+			dev.overcraft.registry.OcSounds.MERCY_ULT_ENEMY);
 		Effects.play(player.level(), "mercy_valkyrie_cast", player.position(), player);
 		HeroSounds.split(player, OcSounds.MERCY_VALKYRIE_CAST, OcSounds.MERCY_VALKYRIE_CAST_3P, player.position());
 	}

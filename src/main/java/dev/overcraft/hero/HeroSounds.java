@@ -66,20 +66,55 @@ public final class HeroSounds {
 		}
 	}
 
+	/** The ult lines' radius in the game's data, metres (m_radius of every hero's: 60 for the friendly copy, 80 for the enemies'). */
+	private static final double ULT_FRIENDLY_METRES = 60, ULT_ENEMY_METRES = 80;
 	/**
-	 * An ultimate's cast line, as Overwatch plays it: the hero and their allies hear {@code friendly}, enemies
-	 * {@code enemy} (Kiriko's Japanese line, Lúcio's Portuguese one), from where the hero is, {@code volume} 16 blocks a unit.
+	 * How loud an ult line stays however far off the hero is, of its loudness up close. Ours: the owner asked for the lines to be heard
+	 * everywhere, "like Overwatch" (#200), and neither the data nor a public source gives a loudness past the radius. Half is 6 dB down, on
+	 * lines the data plays 6 to 8 dB over ordinary ones: about an ordinary line said next to you.
 	 */
-	public static void ultLine(ServerPlayer hero, SoundEvent friendly, SoundEvent enemy, float volume) {
-		toOwner(hero, friendly);
-		for (ServerPlayer listener : hero.level().players()) {
-			if (listener != hero) {
-				SoundEvent line = Allies.isSelfOrAlly(hero, listener) ? friendly : enemy;
-				listener.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-					BuiltInRegistries.SOUND_EVENT.wrapAsHolder(line), SoundSource.PLAYERS, hero.getX(), hero.getEyeY(), hero.getZ(),
-					volume, 1.0f, hero.getRandom().nextLong()));
-			}
+	private static final double ULT_FAR = 0.5;
+
+	/**
+	 * An ultimate's cast line, as Overwatch plays it: the hero hears their own copy ({@code <hero>.voice.ultimate}, the data's key F1AC; their
+	 * side's where there's none), allies {@code friendly} (F1AB), enemies {@code enemy} (F1AA: Kiriko's Japanese line, Lúcio's Portuguese
+	 * one), from the hero's direction, at any distance in the same dimension.
+	 */
+	public static void ultLine(ServerPlayer hero, SoundEvent friendly, SoundEvent enemy) {
+		SoundEvent own = friendly == null ? null : BuiltInRegistries.SOUND_EVENT.getValue(
+			friendly.location().withPath(path -> path.replace(".ult.friendly", ".voice.ultimate")));
+		ultLine(hero, own == null ? friendly : own, friendly, enemy, null, null);
+	}
+
+	/** The same, {@code target} hearing {@code toTarget} instead (Nano Boost's line to the ally boosted). */
+	public static void ultLine(ServerPlayer hero, SoundEvent own, SoundEvent friendly, SoundEvent enemy,
+							   net.minecraft.world.entity.@org.jspecify.annotations.Nullable LivingEntity target,
+							   @org.jspecify.annotations.Nullable SoundEvent toTarget) {
+		if (own != null) {
+			toOwner(hero, own);
 		}
+		for (ServerPlayer listener : hero.level().players()) {
+			boolean ally = Allies.isSelfOrAlly(hero, listener);
+			SoundEvent line = listener == target && toTarget != null ? toTarget : ally ? friendly : enemy;
+			if (listener == hero || line == null) {
+				continue;
+			}
+			double metres = ally ? ULT_FRIENDLY_METRES : ULT_ENEMY_METRES;
+			Vec3 at = heardFrom(listener.getEyePosition(), hero.getEyePosition(), metres);
+			listener.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+				BuiltInRegistries.SOUND_EVENT.wrapAsHolder(line), SoundSource.PLAYERS, at.x, at.y, at.z,
+				(float) (metres / 16), 1.0f, hero.getRandom().nextLong()));
+		}
+	}
+
+	/**
+	 * Where a listener hears an ult line from: the hero, or a point towards them, no further than where Minecraft's straight-line fade to nothing
+	 * at {@code metres} is down to ULT_FAR.
+	 */
+	public static Vec3 heardFrom(Vec3 ear, Vec3 hero, double metres) {
+		double most = metres * (1 - ULT_FAR);
+		Vec3 to = hero.subtract(ear);
+		return to.lengthSqr() <= most * most ? hero : ear.add(to.normalize().scale(most));
 	}
 
 	/** Only the hero's own player hears it, in their head (a hit confirmation, "ability not ready"). */

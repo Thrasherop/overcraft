@@ -861,7 +861,7 @@ public final class Illari implements HeroKit {
 		IllariSounds.split(player, "sun.cast", player.getEyePosition(), 80);
 		// the sun forming in her hand 4EF3 (IllariFx, #150)
 		Effects.play(player.level(), "illari_cast", player.getEyePosition(), Vec3.ZERO, player, 0, player);
-		ultLine(player);
+		HeroSounds.ultLine(player, IllariSounds.of("ult.friendly"), IllariSounds.of("ult.enemy"));
 	}
 
 	private static void sun(ServerPlayer player, HeroState s, IllariState j, boolean able, boolean leftPress, long now) {
@@ -997,23 +997,6 @@ public final class Illari implements HeroKit {
 		IllariSounds.at((ServerLevel) e.level(), "sun.mark", e.getBoundingBox().getCenter(), 30);
 		// the mark's eight-point sun stamped (4B50's 3F2CB, IllariFx: variant 1000)
 		Effects.play((ServerLevel) e.level(), "illari_mark", e.getBoundingBox().getCenter(), Vec3.ZERO, null, 1000, owner);
-	}
-
-	/** Captive Sun's line: her own copy in her head, the allies' and the enemies' from her (D 3CAB #1084, as Junkrat's). */
-	private static void ultLine(ServerPlayer hero) {
-		net.minecraft.sounds.SoundEvent own = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(Overcraft.id("illari.voice.ultimate"));
-		net.minecraft.sounds.SoundEvent friendly = IllariSounds.of("ult.friendly"), enemy = IllariSounds.of("ult.enemy");
-		if (own != null) {
-			HeroSounds.toOwner(hero, own);
-		}
-		for (ServerPlayer listener : hero.level().players()) {
-			net.minecraft.sounds.SoundEvent line = Allies.isSelfOrAlly(hero, listener) ? friendly : enemy;
-			if (listener != hero && line != null) {
-				listener.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-					net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(line), net.minecraft.sounds.SoundSource.PLAYERS,
-					hero.getX(), hero.getEyeY(), hero.getZ(), 5, 1.0f, hero.getRandom().nextLong()));
-			}
-		}
 	}
 
 	// ---- presses ----

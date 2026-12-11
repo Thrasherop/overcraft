@@ -94,10 +94,10 @@ public final class GraviticFlux {
 		// its start (alias 0x1B8, #1020)
 		Combat.animate(player, "flux_start");
 		// the rise 2BEF (#967 -> #1052: 5E0D his, 5453 others' 75 m) and the ult lines, all three raised at the press (#1322):
-		// 0BA4 "What is that melody?" to him and his side, 0BA3 (the Dutch line) to enemies; his own 185B repeats the enemy
-		// line's text and stays unplayed, as Sojourn's
+		// 0BA4 "What is that melody?" to his side, 0BA3 (the Dutch line) to enemies, and his own copy 185B (key F1AC, the Dutch
+		// line too) to him
 		SigmaSounds.split(player, "flux.start", player.getEyePosition(), 75);
-		dev.overcraft.hero.HeroSounds.ultLine(player, SigmaSounds.of("ult.friendly"), SigmaSounds.of("ult.enemy"), 5);
+		dev.overcraft.hero.HeroSounds.ultLine(player, SigmaSounds.of("ult.friendly"), SigmaSounds.of("ult.enemy"));
 	}
 
 	/** Its end (done, or cut short: death, another hero, a stun): he lands safely, those lifted go on falling on their own. Cut short by G he doesn't: nothing of the hero's play carries over (Holds.landingEnds clears it the next tick). */

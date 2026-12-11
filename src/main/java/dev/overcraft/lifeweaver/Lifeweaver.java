@@ -766,9 +766,9 @@ public final class Lifeweaver implements HeroKit {
 			// the ult's line, allies' and enemies' (11FD / 11FE), as the other heroes' casts; the freak list's own line for
 			// both (Freaks, owner 2026-11-20)
 			if (tree.freak()) {
-				HeroSounds.ultLine(player, OcSounds.LW_ULT_FREAK, OcSounds.LW_ULT_FREAK, 4);
+				HeroSounds.ultLine(player, OcSounds.LW_ULT_FREAK, OcSounds.LW_ULT_FREAK);
 			} else {
-				HeroSounds.ultLine(player, OcSounds.LW_ULT_FRIENDLY, OcSounds.LW_ULT_ENEMY, 4);
+				HeroSounds.ultLine(player, OcSounds.LW_ULT_FRIENDLY, OcSounds.LW_ULT_ENEMY);
 			}
 		}
 		if (s.treeCast >= Ow.ticks(TREE_CAST)) {

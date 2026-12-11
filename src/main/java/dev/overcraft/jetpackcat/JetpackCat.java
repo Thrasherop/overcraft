@@ -749,7 +749,7 @@ public final class JetpackCat implements HeroKit {
 						Combat.animate(player, "ult_dive");
 						HeroSounds.toOwner(player, OcSounds.JC_ULT_DIVE);
 						// her Catnapper line: the friendly meow to her side, the enemy one to theirs (1988 / 1989)
-						HeroSounds.ultLine(player, OcSounds.JC_ULT_FRIENDLY, OcSounds.JC_ULT_ENEMY, 4);
+						HeroSounds.ultLine(player, OcSounds.JC_ULT_FRIENDLY, OcSounds.JC_ULT_ENEMY);
 						// her cast (7373) and, after the windup, her dive (7163): the client times the dive from this
 						Effects.play(player.level(), "catnapper_cast", player.position(), target.subtract(player.position()), player,
 							player.getId(), player);

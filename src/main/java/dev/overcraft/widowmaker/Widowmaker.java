@@ -857,7 +857,7 @@ public final class Widowmaker implements HeroKit {
 		w.charge = CHARGE_MIN;
 		Combat.animate(player, "ult_cast");
 		WidowmakerSounds.split(player, "ult.cast", player.getEyePosition(), 60);
-		ultLine(player);
+		HeroSounds.ultLine(player, WidowmakerSounds.of("ult.friendly"), WidowmakerSounds.of("ult.enemy"));
 	}
 
 	private static void ultCast(ServerPlayer player, HeroState s, WidowmakerState w, boolean able, long now) {
@@ -878,23 +878,6 @@ public final class Widowmaker implements HeroKit {
 	private static void endInfra(ServerPlayer player, HeroState s, WidowmakerState w) {
 		w.ultUntil = -1;
 		s.ultActive = 0;
-	}
-
-	/** Infra-Sight's cast line: hers in her head, the allies' and the enemies' from her (Ashe's way). */
-	private static void ultLine(ServerPlayer hero) {
-		net.minecraft.sounds.SoundEvent own = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(Overcraft.id("widowmaker.voice.ultimate"));
-		net.minecraft.sounds.SoundEvent friendly = WidowmakerSounds.of("ult.friendly"), enemy = WidowmakerSounds.of("ult.enemy");
-		if (own != null) {
-			HeroSounds.toOwner(hero, own);
-		}
-		for (ServerPlayer listener : hero.level().players()) {
-			net.minecraft.sounds.SoundEvent line = Allies.isSelfOrAlly(hero, listener) ? friendly : enemy;
-			if (listener != hero && line != null) {
-				listener.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-					net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(line), net.minecraft.sounds.SoundSource.PLAYERS,
-					hero.getX(), hero.getEyeY(), hero.getZ(), 5, 1.0f, hero.getRandom().nextLong()));
-			}
-		}
 	}
 
 	/** A modifier on her speed while scoped (ADD_MULTIPLIED_TOTAL, so it multiplies the others), none at 0. */

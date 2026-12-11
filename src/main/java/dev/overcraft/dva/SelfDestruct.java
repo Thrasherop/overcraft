@@ -66,7 +66,7 @@ public final class SelfDestruct {
 		var friendly = DvaSounds.of("ult.friendly");
 		var enemy = DvaSounds.of("ult.enemy");
 		if (friendly != null && enemy != null) {
-			dev.overcraft.hero.HeroSounds.ultLine(player, friendly, enemy, 5);
+			dev.overcraft.hero.HeroSounds.ultLine(player, friendly, enemy);
 		}
 		DvaMechEntity mech = new DvaMechEntity(level, player, DvaMechEntity.SELF_DESTRUCT, player.position(), player.getYRot());
 		mech.setDeltaMovement(motion);

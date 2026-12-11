@@ -191,7 +191,7 @@ public final class Sojourn implements HeroKit {
 			// 6FE3's cast (E539 hers, E53A 75 m; its loop is her clients': SojournSounds), the lines 0B19 / 0D2F (#771), her
 			// energy filling (32DC: 5E23, M the moment)
 			SojournSounds.split(player, "ult.cast", player.getEyePosition(), 75);
-			dev.overcraft.hero.HeroSounds.ultLine(player, SojournSounds.of("ult.friendly"), SojournSounds.of("ult.enemy"), 5);
+			dev.overcraft.hero.HeroSounds.ultLine(player, SojournSounds.of("ult.friendly"), SojournSounds.of("ult.enemy"));
 			SojournSounds.own(player, "energy.fill");
 		}
 		if ((pressed & HeroInputPayload.PRESS_RELOAD) != 0) {

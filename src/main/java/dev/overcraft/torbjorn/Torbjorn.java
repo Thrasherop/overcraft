@@ -600,27 +600,10 @@ public final class Torbjorn implements HeroKit {
 		s.primaryReload = -1;
 		Combat.animate(player, "ult_cast");
 		TorbjornSounds.split(player, "ult.cast", player.getEyePosition(), 60);
-		ultLine(player);
+		HeroSounds.ultLine(player, TorbjornSounds.of("ult.friendly"), TorbjornSounds.of("ult.enemy"));
 		if (s.has(Perk.TORBJORN_PRE_HEATED) && t.overload <= 0) {
 			// Pre-Heated: Overload with it, no cooldown after (D 1721 #284-#297)
 			startOverload(player, s, t, true);
-		}
-	}
-
-	/** Molten Core's line: his own copy in his head, the allies' and the enemies' from him (Junkrat's way). */
-	private static void ultLine(ServerPlayer hero) {
-		net.minecraft.sounds.SoundEvent own = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(Overcraft.id("torbjorn.voice.ultimate"));
-		net.minecraft.sounds.SoundEvent friendly = TorbjornSounds.of("ult.friendly"), enemy = TorbjornSounds.of("ult.enemy");
-		if (own != null) {
-			HeroSounds.toOwner(hero, own);
-		}
-		for (ServerPlayer listener : hero.level().players()) {
-			net.minecraft.sounds.SoundEvent line = Allies.isSelfOrAlly(hero, listener) ? friendly : enemy;
-			if (listener != hero && line != null) {
-				listener.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-					net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(line), net.minecraft.sounds.SoundSource.PLAYERS,
-					hero.getX(), hero.getEyeY(), hero.getZ(), 5, 1.0f, hero.getRandom().nextLong()));
-			}
 		}
 	}
 

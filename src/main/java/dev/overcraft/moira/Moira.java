@@ -635,7 +635,7 @@ public final class Moira implements HeroKit {
 		}
 		Combat.animate(player, "ult");
 		MoiraSounds.split(player, "ult.cast", player.getEyePosition(), 60);
-		ultLine(player);
+		HeroSounds.ultLine(player, MoiraSounds.of("ult.friendly"), MoiraSounds.of("ult.enemy"));
 	}
 
 	private static void ult(ServerPlayer player, HeroState s, MoiraState m, boolean able) {
@@ -730,23 +730,6 @@ public final class Moira implements HeroKit {
 			MoiraSounds.split(player, "ult.end", player.getEyePosition(), 60);
 		}
 		Combat.animate(player, "ult_end");
-	}
-
-	/** Coalescence's line: her own copy in her head, the allies' and the enemies' from her (Illari's way). */
-	private static void ultLine(ServerPlayer hero) {
-		net.minecraft.sounds.SoundEvent own = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(Overcraft.id("moira.voice.ultimate"));
-		net.minecraft.sounds.SoundEvent friendly = MoiraSounds.of("ult.friendly"), enemy = MoiraSounds.of("ult.enemy");
-		if (own != null) {
-			HeroSounds.toOwner(hero, own);
-		}
-		for (ServerPlayer listener : hero.level().players()) {
-			net.minecraft.sounds.SoundEvent line = Allies.isSelfOrAlly(hero, listener) ? friendly : enemy;
-			if (listener != hero && line != null) {
-				listener.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-					net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(line), net.minecraft.sounds.SoundSource.PLAYERS,
-					hero.getX(), hero.getEyeY(), hero.getZ(), 5, 1.0f, hero.getRandom().nextLong()));
-			}
-		}
 	}
 
 	// ---- presses ----

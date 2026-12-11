@@ -779,7 +779,7 @@ public final class Ashe implements HeroKit {
 		a.scope = 0;
 		Combat.animate(player, "ult_cast");
 		AsheSounds.split(player, "bob.cast", player.position(), 60);
-		ultLine(player);
+		HeroSounds.ultLine(player, AsheSounds.of("ult.friendly"), AsheSounds.of("ult.enemy"));
 		// he comes at the cast's start, at her feet, facing her way (D 1536 #149 / #115)
 		BobEntity old = a.bob == null ? null : bob(player, a);
 		if (old != null) {
@@ -834,23 +834,6 @@ public final class Ashe implements HeroKit {
 			}
 		}
 		return null;
-	}
-
-	/** B.O.B.'s cast line: hers in her head, the allies' and the enemies' from her (Cassidy's way). */
-	private static void ultLine(ServerPlayer hero) {
-		net.minecraft.sounds.SoundEvent own = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(Overcraft.id("ashe.voice.ultimate"));
-		net.minecraft.sounds.SoundEvent friendly = AsheSounds.of("ult.friendly"), enemy = AsheSounds.of("ult.enemy");
-		if (own != null) {
-			HeroSounds.toOwner(hero, own);
-		}
-		for (ServerPlayer listener : hero.level().players()) {
-			net.minecraft.sounds.SoundEvent line = Allies.isSelfOrAlly(hero, listener) ? friendly : enemy;
-			if (listener != hero && line != null) {
-				listener.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-					net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(line), net.minecraft.sounds.SoundSource.PLAYERS,
-					hero.getX(), hero.getEyeY(), hero.getZ(), 5, 1.0f, hero.getRandom().nextLong()));
-			}
-		}
 	}
 
 	/** The enemy B.O.B. fires at: one she shot in the last 3 s if he sees it, else the nearest he sees, those in the fight first (a cow only when there's nothing else), within 40 m (W; ours the rule). */

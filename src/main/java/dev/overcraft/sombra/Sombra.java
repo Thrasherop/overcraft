@@ -138,7 +138,7 @@ public final class Sombra implements HeroKit {
 		Effects.play(player.level(), "sombra_emp_cast", player.position(), Vec3.ZERO, player, 0, player);
 		// her cast, and her lines: "EMP activated!" to her side, the Spanish one to her enemies (069A, 0699)
 		SombraSounds.own(player, "emp.cast");
-		dev.overcraft.hero.HeroSounds.ultLine(player, SombraSounds.of("ult.friendly"), SombraSounds.of("ult.enemy"), 5);
+		dev.overcraft.hero.HeroSounds.ultLine(player, SombraSounds.of("ult.friendly"), SombraSounds.of("ult.enemy"));
 		Stealth.end(player, s);
 	}
 

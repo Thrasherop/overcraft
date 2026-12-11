@@ -243,7 +243,7 @@ public final class Lucio implements HeroKit {
 			HeroSounds.split(player, OcSounds.LUCIO_BARRIER_CAST, OcSounds.LUCIO_BARRIER_CAST_3P, player.position());
 			// its look (11BF): a ring out across the ground and bands rising round him
 			Effects.play((ServerLevel) player.level(), "sound_barrier_cast", player.position(), player);
-			HeroSounds.ultLine(player, OcSounds.LUCIO_ULT_FRIENDLY, OcSounds.LUCIO_ULT_ENEMY, 4);
+			HeroSounds.ultLine(player, OcSounds.LUCIO_ULT_FRIENDLY, OcSounds.LUCIO_ULT_ENEMY);
 			// the small leap (ours: the wiki gives none): the client moves him, so it's sent as his motion, keeping the run his
 			// client reports (#109: from the server's stale copy a 5.5 m/s run dropped to 0.64 m/s at the leap)
 			Vec3 run = Combat.motion(player);

@@ -128,29 +128,12 @@ public final class Cassidy implements HeroKit {
 			c.lineAt = -1;
 			// "It's high noon" (022F #621: his own key F1AC 183B, allies' F1AB 0487 "Step right up", enemies' F1AA 01D5): he hears
 			// only his own (found playing, T12c: he heard both his and the allies' line)
-			ultLine(player);
+			HeroSounds.ultLine(player, CassidySounds.of("ult.friendly"), CassidySounds.of("ult.enemy"));
 		}
 		int look = (c.silverAim ? LOOK_SILVER : 0) | (c.deadeye >= 0 ? LOOK_DEADEYE : 0);
 		Integer was = player.getAttached(HeroManager.CASSIDY_LOOK);
 		if (was == null ? look != 0 : was != look) {
 			player.setAttached(HeroManager.CASSIDY_LOOK, look);
-		}
-	}
-
-	/** Deadeye's cast line: his own copy in his head, the allies' and the enemies' from him (HeroSounds.ultLine's way). */
-	private static void ultLine(ServerPlayer hero) {
-		net.minecraft.sounds.SoundEvent own = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(Overcraft.id("cassidy.voice.ultimate"));
-		net.minecraft.sounds.SoundEvent friendly = CassidySounds.of("ult.friendly"), enemy = CassidySounds.of("ult.enemy");
-		if (own != null) {
-			HeroSounds.toOwner(hero, own);
-		}
-		for (ServerPlayer listener : hero.level().players()) {
-			net.minecraft.sounds.SoundEvent line = Allies.isSelfOrAlly(hero, listener) ? friendly : enemy;
-			if (listener != hero && line != null) {
-				listener.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-					net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(line), net.minecraft.sounds.SoundSource.PLAYERS,
-					hero.getX(), hero.getEyeY(), hero.getZ(), 5, 1.0f, hero.getRandom().nextLong()));
-			}
 		}
 	}
 

@@ -424,7 +424,7 @@ public final class Tracer implements HeroKit {
 		PulseBombEntity bomb = new PulseBombEntity(player, player.level());
 		bomb.launch(from, player.getViewVector(1.0f), Ow.speed(BOMB_SPEED));
 		player.level().addFreshEntity(bomb);
-		HeroSounds.ultLine(player, TracerSounds.of("ult.friendly"), TracerSounds.of("ult.enemy"), 5);
+		HeroSounds.ultLine(player, TracerSounds.of("ult.friendly"), TracerSounds.of("ult.enemy"));
 	}
 
 	/**

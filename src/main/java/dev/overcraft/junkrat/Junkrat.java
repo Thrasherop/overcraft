@@ -561,24 +561,7 @@ public final class Junkrat implements HeroKit {
 		// the cast 1749 (the fuse's sparks at his hand 1.3 s in) and the tire set down 4557 (JunkratFx)
 		Effects.play(level, "jr_tire_cast", tire.position(), Vec3.ZERO, player, 0, player);
 		JunkratSounds.split(player, "tire.loop", at, 60);
-		ultLine(player);
-	}
-
-	/** RIP-Tire's line: his own copy in his head, the allies' and the enemies' from him (Cassidy's way; D 0232 #572). */
-	private static void ultLine(ServerPlayer hero) {
-		net.minecraft.sounds.SoundEvent own = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(Overcraft.id("junkrat.voice.ultimate"));
-		net.minecraft.sounds.SoundEvent friendly = JunkratSounds.of("ult.friendly"), enemy = JunkratSounds.of("ult.enemy");
-		if (own != null) {
-			HeroSounds.toOwner(hero, own);
-		}
-		for (ServerPlayer listener : hero.level().players()) {
-			net.minecraft.sounds.SoundEvent line = Allies.isSelfOrAlly(hero, listener) ? friendly : enemy;
-			if (listener != hero && line != null) {
-				listener.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-					net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(line), net.minecraft.sounds.SoundSource.PLAYERS,
-					hero.getX(), hero.getEyeY(), hero.getZ(), 5, 1.0f, hero.getRandom().nextLong()));
-			}
-		}
+		HeroSounds.ultLine(player, JunkratSounds.of("ult.friendly"), JunkratSounds.of("ult.enemy"));
 	}
 
 	/** Whether a tire out {@code ticks} of game time is past its 10 s by more than half a second (one that stopped ticking: ours). */

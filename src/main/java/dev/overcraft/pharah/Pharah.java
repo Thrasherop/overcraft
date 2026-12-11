@@ -448,7 +448,7 @@ public final class Pharah implements HeroKit {
 			slow(player, true);
 			Combat.animate(player, "barrage");
 			PharahSounds.split(player, "barrage.cast", player.getEyePosition(), 100);
-			dev.overcraft.hero.HeroSounds.ultLine(player, PharahSounds.of("ult.friendly"), PharahSounds.of("ult.enemy"), 5);
+			dev.overcraft.hero.HeroSounds.ultLine(player, PharahSounds.of("ult.friendly"), PharahSounds.of("ult.enemy"));
 		}
 		if ((pressed & HeroInputPayload.PRESS_RELOAD) != 0 && s.pharahBarrage < 0) {
 			startReload(player, s);

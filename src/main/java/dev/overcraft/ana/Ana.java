@@ -198,21 +198,10 @@ public final class Ana implements HeroKit {
 	/**
 	 * Her Nano Boost lines as the cast starts (545C's listener keys, ana.txt's voice section): her own (1836, M: read as
 	 * hers) to her, one to the boosted ally (0678, L which listener group), "Nano boost administered!" (05F6) to the rest of
-	 * her side and her Arabic line (05F7) to enemies, from her, out to 80 m.
+	 * her side and her Arabic line (05F7) to enemies, from her, at any distance (#200).
 	 */
 	private static void nanoLines(ServerPlayer ana, LivingEntity target) {
-		HeroSounds.toOwner(ana, line("ana.voice.ultimate"));
-		float volume = 80 / 16f;
-		for (ServerPlayer listener : ana.level().players()) {
-			if (listener == ana || listener.distanceTo(ana) > 88) {
-				continue;
-			}
-			SoundEvent sound = listener == target ? line("ana.voice.nano_cast")
-				: Allies.isSelfOrAlly(ana, listener) ? OcSounds.ANA_ULT_FRIENDLY : OcSounds.ANA_ULT_ENEMY;
-			listener.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-				net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), net.minecraft.sounds.SoundSource.PLAYERS,
-				ana.getX(), ana.getEyeY(), ana.getZ(), volume, 1, ana.getRandom().nextLong()));
-		}
+		HeroSounds.ultLine(ana, line("ana.voice.ultimate"), OcSounds.ANA_ULT_FRIENDLY, OcSounds.ANA_ULT_ENEMY, target, line("ana.voice.nano_cast"));
 	}
 
 	private static SoundEvent line(String name) {
