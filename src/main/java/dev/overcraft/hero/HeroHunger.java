@@ -55,6 +55,7 @@ public final class HeroHunger {
 
 	/** Each tick, before the kit's. {@code state.hungryAt}: when the lock comes, set once as they get too hungry, so more presses don't put it off. */
 	public static void tick(ServerPlayer player, HeroState state) {
+		autoEat(player, state);
 		if (player.getFoodData().getFoodLevel() > TOO_HUNGRY || player.getAbilities().invulnerable || !HeroManager.heroMode(player)) {
 			if (player.getFoodData().getFoodLevel() > TOO_HUNGRY) {
 				state.hungryAt = -1;
@@ -71,6 +72,48 @@ public final class HeroHunger {
 		if (now >= state.hungryAt && !locked(player)) {
 			player.setAttached(LOCKED, true);
 		}
+	}
+
+	/**
+	 * Hungry down to the level the player set (3 bars unless they changed it: owner, 2026-12-10, "have food auto eat once at 3 bars"): one item of
+	 * food, at once. A hero's hands are full, so there's no chewing (ours), and the gun goes on. Once: when one wasn't enough to get over the level, no
+	 * second one until hunger falls again or they've been out of hero mode. Minecraft's own code eats it: saturation, bowls, sounds, statistics.
+	 */
+	private static void autoEat(ServerPlayer player, HeroState state) {
+		int bars = HeroManager.options(player).autoEat(), level = player.getFoodData().getFoodLevel();
+		if (bars <= 0 || level > bars * 2 || !HeroManager.heroMode(player)) {
+			state.autoAteAt = HeroState.NOT_EATEN;
+			return;
+		}
+		if (level >= state.autoAteAt || !player.isAlive() || player.getAbilities().invulnerable || player.isSpectator()) {
+			return;
+		}
+		net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
+		// the hotbar first, then the rest (0 to 8, 9 to 35), the off hand last
+		for (int slot = 0; slot <= net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND; slot++) {
+			if (slot >= net.minecraft.world.entity.player.Inventory.INVENTORY_SIZE && slot != net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND) {
+				continue;
+			}
+			net.minecraft.world.item.ItemStack food = inventory.getItem(slot);
+			if (plainFood(food)) {
+				net.minecraft.network.chat.Component name = food.getHoverName();
+				inventory.setItem(slot, food.finishUsingItem(player.level(), player));
+				state.autoAteAt = player.getFoodData().getFoodLevel();
+				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("overcraft.hud.auto_ate", name));
+				return;
+			}
+		}
+	}
+
+	/**
+	 * Food that only feeds: nothing that gives an effect, good or bad (rotten flesh, raw chicken, pufferfish, spider eyes, golden apples, suspicious
+	 * stew) or teleports (chorus fruit). Honey is food too: it only takes poison away.
+	 */
+	public static boolean plainFood(net.minecraft.world.item.ItemStack stack) {
+		var consumable = stack.get(net.minecraft.core.component.DataComponents.CONSUMABLE);
+		return !stack.isEmpty() && stack.has(net.minecraft.core.component.DataComponents.FOOD) && consumable != null
+			&& !stack.has(net.minecraft.core.component.DataComponents.SUSPICIOUS_STEW_EFFECTS)
+			&& consumable.onConsumeEffects().stream().allMatch(e -> e instanceof net.minecraft.world.item.consume_effects.RemoveStatusEffectsConsumeEffect);
 	}
 
 	/** An exhaustion cost as this player pays it. */

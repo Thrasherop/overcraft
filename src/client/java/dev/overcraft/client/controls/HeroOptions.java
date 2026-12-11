@@ -45,6 +45,11 @@ public final class HeroOptions {
 		 * Purr makes no range wall (70F9).
 		 */
 		public boolean hidePurrRing = false;
+		/**
+		 * Hero mode eats one item of food by itself when hunger is down to this many bars (owner, 2026-12-10: "have food auto eat once at 3
+		 * bars that is configurable"): 3 to 9, or 0 for never. A hero's hunger stops at 3 (HeroHunger), so lower would never come.
+		 */
+		public int autoEatBars = 3;
 	}
 
 	private static Values values = new Values();
@@ -69,6 +74,7 @@ public final class HeroOptions {
 		}
 		values.ofudaSensitivity = Math.clamp(values.ofudaSensitivity, 10, 100);
 		values.swiftStepSensitivity = Math.clamp(values.swiftStepSensitivity, 10, 100);
+		values.autoEatBars = values.autoEatBars <= 0 ? 0 : Math.clamp(values.autoEatBars, 3, 9);
 	}
 
 	/** Saves, and tells the server the options it acts on. */
@@ -86,7 +92,7 @@ public final class HeroOptions {
 	public static void send() {
 		if (ClientPlayNetworking.canSend(HeroOptionsPayload.TYPE)) {
 			ClientPlayNetworking.send(new HeroOptionsPayload(values.ofudaSensitivity / 100f, values.swiftStepSensitivity / 100f,
-				values.ofudaCancelsReload, values.friendlyFire, values.hidePurrRing));
+				values.ofudaCancelsReload, values.friendlyFire, values.hidePurrRing, values.autoEatBars));
 		}
 	}
 

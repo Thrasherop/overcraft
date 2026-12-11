@@ -261,6 +261,9 @@ public final class HeroState {
 	/** Hacked, for her client (Sojourn.MODE_SILENCED). */
 	/** Too hungry for abilities from this game time on, -1 not (HeroHunger); and the last ability or ultimate pressed. */
 	public long hungryAt = -1, abilityPressedAt = -10_000;
+	/** The food points eaten at last by itself (HeroHunger.autoEat): no more until hunger is over the level set, or lower than this. */
+	public int autoAteAt = NOT_EATEN;
+	public static final int NOT_EATEN = 99;
 	public boolean sojournSilenced;
 	/** Ticks left of the Charged Shot's recovery (D v2447, 1A23 #438 / #636). */
 	public double sojournChargedLock;

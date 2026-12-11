@@ -37,7 +37,7 @@ import static dev.overcraft.client.hud.HudDraw.outline;
  * Hero mode's options, Overwatch style: tabs across the top (CONTROLS and HERO here; video, sound and mouse open
  * Minecraft's own screens, which hero mode shares). CONTROLS: the hero's key set by section, each action with the hero's
  * own name for it (PRIMARY FIRE: HEALING OFUDA); click a key box, then press a key or mouse button; Esc cancels, Delete
- * clears. HERO: Overwatch's hero-specific options (HeroOptions); click to switch, or the arrows to change a percentage.
+ * clears. HERO: Overwatch's hero-specific options (HeroOptions); click to switch, or the arrows to change a percentage or the hunger bars.
  */
 public class OverwatchOptionsScreen extends OwScreen {
 	private static final float LEFT = 130;
@@ -62,7 +62,7 @@ public class OverwatchOptionsScreen extends OwScreen {
 	private int page = CONTROLS;
 
 	/**
-	 * One of the HERO page's options: a switch, or a percentage from 10 to 100 in steps of 10; hero, whose own it is
+	 * One of the HERO page's options: a switch, a percentage from 10 to 100 in steps of 10, or hunger bars; hero, whose own it is
 	 * (null: every hero's).
 	 */
 	private record Option(String key, @Nullable BooleanSupplier on, @Nullable Consumer<Boolean> setOn,
@@ -71,14 +71,23 @@ public class OverwatchOptionsScreen extends OwScreen {
 			   @Nullable IntConsumer setPercent) {
 			this(key, on, setOn, percent, setPercent, Hero.KIRIKO);
 		}
+
+		/** In hunger bars, not percent. */
+		boolean bars() {
+			return key.equals("auto_eat");
+		}
 	}
 
 	/** The first ALL_HEROES options are every hero's (under "ALL HEROES"), the rest the hero's own (under their name). */
-	private static final int ALL_HEROES = 2;
+	private static final int ALL_HEROES = 3;
+	/** The lowest step of eating by itself: never. Above it, hunger bars. */
+	private static final int NEVER = 2;
 	private static final List<Option> ALL_OPTIONS = List.of(
 		new Option("friendly_fire", () -> HeroOptions.get().friendlyFire, v -> HeroOptions.get().friendlyFire = v, null, null,
 			null),
 		new Option("hero_arms", () -> HeroOptions.get().heroArms, v -> HeroOptions.get().heroArms = v, null, null, null),
+		new Option("auto_eat", null, null, () -> Math.max(NEVER, HeroOptions.get().autoEatBars),
+			v -> HeroOptions.get().autoEatBars = v <= NEVER ? 0 : v, null),
 		new Option("ofuda_sensitivity", null, null, () -> HeroOptions.get().ofudaSensitivity,
 			v -> HeroOptions.get().ofudaSensitivity = v),
 		new Option("toggle_ofuda", () -> HeroOptions.get().toggleOfuda, v -> HeroOptions.get().toggleOfuda = v, null, null),
@@ -381,7 +390,8 @@ public class OverwatchOptionsScreen extends OwScreen {
 			// the value cell's left half lowers it, the right half raises it
 			float cellCenter = LEFT + WIDTH - 4 - 110;
 			int step = refX(mouseX) < cellCenter ? -10 : 10;
-			option.setPercent().accept(Math.clamp(option.percent().getAsInt() + step, 10, 100));
+			option.setPercent().accept(option.bars() ? Math.clamp(option.percent().getAsInt() + Integer.signum(step), NEVER, 9)
+				: Math.clamp(option.percent().getAsInt() + step, 10, 100));
 		}
 		HeroOptions.changed();
 		return true;
@@ -410,7 +420,9 @@ public class OverwatchOptionsScreen extends OwScreen {
 				value = Component.translatable(option.on().getAsBoolean() ? "options.on" : "options.off").getString()
 					.toUpperCase(Locale.ROOT);
 			} else {
-				value = option.percent().getAsInt() + "%";
+				int now = option.percent().getAsInt();
+				value = !option.bars() ? now + "%" : now <= NEVER ? Component.translatable("options.off").getString().toUpperCase(Locale.ROOT)
+					: Component.translatable("overcraft.options.hero.auto_eat.bars", now).getString().toUpperCase(Locale.ROOT);
 				HudText.draw(g, Face.BODY, "<", x + 16, y + 2 + h / 2 + 7, 14, TEXT_DIM, Align.CENTER);
 				HudText.draw(g, Face.BODY, ">", x + w - 16, y + 2 + h / 2 + 7, 14, TEXT_DIM, Align.CENTER);
 			}
