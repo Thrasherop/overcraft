@@ -75,7 +75,7 @@ public class OfudaEntity extends OwProjectile {
 	public void tick() {
 		LivingEntity target = target();
 		if (target != null) {
-			Vec3 to = target.getBoundingBox().getCenter().subtract(position());
+			Vec3 to = dev.overcraft.hero.HeroBoxes.middle(target).subtract(position());
 			if (to.lengthSqr() > 1.0E-4) {
 				// Urgent Care (perk): faster toward an ally below half health
 				boolean urgent = getOwner() instanceof Player owner && HeroManager.hasPerk(owner, Perk.KIRIKO_URGENT_CARE)

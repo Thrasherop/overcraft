@@ -52,7 +52,7 @@ public final class Headshot {
 		HeroBoxes.Shape hero = HeroBoxes.of(target);
 		if (hero != null && hero.head() != null) {
 			// the head of their model, the shot turned into its frame
-			return crossed(hero.head(), target.getBbWidth(), HeroBoxes.local(target, at), HeroBoxes.turn(direction, -target.getYHeadRot()), radius);
+			return crossed(hero.head(), target.getBbWidth(), HeroBoxes.local(target, at), HeroBoxes.turn(direction, -HeroBoxes.yaw(target)), radius);
 		}
 		Plan plan = plan(target);
 		// a front-headed mob's head as Minecraft draws it, where there's one (#186: HeadBoxes; most of it is outside the box, where

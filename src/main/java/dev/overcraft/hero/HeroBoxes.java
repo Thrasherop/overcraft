@@ -79,10 +79,15 @@ public final class HeroBoxes {
 		return new AABB(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble(), a.get(3).getAsDouble(), a.get(4).getAsDouble(), a.get(5).getAsDouble());
 	}
 
-	/** {@code entity}'s body as drawn, or null: not a hero, or one whose body is Minecraft's box now. */
+	/** {@code entity}'s body as drawn, or null: not a hero, or one whose body is Minecraft's box now. Anything lying (slept, knocked down: Held, #203) has one. */
 	public static @Nullable Shape of(Entity entity) {
-		if (devOff || !(entity instanceof LivingEntity living) || living.isSleeping() || living.isPassenger()
-			|| Boolean.TRUE.equals(living.getAttached(HeroManager.ASLEEP))) {
+		if (devOff || !(entity instanceof LivingEntity living) || living.isSleeping() || living.isPassenger()) {
+			return null;
+		}
+		if (Held.lying(living)) {
+			return lain(living);
+		}
+		if (Boolean.TRUE.equals(living.getAttached(HeroManager.ASLEEP)) && Held.of(living) == null) {
 			return null;
 		}
 		Pose pose = living.getPose();
@@ -109,6 +114,41 @@ public final class HeroBoxes {
 		Vec3 way = turn(moved, -living.getYHeadRot());
 		String run = Math.abs(way.z) >= Math.abs(way.x) ? way.z > 0 ? "ahead" : "back" : way.x > 0 ? "left" : "right";
 		return stances.getOrDefault(run, stand);
+	}
+
+	/** Its body lying: a hero's own, anything else's by its size (Held.shape). */
+	private static Shape lain(LivingEntity e) {
+		String model = model(e);
+		Shape down = model == null || !Table.SHAPES.containsKey(model) ? null : Table.SHAPES.get(model).get("down");
+		return down != null ? down : Held.shape(e);
+	}
+
+	/** How high it reaches above its feet at {@code now} (game time, a fraction for a frame): less, lying (#203). */
+	public static double top(LivingEntity e, double now) {
+		Held held = Held.of(e);
+		double over = held == null ? 0 : held.over(now);
+		return over <= 0 ? e.getBbHeight()
+			: net.minecraft.util.Mth.lerp(over, e.getBbHeight(), lain(e).body().stream().mapToDouble(b -> b.maxY).max().orElse(e.getBbHeight()));
+	}
+
+	/**
+	 * Where something that aims by itself aims on it: the middle of its box, or lying (#203) of the biggest part of its body. At a standing
+	 * height a turret's shots passed over it.
+	 */
+	public static Vec3 middle(Entity e) {
+		return up(e, 0.5);
+	}
+
+	/** The same {@code share} of its height up, standing. */
+	public static Vec3 up(Entity e, double share) {
+		if (!(e instanceof LivingEntity living) || !Held.lying(living)) {
+			return e.position().add(0, e.getBbHeight() * share, 0);
+		}
+		AABB biggest = null;
+		for (AABB b : lain(living).body()) {
+			biggest = biggest == null || b.getXsize() * b.getYsize() * b.getZsize() > biggest.getXsize() * biggest.getYsize() * biggest.getZsize() ? b : biggest;
+		}
+		return biggest == null ? e.position() : world(e, biggest.getCenter());
 	}
 
 	private record Ran(Vec3 step, int tick) {
@@ -162,13 +202,18 @@ public final class HeroBoxes {
 		return other.isPresent() && (best == null || other.get().distanceToSqr(from) < best.distanceToSqr(from)) ? other.get() : best;
 	}
 
+	/** Which way its body is turned: a hero's as they look, a lying mob's own (its head may be turned: LivingEntityRenderer draws the rest by this). */
+	public static float yaw(Entity e) {
+		return e instanceof LivingEntity living && model(living) == null ? living.yBodyRot : e.getYHeadRot();
+	}
+
 	/** A point in the world in {@code e}'s model's frame. */
 	static Vec3 local(Entity e, Vec3 p) {
-		return turn(p.subtract(e.position()), -e.getYHeadRot());
+		return turn(p.subtract(e.position()), -yaw(e));
 	}
 
 	static Vec3 world(Entity e, Vec3 p) {
-		return turn(p, e.getYHeadRot()).add(e.position());
+		return turn(p, yaw(e)).add(e.position());
 	}
 
 	/** Ahead (0, 0, 1) goes to (-sin, 0, cos), Minecraft's yaw; the hero's left (1, 0, 0) to (cos, 0, sin). */

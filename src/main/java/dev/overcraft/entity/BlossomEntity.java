@@ -87,7 +87,7 @@ public class BlossomEntity extends OwProjectile {
 
 	/** Where it heads on its ally: the chest (his hardpoint 0001, 1.47 m of 2.17: two thirds of the height). */
 	public static Vec3 chest(LivingEntity target) {
-		return target.position().add(0, target.getBbHeight() * 0.68, 0);
+		return dev.overcraft.hero.HeroBoxes.up(target, 0.68);
 	}
 
 	@Override

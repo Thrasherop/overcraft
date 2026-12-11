@@ -161,7 +161,7 @@ public final class AnaFx {
 		}
 		Particle z = Fx.particle("ana_z", or(h.enemy, Palette.ANA_SLEEP_Z));
 		if (z != null) {
-			Vec3 head = e.position().add(0, e.getBbHeight() + 0.1, 0);
+			Vec3 head = e.position().add(0, dev.overcraft.hero.HeroBoxes.top(e, e.level().getGameTime()) + 0.1, 0);
 			Vec3 drift = new Vec3(range(-0.15f, 0.15f), 1.4f / 3, range(-0.15f, 0.15f));
 			Fx.add(z.at(head).velocity(drift).life(3).size(0.04f, 0.33f).fade(0.15f, 0.6f).nearFade(0.5f));
 		}

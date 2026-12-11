@@ -112,6 +112,8 @@ public final class HeroModelRenderer {
 	private static final int VIEW_MODEL_MIN_LIGHT = 11;
 	/** How white an entity flashes (Protection Suzu's cleanse: client/effect/Cleansed). */
 	public static final RenderStateDataKey<Float> WHITE = RenderStateDataKey.create(() -> "overcraft:white");
+	/** How a slept or knocked down mob is laid over (HeldLook.laid). */
+	public static final RenderStateDataKey<float[]> LAID = RenderStateDataKey.create(() -> "overcraft:laid");
 	/** The hero each entity was last drawn as (by entity id), while it's in hero mode or dying. */
 	private static final Map<Integer, Hero> LAST_HERO = new HashMap<>();
 
@@ -232,7 +234,9 @@ public final class HeroModelRenderer {
 		if (byEmote != null) {
 			hidden = new java.util.HashSet<>(hidden);
 			hidden.addAll(byEmote);
-		} else if (!previewing && EmoteProps.holds(hero.id, animator)) {
+		} else if (!previewing && (EmoteProps.holds(hero.id, animator)
+			// slept or knocked down (#203): the clips all heroes share were made without her kunai and paper, and carried them off behind her
+			|| hero == Hero.KIRIKO && dev.overcraft.hero.Held.of(entity) instanceof dev.overcraft.hero.Held held && held.kind() != dev.overcraft.hero.Held.STUN)) {
 			hidden = allProps(loaded.model());
 		}
 		state.setData(DRAW, new Draw(loaded, skin, animator.climbShift(), hidden, preview == null,

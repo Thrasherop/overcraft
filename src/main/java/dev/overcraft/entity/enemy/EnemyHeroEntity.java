@@ -237,7 +237,7 @@ public abstract class EnemyHeroEntity extends Monster {
 
 	/** Where it aims a shot at {@code target}: the middle of its box, leading nothing (a skeleton's aim, ours). */
 	protected static Vec3 bodyOf(LivingEntity target) {
-		return target.getBoundingBox().getCenter();
+		return dev.overcraft.hero.HeroBoxes.middle(target);
 	}
 
 	/** A point from its eyes in the frame of {@code look} (right, up, ahead), or its eyes when a wall is between. */

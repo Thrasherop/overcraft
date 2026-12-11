@@ -319,7 +319,7 @@ public final class Moira implements HeroKit {
 		if (m.beamTarget >= 0 && level.getEntity(m.beamTarget) instanceof LivingEntity held && held.isAlive()
 			&& Allies.lockOn(player, held) && held.getBoundingBox().getCenter().distanceTo(eye) <= BEAM_RANGE
 			&& Combat.inSight(level, eye, held, player)) {
-			Vec3 c = held.getBoundingBox().getCenter();
+			Vec3 c = dev.overcraft.hero.HeroBoxes.middle(held);
 			Vec3 to = c.subtract(eye);
 			double along = Math.max(0, to.dot(look));
 			double off = Math.sqrt(Math.max(0, held.getBoundingBox().distanceToSqr(eye.add(look.scale(along)))));

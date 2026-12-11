@@ -1147,6 +1147,11 @@ public final class HeroAnimator {
 	 */
 	public static final float[] SWING = {-0.4f, 1, 0, 30, 0};
 
+	/** A model's Camera bone (HeldLook), or -1. */
+	public static int eyeNode(SkinnedModel model) {
+		return UpperBody.eye(model);
+	}
+
 	public Matrix4f[] poseFirstPerson(SkinnedModel model, LivingEntity entity, float now, Matrix4f view) {
 		torbjornLook(entity);
 		lastSeen = now;
@@ -1271,6 +1276,7 @@ public final class HeroAnimator {
 			actions.cancel("stealth_486", now);
 		}
 		actionsFirstPerson.apply(model, pose, now, null);
+		dev.overcraft.client.HeldLook.poseView(model, dev.overcraft.client.HeldLook.of(entity, now * 20D), pose, blaster);
 		if (sombra) {
 			SkinnedModel.Clip end = clip(model, "add_stealth_486_end");
 			float past = since("stealth_486", now) - (float) dev.overcraft.sombra.SombraStats.STEALTH_IN_CLIP;
@@ -1727,6 +1733,12 @@ public final class HeroAnimator {
 		}
 		// Overwatch's aim pose sheets on top of everything: spine, neck, arms and gun follow where the hero aims up or down (#95)
 		float lookPitch = asleep ? 0 : headPitch - aimSheets(model, pose, now, headPitch);
+		// slept, knocked down, stunned (#203): over all of it
+		dev.overcraft.client.HeldLook.Look held = dev.overcraft.client.HeldLook.of(entity, now * 20D);
+		if (dev.overcraft.client.HeldLook.pose(model, held, pose, blaster)) {
+			lookPitch *= 1 - held.weight();
+			netHeadYaw *= 1 - held.weight();
+		}
 
 		stepCloth(model, entity, pose, now);
 		lastPose = pose;

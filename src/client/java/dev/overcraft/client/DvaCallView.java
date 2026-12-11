@@ -97,7 +97,7 @@ public final class DvaCallView {
 	 * The view pulled in along the ray from her eyes where a block is in the way, as Minecraft's third person is (Camera's
 	 * getMaxZoom: 0.1 m off the face): a wall at her back, a ledge's block (the critic of 83b6bfa, #133).
 	 */
-	private static Vec3 inOpenAir(net.minecraft.client.player.AbstractClientPlayer player, Vec3 eye, Vec3 want) {
+	static Vec3 inOpenAir(net.minecraft.client.player.AbstractClientPlayer player, Vec3 eye, Vec3 want) {
 		Vec3 to = want.subtract(eye);
 		double length = to.length();
 		if (length < 1.0E-4) {

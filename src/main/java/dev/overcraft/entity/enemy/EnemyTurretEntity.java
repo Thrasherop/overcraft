@@ -126,7 +126,7 @@ public class EnemyTurretEntity extends TurretEntity implements Enemy {
 			return;
 		}
 		Vec3 gun = gun();
-		Vec3 to = target.getBoundingBox().getCenter().subtract(gun);
+		Vec3 to = dev.overcraft.hero.HeroBoxes.middle(target).subtract(gun);
 		float want = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
 		float diff = net.minecraft.util.Mth.wrapDegrees(want - getYRot());
 		float turn = (float) Math.max(-TURRET_TURN, Math.min(TURRET_TURN, diff));
@@ -136,7 +136,7 @@ public class EnemyTurretEntity extends TurretEntity implements Enemy {
 			return;
 		}
 		fireIn += TURRET_INTERVAL * 20;
-		Vec3 at = target.getBoundingBox().getCenter();
+		Vec3 at = dev.overcraft.hero.HeroBoxes.middle(target);
 		fired();
 		Barriers.Shape barrier = Barriers.between(level, gun, at, owner);
 		if (barrier != null) {

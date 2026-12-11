@@ -381,7 +381,7 @@ public class TurretEntity extends Mob implements OwnableEntity, SurfaceStuck {
 			return;
 		}
 		Vec3 gun = gun();
-		Vec3 to = target.getBoundingBox().getCenter().subtract(gun);
+		Vec3 to = dev.overcraft.hero.HeroBoxes.middle(target).subtract(gun);
 		float want = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
 		float diff = net.minecraft.util.Mth.wrapDegrees(want - getYRot());
 		float turn = (float) Math.max(-TURRET_TURN, Math.min(TURRET_TURN, diff));
@@ -417,7 +417,7 @@ public class TurretEntity extends Mob implements OwnableEntity, SurfaceStuck {
 	/** One hitscan shot at {@code target}'s middle: an enemy barrier between takes it (Barriers.between). */
 	private void shoot(ServerLevel level, ServerPlayer owner, LivingEntity target, double damage, boolean missile) {
 		Vec3 gun = gun();
-		Vec3 at = target.getBoundingBox().getCenter();
+		Vec3 at = dev.overcraft.hero.HeroBoxes.middle(target);
 		fired();
 		Barriers.Shape barrier = Barriers.between(level, gun, at, owner);
 		if (barrier != null) {

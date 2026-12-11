@@ -2217,7 +2217,7 @@ public final class HeroHud {
 			// just above the head, a few pixels clear of it on screen (hero mode hides allies' Minecraft name tags: the
 			// name is in the marker). It was 0.35 m above in the world, which an ally close by put near the top of the
 			// screen, far above their head (the fourth critique); off the top, it's off the screen
-			Vec3 head = at.add(0, ally.getBbHeight() + 0.05, 0);
+			Vec3 head = at.add(0, dev.overcraft.hero.HeroBoxes.top(ally, ally.level().getGameTime() + partial) + 0.05, 0);
 			float[] screen = project(head, w, h);
 			if (screen == null) {
 				continue;

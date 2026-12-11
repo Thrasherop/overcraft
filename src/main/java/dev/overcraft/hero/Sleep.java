@@ -44,6 +44,14 @@ public final class Sleep {
 	/** Players on their way down from a float: no fall counts till they land. */
 	private static final Map<UUID, ServerPlayer> FLOATED = new java.util.concurrent.ConcurrentHashMap<>();
 
+	/** The hold as it is now, and how it looks to everyone (Held). */
+	private static void hold(LivingEntity entity, Sleeper s) {
+		SLEEPERS.put(entity.getUUID(), s);
+		if (!Held.devOff) {
+			entity.setAttached(HeroManager.HELD, Held.of(entity.getAttached(HeroManager.HELD), s.hold(), entity.level().getGameTime()));
+		}
+	}
+
 	/** (Concurrent: Mob.isNoAi asks this from worldgen threads too.) */
 	private static final Map<UUID, Sleeper> SLEEPERS = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -63,7 +71,7 @@ public final class Sleep {
 		if (hold == null) {
 			return;
 		}
-		SLEEPERS.put(entity.getUUID(), new Sleeper(entity, hold));
+		hold(entity, new Sleeper(entity, hold));
 		if (old == null || old.stun) {
 			// the sleep's bed (1A1F, as long as the sleep): the sleeper's own, everyone else's at it (45 m)
 			sound(entity, dev.overcraft.registry.OcSounds.ANA_SLEEP_TARGET, dev.overcraft.registry.OcSounds.ANA_SLEEP);
@@ -163,7 +171,9 @@ public final class Sleep {
 				Effects.play(level, "brigitte_stun_end", entity.position(), Vec3.ZERO, entity, 0, null);
 			}
 		} else {
-			SLEEPERS.put(entity.getUUID(), new Sleeper(s.entity, after));
+			if (!after.equals(s.hold())) {
+				hold(entity, new Sleeper(s.entity, after));
+			}
 		}
 		return told;
 	}
@@ -204,7 +214,7 @@ public final class Sleep {
 		if (hold == null) {
 			return false;
 		}
-		SLEEPERS.put(entity.getUUID(), new Sleeper(entity, hold));
+		hold(entity, new Sleeper(entity, hold));
 		if (entity instanceof ServerPlayer player) {
 			// held still by their client as a sleeper is (a stunned player walked on through it: found playing, two clients)
 			player.setAttached(HeroManager.ASLEEP, true);
@@ -262,7 +272,7 @@ public final class Sleep {
 		}
 		long now = entity.level().getGameTime();
 		if (now - s.since >= Ow.ticks(AnaStats.SLEEP_WAKE_FROM) && s.until - now > Ow.ticks(AnaStats.SLEEP_WAKING)) {
-			SLEEPERS.put(entity.getUUID(), new Sleeper(s.entity, s.since, now + Ow.ticks(AnaStats.SLEEP_WAKING), true));
+			hold(entity, new Sleeper(s.entity, s.since, now + Ow.ticks(AnaStats.SLEEP_WAKING), true));
 		}
 	}
 
@@ -361,6 +371,11 @@ public final class Sleep {
 
 	private static void wake(Sleeper s) {
 		SLEEPERS.remove(s.entity.getUUID());
+		Held look = s.entity.getAttached(HeroManager.HELD);
+		if (look != null) {
+			// (dead on the ground, it stays lying)
+			s.entity.setAttached(HeroManager.HELD, s.entity.isDeadOrDying() ? look.dead(s.entity.level().getGameTime()) : null);
+		}
 		if (s.stun) {
 			if (s.entity instanceof ServerPlayer player) {
 				// (left set, a stunned player stayed frozen for good: found playing, two clients)

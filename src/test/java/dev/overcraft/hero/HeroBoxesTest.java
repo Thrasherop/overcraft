@@ -26,7 +26,7 @@ class HeroBoxesTest {
 		for (Hero hero : Hero.values()) {
 			JsonObject stances = table.getAsJsonObject(hero.id);
 			assertNotNull(stances, hero.id);
-			for (String stance : List.of("stand", "ahead", "back", "left", "right", "air")) {
+			for (String stance : List.of("stand", "ahead", "back", "left", "right", "air", "down")) {
 				JsonObject shape = stances.getAsJsonObject(stance);
 				assertNotNull(shape, hero.id + " " + stance);
 				assertTrue(shape.getAsJsonArray("body").size() >= 3, hero.id + " " + stance);

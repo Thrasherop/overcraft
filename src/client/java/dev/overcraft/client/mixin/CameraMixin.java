@@ -59,6 +59,25 @@ public abstract class CameraMixin {
 
 	@Shadow private int matrixPropertiesDirty;
 
+	/** Slept, knocked down or stunned (#203): the first-person view falls, lies and gets up with them (HeldLook). */
+	@Inject(method = "alignWithEntity", at = @At("TAIL"))
+	private void overcraft$heldView(float partialTicks, CallbackInfo ci) {
+		Minecraft mc = Minecraft.getInstance();
+		if (entity == null || entity != mc.player || EmoteCamera.active() || dev.overcraft.client.ClientJunkrat.tire() != null) {
+			return;
+		}
+		org.joml.Quaternionf turn = new org.joml.Quaternionf();
+		Vec3 at = dev.overcraft.client.HeldLook.camera(mc.player, partialTicks, ((Camera) (Object) this).position(), turn);
+		if (at != null) {
+			setPosition(at.x, at.y, at.z);
+			rotation.premul(turn);
+			new org.joml.Vector3f(0, 0, -1).rotate(rotation, forwards);
+			new org.joml.Vector3f(0, 1, 0).rotate(rotation, up);
+			new org.joml.Vector3f(-1, 0, 0).rotate(rotation, left);
+			matrixPropertiesDirty |= 3;
+		}
+	}
+
 	/** D.Va's first-person Call Mech: the view follows her climb into the mech, then the mech's spawn view (DvaCallView, #133). */
 	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void overcraft$dvaCall(float partialTicks, CallbackInfo ci) {

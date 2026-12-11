@@ -379,6 +379,12 @@ public final class ServerDiag {
 						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("shots tested against the heroes' own bodies: " + !dev.overcraft.hero.HeroBoxes.devOff), false);
 						return 1;
 					})))
+				.then(Commands.literal("heldlook").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+					.executes(c -> {
+						dev.overcraft.hero.Held.devOff = !com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("held creatures show it: " + !dev.overcraft.hero.Held.devOff), false);
+						return 1;
+					})))
 				.then(Commands.literal("floatfix").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
 					.executes(c -> {
 						devFloatFixOff = !com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");

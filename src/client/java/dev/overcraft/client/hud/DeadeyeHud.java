@@ -40,7 +40,7 @@ public final class DeadeyeHud {
 			if (e == null || !e.isAlive() || e == player) {
 				continue;
 			}
-			Vec3 at = e.getPosition(partial).add(0, e.getBbHeight() * 0.6, 0);
+			Vec3 at = dev.overcraft.hero.HeroBoxes.up(e, 0.6).add(e.getPosition(partial).subtract(e.position()));
 			float[] screen = HeroHud.project(at, w, h);
 			if (screen == null) {
 				continue;

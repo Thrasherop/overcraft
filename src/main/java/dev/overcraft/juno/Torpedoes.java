@@ -226,7 +226,7 @@ public final class Torpedoes {
 				continue;
 			}
 			Vec3 at = f.at[0];
-			Vec3 aim = f.target.getBoundingBox().getCenter();
+			Vec3 aim = dev.overcraft.hero.HeroBoxes.middle(f.target);
 			// the enemy's starts slow (24 x 0.3) and reaches full speed over its first 0.3 s (ours, M: its curve motion)
 			double speed = f.heal ? TORPEDO_SPEED : TORPEDO_SPEED * Math.min(1, ENEMY_LAUNCH + (1 - ENEMY_LAUNCH) * age / Ow.ticks(0.3));
 			Vec3 to = aim.subtract(at);

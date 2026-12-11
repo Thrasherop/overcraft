@@ -24,7 +24,9 @@ from hero_silhouette import Glb, GRID  # noqa: E402
 SLICE, SHARE, TRIM = 0.2, 0.3, 0.04
 HEAD_PAD = 0.05  # ours: the head bone carries the face and skull; its hair, ears or hat are other bones
 SAMPLES = 16  # of each recording, evenly apart
-HALF = 60  # cells each way: 1.2 m
+LEAST = 0.1  # ours: no part of a lying body thinner, or a shot along the ground misses it
+GAP = 2  # cells: a lying body's parts further apart than this are boxes of their own
+HALF = 100  # cells each way: 1.2 m
 
 
 def recorded(path):
@@ -89,13 +91,48 @@ def span(part):
     return (lo - HALF) * GRID, (hi + 1 - HALF) * GRID
 
 
-def measure(g, poses, headbones):
-    front, side, heads = [], [], []
+def along(p):
+    """Across by ahead, from above: how high the points in each cell reach (nothing: -1)."""
+    img = np.full((2 * HALF, 2 * HALF), -1.0)
+    x, z = np.floor(p[:, 0] / GRID).astype(int) + HALF, np.floor(p[:, 2] / GRID).astype(int) + HALF
+    ok = (x >= 0) & (x < 2 * HALF) & (z >= 0) & (z < 2 * HALF)
+    np.maximum.at(img, (x[ok], z[ok]), p[ok, 1])
+    return img
+
+
+def lying(plans):
+    """
+    A body on the ground, sliced from head to foot, not by height (a slab as long as the body hid the head inside it), and each slice by its
+    separate parts: an arm flung out beside the head isn't a block from the one to the other.
+    """
+    plans = np.array(plans)
+    there = np.mean(plans >= 0, 0) >= SHARE
+    high = np.ma.median(np.ma.masked_less(plans, 0), 0).filled(0)
+    boxes, cells = [], round(SLICE / GRID)
+    used = np.where(there.sum(0) >= 3)[0]
+    for c in range(used[0], used[-1] + 1, cells):
+        e = min(c + cells, used[-1] + 1)
+        row = np.where(there[:, c:e].any(1))[0]
+        for part in np.split(row, np.where(np.diff(row) > GAP)[0] + 1):
+            cellsof = there[part[0]:part[-1] + 1, c:e]
+            if cellsof.sum() < 6:
+                continue
+            n = np.cumsum(cellsof.sum(1)) / cellsof.sum()
+            lo, hi = part[0] + int(np.searchsorted(n, TRIM)), part[0] + int(np.searchsorted(n, 1 - TRIM))
+            top = float(np.quantile(high[part[0]:part[-1] + 1, c:e][cellsof], 1 - TRIM))
+            boxes.append([(lo - HALF) * GRID, 0, (c - HALF) * GRID, (hi + 1 - HALF) * GRID, max(top, LEAST), (e - HALF) * GRID])
+    return boxes
+
+
+def measure(g, poses, headbones, hidden=(), down=False):
+    front, side, heads, plans = [], [], [], []
     for k in np.unique(np.linspace(0, len(poses) - 1, SAMPLES).astype(int)):
         tris, bone = skinned(g, *poses[k])
+        tris, bone = tris[~np.isin(bone, hidden)], bone[~np.isin(bone, hidden)]
         p = points(tris)
         front.append(picture(p, 0))
         side.append(picture(p, 2))
+        plans.append(along(p))
         h = points(tris[np.isin(bone, headbones)])
         a, b = picture(h, 0), picture(h, 2)
         up = np.cumsum(a.sum(1)) / max(1, a.sum())
@@ -111,6 +148,8 @@ def measure(g, poses, headbones):
         x, z = span(f[r:r + cells]), span(s[r:r + cells])
         if x and z:
             boxes.append([x[0], r * GRID, z[0], x[1], min((r + cells) * GRID, top), z[1]])
+    if down:
+        boxes = lying(plans)
     # (the middle of where it was, not the whole of it: a head that travels 40 cm in a jump is still a head's size)
     head = np.median(heads, 0) + np.array([-1, -1, -1, 1, 1, 1]) * HEAD_PAD
     share = lambda pic, k: sum(pic[round(b[1] / GRID):round(b[4] / GRID), round(b[k] / GRID) + HALF:round(b[k + 3] / GRID) + HALF].sum() for b in boxes)
@@ -120,14 +159,16 @@ def measure(g, poses, headbones):
     return {"body": [r(b) for b in boxes], "head": r(head)}, fits, top
 
 
-STANCES = ("stand", "ahead", "back", "left", "right", "crouch", "air")
+STANCES = ("stand", "ahead", "back", "left", "right", "crouch", "air", "down")
 
 
 def one(job):
     path, hero, stance, frames = job
     g = Glb(path)
     head = [k for k, n in enumerate(g.j["skins"][0]["joints"]) if g.j["nodes"][n].get("name") == "Head"]
-    shape, fits, top = measure(g, frames, head)
+    # (Kiriko's kunai and paper, put away while she lies: HeroModelRenderer)
+    props = [k for k, n in enumerate(g.j["skins"][0]["joints"]) if g.j["nodes"][n].get("name", "").startswith(("bone_006", "bone_008", "bone_30E", "bone_30F", "bone_3437"))] if hero == "kiriko" and stance == "down" else []
+    shape, fits, top = measure(g, frames, head, props, stance == "down")
     h = shape["head"]
     if hero == "dva":
         del shape["head"]  # the pilot's, inside the mech: its crits keep their own rule (Headshot)

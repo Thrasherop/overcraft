@@ -868,7 +868,7 @@ public final class Ashe implements HeroKit {
 	public static void bobShot(ServerPlayer owner, BobEntity bob, LivingEntity target) {
 		ServerLevel level = (ServerLevel) bob.level();
 		Vec3 gun = bob.position().add(0, BOB_GUN_UP, 0);
-		Vec3 aim = target.position().add(0, target.getBbHeight() * 0.6, 0).subtract(gun).normalize();
+		Vec3 aim = dev.overcraft.hero.HeroBoxes.up(target, 0.6).subtract(gun).normalize();
 		Vec3 dir = dev.overcraft.sombra.Sombra.cone(aim, BOB_SPREAD, bob.getRandom());
 		Vec3 far = gun.add(dir.scale(BOB_RANGE));
 		BlockHitResult blockHit = dev.overcraft.hero.Rays.clip(level, new ClipContext(gun, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, bob));
