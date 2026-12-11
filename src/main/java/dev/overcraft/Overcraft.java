@@ -109,6 +109,7 @@ public class Overcraft implements ModInitializer {
 		HeroManager.init();
 		Souls.init();
 		Teams.init();
+		dev.overcraft.hero.HeroHunger.init();
 
 		PayloadTypeRegistry.serverboundPlay().register(SelectHeroPayload.TYPE, SelectHeroPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HeroInputPayload.TYPE, HeroInputPayload.CODEC);

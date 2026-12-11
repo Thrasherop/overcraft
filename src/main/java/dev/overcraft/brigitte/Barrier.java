@@ -39,7 +39,7 @@ public final class Barrier {
 	public static void tick(ServerPlayer player, HeroState s, boolean controls) {
 		long now = player.level().getGameTime();
 		s.barrierLocked = now < s.barrierBrokenUntil;
-		boolean want = controls && player.isAlive() && s.secondaryHeld && now >= s.barrierBrokenUntil && s.barrierHealth > 0;
+		boolean want = controls && !dev.overcraft.sombra.Hack.silenced(player) && player.isAlive() && s.secondaryHeld && now >= s.barrierBrokenUntil && s.barrierHealth > 0;
 		if (want && !s.barrierUp) {
 			s.barrierUp = true;
 			dev.overcraft.hero.Combat.animate(player, "shield_raise");

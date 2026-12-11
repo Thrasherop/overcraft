@@ -12,6 +12,14 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
   again; the group is gone. Friendly stays: villagers, iron, snow and now copper golems, allays, your side's players and pets.
   A turret and B.O.B. pick what's fighting first, a pig only when nothing is. Armor stands aren't locked on. Enemy heroes
   still leave livestock alone. A cow still scores nothing toward Play of the Game (owner, 2026-11-12). Pings mark any of them red.
+- **Hero mode makes you hungry (owner: "right now you experience no hunger but that ended up being kinda busted"; #191).** Minecraft
+  charges nothing for walking and heroes never sprint, so running was free. It now costs 80% of Minecraft's sprinting, on the ground and
+  in the air. `/gamerule overcraft:hero_hunger <0 to 1000>` sets the percent; 0 is none.
+- **Too hungry, no abilities (owner; #191).** At 3 hunger bars or fewer (where Minecraft stops you sprinting) abilities and the ultimate
+  are off, their boxes crossed out, and a message says why and to eat; weapons, quick melee and passives still work. Hunger in hero mode
+  now stops at 3 bars, not 4 (#43), and still never starves a hero. An ability begun just before isn't cut short (10 s, ours). Creative is exempt.
+- Being hacked or too hungry also stops the abilities on the right mouse button that a hack let through: Brigitte's shield, Defense Matrix, Soundwave,
+  Frenetic Flight and Hotfix, and Lifeweaver's dash.
 
 ## 2026-12-10: 0.3.142
 

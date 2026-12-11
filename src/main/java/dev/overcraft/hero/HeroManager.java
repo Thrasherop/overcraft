@@ -766,8 +766,10 @@ public final class HeroManager {
 			dev.overcraft.sojourn.Railgun.pressedShown(player, state, input);
 		}
 		if (dev.overcraft.sombra.Hack.silenced(player)) {
-			// hacked by an enemy Sombra's EMP: no abilities, no ultimate (0B1F); the weapon and reload still work
+			// hacked by an enemy Sombra's EMP, or too hungry: no abilities, no ultimate (0B1F); the weapon and reload still work
 			pressed &= ~(HeroInputPayload.PRESS_ABILITY_1 | HeroInputPayload.PRESS_ABILITY_2 | HeroInputPayload.PRESS_ULTIMATE);
+		} else if ((pressed & (HeroInputPayload.PRESS_ABILITY_1 | HeroInputPayload.PRESS_ABILITY_2 | HeroInputPayload.PRESS_ULTIMATE)) != 0) {
+			state.abilityPressedAt = player.level().getGameTime();
 		}
 		if (kit != null && pressed != 0) {
 			kit.press(player, state, pressed);
@@ -816,6 +818,7 @@ public final class HeroManager {
 			state.canChangeHero = canChangeHero(player, state);
 			HeroKit kit = kit(state.hero);
 			boolean controls = controls(player);
+			HeroHunger.tick(player, state);
 			if (heroMode(player) && !dev.overcraft.diag.ServerDiag.devFloatFixOff) {
 				// a hero hovers, glides, flies, hangs frozen or asleep in open air for longer than Minecraft's 4 s: a server
 				// without allow-flight kicked them for "floating too long" (#188, ten kicks in the 2026-12-01 speedrun).

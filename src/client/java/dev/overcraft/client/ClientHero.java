@@ -399,6 +399,12 @@ public final class ClientHero {
 		pressed |= drain(HeroControls.get(Action.ULTIMATE)) ? HeroInputPayload.PRESS_ULTIMATE : 0;
 		pressed |= drain(HeroControls.get(Action.RELOAD)) ? HeroInputPayload.PRESS_RELOAD : 0;
 		pressed |= drain(HeroControls.get(Action.QUICK_MELEE)) ? HeroInputPayload.PRESS_MELEE : 0;
+		int abilities = HeroInputPayload.PRESS_ABILITY_1 | HeroInputPayload.PRESS_ABILITY_2 | HeroInputPayload.PRESS_ULTIMATE;
+		if ((pressed & abilities) != 0 && dev.overcraft.hero.HeroHunger.locked(player)) {
+			// too hungry: the message says why, and nothing is moved ahead of the server's refusal
+			pressed &= ~abilities;
+			HeroHud.tooHungry();
+		}
 		// Tracer's Blink: Shift or the right button, moved here at once (ClientTracer)
 		pressed = ClientTracer.input(player, pressed, ofudaPressed);
 
@@ -520,7 +526,7 @@ public final class ClientHero {
 	private static void tickBoost(boolean controls) {
 		// not while the right button picks a perk or an emote (picking a perk burned energy: found playing)
 		boolean on = controls && hero() == Hero.JETPACK_CAT && HeroControls.get(Action.PRIMARY_FIRE).isDown()
-			&& sync.secondaryAmmo() > 0 && !catnapperDriven() && !perkMenu && !perkClickHeld && !CommsWheel.open();
+			&& sync.secondaryAmmo() > 0 && !dev.overcraft.hero.HeroHunger.locked(Minecraft.getInstance().player) && !catnapperDriven() && !perkMenu && !perkClickHeld && !CommsWheel.open();
 		boostTicks = on ? boostTicks + 1 : -1;
 	}
 

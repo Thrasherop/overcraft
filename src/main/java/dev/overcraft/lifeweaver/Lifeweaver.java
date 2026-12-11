@@ -646,7 +646,7 @@ public final class Lifeweaver implements HeroKit {
 	 * at 28.875 m/s along his keys; here its heal (55 over the dash) and its cooldown (5 s from its end).
 	 */
 	private static void startDash(ServerPlayer player, HeroState s) {
-		if (s.ability3Cooldown > 0 || s.dashTicks >= 0 || player.onGround() || LifeGrip.gripped(player) || HeroManager.jumpIsNotAirborne(player)) {
+		if (s.ability3Cooldown > 0 || s.dashTicks >= 0 || dev.overcraft.sombra.Hack.silenced(player) || player.onGround() || LifeGrip.gripped(player) || HeroManager.jumpIsNotAirborne(player)) {
 			return;
 		}
 		// a movement ability lets go of a Jetpack Cat's rope (W; #142)

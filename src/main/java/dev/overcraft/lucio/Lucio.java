@@ -154,7 +154,7 @@ public final class Lucio implements HeroKit {
 		}
 
 		// Soundwave, while the right button is held and it's ready (holding it fires it the moment it's back: ours)
-		if (controls && s.secondaryHeld && s.ability3Cooldown <= 0 && s.barrierCast < 0) {
+		if (controls && s.secondaryHeld && s.ability3Cooldown <= 0 && s.barrierCast < 0 && !dev.overcraft.sombra.Hack.silenced(player)) {
 			soundwave(player, s);
 		}
 

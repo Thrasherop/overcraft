@@ -127,7 +127,7 @@ public final class JetpackCat implements HeroKit {
 
 		// Frenetic Flight's energy (graph 59E0): 40 a second burnt while it's held, 25 a second back 0.75 s after,
 		// a third of that while towing (BZ Jun 16 2026)
-		boolean boosting = controls && s.secondaryHeld && s.fuel > 0 && s.ultPhase != ULT_DIVE;
+		boolean boosting = controls && s.secondaryHeld && s.fuel > 0 && s.ultPhase != ULT_DIVE && !dev.overcraft.sombra.Hack.silenced(player);
 		if (boosting) {
 			s.fuel = Math.max(0, s.fuel - FUEL_BURN * 100 / 20);
 			s.fuelIdle = 0;

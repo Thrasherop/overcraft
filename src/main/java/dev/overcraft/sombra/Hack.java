@@ -107,7 +107,11 @@ public final class Hack {
 		DEPLOYABLES.merge(deployable.getUUID(), deployable.level().getGameTime() + Ow.ticks(HACK_DEPLOYABLE), Math::max);
 	}
 
+	/** No abilities and no ultimate: hacked, or a hero too hungry for them (dev.overcraft.hero.HeroHunger). */
 	public static boolean silenced(@Nullable Entity entity) {
+		if (dev.overcraft.hero.HeroHunger.locked(entity)) {
+			return true;
+		}
 		Long until = entity == null ? null : SILENCED.get(entity.getUUID());
 		return until != null && entity.level().getGameTime() < until;
 	}

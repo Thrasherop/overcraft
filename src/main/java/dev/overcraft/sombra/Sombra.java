@@ -431,7 +431,7 @@ public final class Sombra implements HeroKit {
 	 * Then 0.3 s of recovery before the next. No ally in view: nothing happens, nothing spent.
 	 */
 	private static void hotfix(ServerPlayer player, HeroState s) {
-		boolean pressed = s.secondaryHeld && !s.hotfixHeld;
+		boolean pressed = s.secondaryHeld && !s.hotfixHeld && !Hack.silenced(player);
 		s.hotfixHeld = s.secondaryHeld;
 		if (s.hotfixChannel >= 0) {
 			net.minecraft.world.entity.Entity target = s.hotfixTarget == null ? null : player.level().getEntity(s.hotfixTarget);

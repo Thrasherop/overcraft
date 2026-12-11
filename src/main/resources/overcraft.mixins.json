@@ -35,6 +35,7 @@
 		"PotgPickupMixin",
 		"PotgDropMixin",
 		"HealOrHarmMixin",
+		"HeroHungerMixin",
 		"PotgCrystalMixin",
 		"PotgEyeMixin",
 		"diag.CrashReportDiagMixin",

@@ -256,6 +256,7 @@ public final class HeroHud {
 		// the rest is laid out on a 1080-high strip along the bottom (taller screens than 16:9 have room above it)
 		g.pose().translate(0, h - REF_H);
 		health(g, player, hero);
+		hungerMessage(g, player, w / 2, 800);
 		ult(g, hero, s, w / 2, 930);
 		abilities(g, hero, s, w);
 		weapons(g, hero, s, w);
@@ -1594,6 +1595,31 @@ public final class HeroHud {
 		return locked(hero, ability);
 	}
 
+	/** When an ability was last refused for hunger. */
+	private static float refusedAt = -100;
+
+	/** An ability pressed while too hungry for it: the message flashes, with the "not ready" sound. */
+	public static void tooHungry() {
+		refusedAt = Fx.now();
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(dev.overcraft.registry.OcSounds.KIRIKO_ABILITY_DENIED, 1));
+	}
+
+	/** Why the abilities are crossed out, and what to do, for as long as they are (owner, #191: "a clear message saying why"). Its look is ours. */
+	private static void hungerMessage(GuiGraphicsExtractor g, net.minecraft.world.entity.player.Player player, float cx, float y) {
+		if (!dev.overcraft.hero.HeroHunger.locked(player)) {
+			return;
+		}
+		float flash = Math.max(0, 1 - age(refusedAt) / 0.6f);
+		String title = Component.translatable("overcraft.hud.too_hungry").getString().toUpperCase(Locale.ROOT);
+		String how = Component.translatable("overcraft.hud.too_hungry.how",
+			HeroControls.get(Action.MINECRAFT_MODE).getTranslatedKeyMessage()).getString();
+		float half = Math.max(HudText.width(Face.BODY, title, 20), HudText.width(Face.BODY, how, 14)) / 2 + 22;
+		fill(g, cx - half, y - 34, half * 2, 70, flash > 0 ? 0xCC8A1F33 : 0x99101420);
+		fill(g, cx - half, y + 33, half * 2, 3, LOCKED_RED);
+		HudText.draw(g, Face.BODY, title, cx, y - 6, 20, flash > 0 ? WHITE : 0xFFFF6E82, Align.CENTER);
+		HudText.draw(g, Face.BODY, how, cx, y + 20, 14, WHITE, Align.CENTER);
+	}
+
 	/** Solid orange, its icon dark, seconds over it if any: an ability in use (measured from the owner's frame 2, Translocator's box: (252, 128, 95)). */
 	private static void activeBox(GuiGraphicsExtractor g, @Nullable Identifier icon, String ability, float x, float y, float size, float h, String seconds) {
 		box(g, x, y, size, h, ACTIVE_ORANGE);
@@ -1619,6 +1645,9 @@ public final class HeroHud {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) {
 			return false;
+		}
+		if (dev.overcraft.hero.HeroHunger.locked(mc.player)) {
+			return true;
 		}
 		HeroSyncPayload s = ClientHero.sync();
 		return switch (hero) {

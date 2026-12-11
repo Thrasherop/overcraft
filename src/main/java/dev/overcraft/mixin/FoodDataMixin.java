@@ -11,15 +11,15 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Hunger in hero mode (#43): it burns as in Minecraft, down to 4 of the bar's 10 and no further (owner, 2026-10-27), so
+ * Hunger in hero mode (#43): it burns by the hero_hunger game rule (HeroHunger, #191), down to 3 of the bar's 10 and no further, so
  * a hero never starves under the food bar the hero HUD hides. One already below that (hungry when they switched with G)
  * stays where they are, and doesn't starve either. Nor does a full bar heal them: Overwatch's own passive healing is the
  * hero's (Minecraft's on top healed her between a zombie's hits). Eating, and Minecraft mode's hunger, are Minecraft's.
  */
 @Mixin(net.minecraft.world.food.FoodData.class)
 public abstract class FoodDataMixin {
-	/** Where hero mode's hunger stops: 4 bars, 8 food points (owner, 2026-10-27). */
-	private static final int HERO_FOOD_FLOOR = 8;
+	/** Where hero mode's hunger stops: 3 bars, where its abilities are off (owner, 2026-12-10). It was 4 (2026-10-27), which kept them on for good. */
+	private static final int HERO_FOOD_FLOOR = dev.overcraft.hero.HeroHunger.TOO_HUNGRY;
 
 	@Shadow private int foodLevel;
 

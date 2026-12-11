@@ -32,6 +32,8 @@ public final class DefenseMatrix {
 		if (s.dvaMatrixCooldown > 0) {
 			s.dvaMatrixCooldown--;
 		}
+		// hacked or too hungry: down, as any ability
+		can &= !dev.overcraft.sombra.Hack.silenced(player);
 		if (!s.dvaMatrix) {
 			if (can && s.secondaryHeld && s.dvaMatrixCooldown <= 0 && s.dvaMatrixEnergy > 0) {
 				start(player, s);

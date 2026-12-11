@@ -39,6 +39,12 @@ public abstract class PlayerMixin {
 		}
 	}
 
+	/** What a hero pays in hunger, by the hero_hunger game rule (dev.overcraft.hero.HeroHunger). */
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "causeFoodExhaustion", at = @At("HEAD"), argsOnly = true)
+	private float overcraft$heroHunger(float amount) {
+		return (Object) this instanceof net.minecraft.server.level.ServerPlayer player ? dev.overcraft.hero.HeroHunger.scaled(player, amount) : amount;
+	}
+
 	/**
 	 * Sojourn's Power Slide keeps her low (sojourn-plan.md: a crouch-height box; Minecraft's crouching pose, 1.5 m, is the
 	 * nearest to her mover's 1.25 m): her camera drops and she slides under 1.5 m gaps. On her client from the slide it moves,

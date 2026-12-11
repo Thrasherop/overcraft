@@ -257,6 +257,8 @@ public final class HeroState {
 	/** Her position at the end of the last two ticks, for the point on her path she pressed from. */
 	public net.minecraft.world.phys.@org.jspecify.annotations.Nullable Vec3 sojournPosT1, sojournPosT2;
 	/** Hacked, for her client (Sojourn.MODE_SILENCED). */
+	/** Too hungry for abilities from this game time on, -1 not (HeroHunger); and the last ability or ultimate pressed. */
+	public long hungryAt = -1, abilityPressedAt = -10_000;
 	public boolean sojournSilenced;
 	/** Ticks left of the Charged Shot's recovery (D v2447, 1A23 #438 / #636). */
 	public double sojournChargedLock;

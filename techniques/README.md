@@ -65,6 +65,7 @@ with [CLAUDE.md](../CLAUDE.md) (the rules) and [HANDOFF.md](../HANDOFF.md) (the 
   data.
 - **Minecraft**: [minecraft_26](minecraft/minecraft_26.md). Engine facts that cost time: input codes, projectiles,
   the dragon, the HUD bars, cameras. [barriers](minecraft/barriers.md): barriers as entities, what stops Minecraft's
+  [hero_hunger](minecraft/hero_hunger.md): what hero mode costs in hunger, and the lock at 3 bars.
   projectiles, blasts and hits (Sigma's, Brigitte's). [allies](minecraft/allies.md): allies, enemies and bystanders, the one
   rule, and what's ours.
 - **Play of the Game**: [design](potg/design.md), [the reference clip, measured](potg/potg_reference.md), [the look built from it](potg/potg_look.md) (lineup, intro from the data, white, overlay, card, black, end screen, the Highlights menu). The design of the POTG and its replay, not built yet (#44): what Overwatch's
