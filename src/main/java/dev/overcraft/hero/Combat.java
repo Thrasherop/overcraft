@@ -743,7 +743,7 @@ public final class Combat {
 	public static final double FIRE_DECAY_PER_SECOND = 5;
 	public static final int FIRE_COOLDOWN_TICKS = 60;
 
-	/** Points toward On Fire for damage dealt (Overwatch HP) to a victim, worth 100 for all its health; a bystander none (Allies). */
+	/** Points toward On Fire for damage dealt (Overwatch HP) to a victim, worth 100 for all its health; an armor stand none (Allies). */
 	public static void addFireForDamage(Player hero, double dealt, LivingEntity victim) {
 		double max = Ow.toOw(victim.getMaxHealth());
 		if (max > 0 && !Allies.isBystander(hero, victim)) {
@@ -785,8 +785,8 @@ public final class Combat {
 
 	/**
 	 * The same, done to {@code target}: an enemy tank (a player in hero mode as a tank, not on the earner's side) gives 40%
-	 * less of both (the Tank role: Tank.ultFactor). Healing a tank ally counts in full. A bystander (a cow, an armor stand:
-	 * Allies) gives nothing, or a chicken farm would fill an ult (#99, ours).
+	 * less of both (the Tank role: Tank.ultFactor). Healing a tank ally counts in full. An armor stand (Allies.isBystander)
+	 * gives nothing; any mob that isn't friendly pays as an enemy (#190).
 	 */
 	public static void credit(Player hero, double points, @org.jspecify.annotations.Nullable Entity target) {
 		if (target != null && Allies.isBystander(hero, target)) {

@@ -4,6 +4,15 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## 2026-12-10: 0.3.143
+
+- **Neutral mobs are enemies (owner: "Unless something is explicitly friendly (e.g. a villager, iron golem) then they are
+  attackable. Full stop."; #190).** Pigs, wild wolves, calm endermen, piglins, bats: every lock, beam, mine, turret and area takes
+  them, and they pay ult charge like any enemy. `Allies` had a third group for them ("bystanders", our own rule), so each new weapon skipped them
+  again; the group is gone. Friendly stays: villagers, iron, snow and now copper golems, allays, your side's players and pets.
+  A turret and B.O.B. pick what's fighting first, a pig only when nothing is. Armor stands aren't locked on. Enemy heroes
+  still leave livestock alone. A cow still scores nothing toward Play of the Game (owner, 2026-11-12). Pings mark any of them red.
+
 ## 2026-12-10: 0.3.142
 
 - **`/bugreport` (owner: "creates a client and server side log, and then presents a book UI to type an explanation"; "low

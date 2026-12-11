@@ -308,7 +308,7 @@ public final class Moira implements HeroKit {
 	/**
 	 * The beam's enemy: the one it holds while it stays alive, in 19.3 m, in her sight and within 1.4 m of her aim; else the nearest whose
 	 * box her aim passes within 0.7 m of, before a block (D StateTrackTargets #618: enemies, prefers near). A lock picks enemies only
-	 * (Allies.lockOnAimed: a cow beside the fight isn't taken).
+	 * (Allies.lockOn).
 	 */
 	static @Nullable LivingEntity beamTarget(ServerPlayer player, MoiraState m) {
 		ServerLevel level = player.level();
@@ -317,7 +317,7 @@ public final class Moira implements HeroKit {
 		Vec3 far = eye.add(look.scale(BEAM_RANGE));
 		Vec3 block = dev.overcraft.hero.Rays.clip(level, new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
 		if (m.beamTarget >= 0 && level.getEntity(m.beamTarget) instanceof LivingEntity held && held.isAlive()
-			&& Allies.lockOnAimed(player, held) && held.getBoundingBox().getCenter().distanceTo(eye) <= BEAM_RANGE
+			&& Allies.lockOn(player, held) && held.getBoundingBox().getCenter().distanceTo(eye) <= BEAM_RANGE
 			&& Combat.inSight(level, eye, held, player)) {
 			Vec3 c = held.getBoundingBox().getCenter();
 			Vec3 to = c.subtract(eye);
@@ -330,7 +330,7 @@ public final class Moira implements HeroKit {
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, block).inflate(BEAM_LOCK + 1))) {
-			if (e instanceof dev.overcraft.entity.TurretEntity t && !Allies.lockOnAimed(player, t) || !Allies.lockOnAimed(player, e)) {
+			if (!Allies.lockOn(player, e)) {
 				continue;
 			}
 			var hit = Combat.clipEntity(e, BEAM_LOCK, eye, block);

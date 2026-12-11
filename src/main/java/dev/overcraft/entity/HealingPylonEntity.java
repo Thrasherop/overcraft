@@ -195,7 +195,7 @@ public class HealingPylonEntity extends OwProjectile implements SurfaceStuck {
 		mobClock = 0;
 		AABB reach = getBoundingBox().inflate(IllariStats.PYLON_MOB_REACH);
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, reach)) {
-			if (!mob.isAlive() || !Allies.isEnemy(owner, mob) || mob.getAttribute(Attributes.ATTACK_DAMAGE) == null
+			if (!mob.isAlive() || !Allies.threatens(owner, mob) || mob.getAttribute(Attributes.ATTACK_DAMAGE) == null
 				|| mob.getAttributeValue(Attributes.ATTACK_DAMAGE) <= 0) {
 				continue;
 			}

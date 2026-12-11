@@ -9,10 +9,13 @@ import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.animal.golem.CopperGolem;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Enderman;
@@ -23,25 +26,18 @@ import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Whose side a creature is on, for a hero: the one place for it (#99). Overwatch has two teams and no bystanders; a
- * Minecraft world is full of them, so these rules are ours, open for the owner:
+ * Whose side a creature is on, for a hero: the one place for it (#99, #190). Two sides, as in Overwatch:
  * <ul>
  * <li><b>Allies</b> (healed, buffed, shots pass through): players unless scoreboard teams say otherwise (no teams: co-op),
- * pets of the hero or of an allied player, villagers, iron and snow golems and allays, so a support has someone to heal
- * alone.</li>
- * <li><b>Enemies</b> (what area abilities, locks and auto-aim go for): players on another team, pets of a player not allied,
- * anything Minecraft calls an {@link Enemy} (monsters, slimes, the dragon) but those calm by nature ({@link #calmByNature}: piglins,
- * zombified piglins, endermen), any creature fighting the hero or the hero's side right now ({@link #hostile}: its target, its
- * brain's, its anger, the blow it landed in the last 5 s): an iron golem the hero has angered or that defends its village
- * against them, an angry wolf, bee, llama, goat or Nautilus, and an unowned mount carrying an enemy. A golem turned on the hero is an
- * enemy for as long as Minecraft keeps it so and an ally again after: it had been an ally even while killing them, and heroes
- * couldn't hit back. Who a mob targets is known only on the server: a client still sees a golem as an ally.</li>
- * <li><b>Bystanders</b> (neutral: everything else: cows, sheep, horses, a wolf not angry, a copper golem, an armor stand, a calm piglin,
- * a calm enderman): neither. Everything that hurts hurts them, aimed shots and area abilities alike ({@link #canHurt},
- * {@link #areaHits}): the owner, 2026-11-14, "A cow is nuetral but you should still be able to kill it". No healing, no
- * lock-on picks one ({@link #lockOn}: a Deadeye or a torpedo isn't spent on a cow), and they pay nothing: ult charge,
- * perk progress, On Fire, energy, or a chicken farm would fill an ult.</li>
+ * pets of the hero or of an allied player, and the friendly kinds: villagers, iron, snow and copper golems and allays. One that
+ * turns on the hero's side ({@link #hostile}: an angered golem) is an enemy for as long as Minecraft keeps it so.</li>
+ * <li><b>Enemies</b>: everything else alive. <b>The owner's rule, 2026-12-10: "Unless something is explicitly friendly (e.g. a
+ * villager, iron golem) then they are attackable. Full stop."</b> A pig, a calm enderman, a wolf, a bat: every lock, area, mine, crit
+ * and reward treats them as any other enemy. Don't bring back a third group for neutral or calm mobs: there was one, and
+ * every weapon added since skipped them again (#158, #162, Deadeye, Moira's beam).</li>
  * </ul>
+ * An armor stand or a mannequin is a thing, not a creature ({@link #isBystander}): shots break it, nothing locks on it and it
+ * pays nothing. An enemy hero (the mob) as the shooter keeps to its own enemies ({@link #threatens}): it doesn't hunt livestock.
  */
 public final class Allies {
 	private Allies() {
@@ -71,7 +67,7 @@ public final class Allies {
 			return owner == hero || (owner instanceof Player p && playersAllied(hero, p));
 		}
 		return other instanceof AbstractVillager || other instanceof IronGolem || other instanceof SnowGolem
-			|| other instanceof Allay;
+			|| other instanceof CopperGolem || other instanceof Allay;
 	}
 
 	/**
@@ -139,11 +135,7 @@ public final class Allies {
 		FIGHTS.clear();
 	}
 
-	/**
-	 * Calm until they're fighting, whatever Minecraft's class says (the owner's default for now, ours, open, #99 and the critique's 8):
-	 * a piglin around gold, a zombified piglin, an enderman. An area ability doesn't start a bastion's fight; one that is
-	 * after the hero's side is an enemy like any other.
-	 */
+	/** Monsters by Minecraft's class that leave you alone until provoked. For {@link #threatens} only: they're enemies like any other (#190). */
 	private static boolean calmByNature(Entity other) {
 		return other instanceof Piglin || other instanceof ZombifiedPiglin || other instanceof Enderman;
 	}
@@ -166,16 +158,31 @@ public final class Allies {
 		return other == hero || isAlly(hero, other);
 	}
 
-	/** An enemy, alive and here. See the class comment: not everything that isn't an ally is one. */
+	/** An enemy, alive and here: anything alive that isn't an ally (#190). */
 	public static boolean isEnemy(LivingEntity hero, Entity other) {
 		return other != hero && other instanceof LivingEntity living && living.isAlive() && !other.isSpectator() && opposed(hero, other);
 	}
 
 	/** Against the hero, alive or just dead. */
 	private static boolean opposed(LivingEntity hero, Entity other) {
-		if (wasAlly(hero, other)) {
-			return false;
-		}
+		return enemyRule(wasAlly(hero, other), other instanceof ArmorStand || other instanceof Mannequin, hero instanceof Player, threat(hero, other));
+	}
+
+	/** Not an ally: an enemy (the owner's rule, #190), unless it's a thing. An enemy hero's enemies are only those in its fight. Tested: EnemyRuleTest. */
+	static boolean enemyRule(boolean ally, boolean thing, boolean playerHero, boolean threat) {
+		return !ally && (playerHero ? !thing : threat);
+	}
+
+	/**
+	 * An enemy that's in the fight, not just attackable: another team's player or their pet, a monster, anything fighting the hero's
+	 * side. <b>Never a test for who can be hit or locked</b> (isEnemy is): it's for what picks by itself to take these first (a turret,
+	 * B.O.B.), for who hits back, and for the Play of the Game's score (the owner: cows don't make a highlight).
+	 */
+	public static boolean threatens(LivingEntity hero, Entity other) {
+		return other != hero && other instanceof LivingEntity && !wasAlly(hero, other) && threat(hero, other);
+	}
+
+	private static boolean threat(LivingEntity hero, Entity other) {
 		return other instanceof Player || other instanceof Enemy && !calmByNature(other) || hostile(hero, other)
 			|| carriesAnEnemy(hero, other)
 			// a pet of a player who isn't on the hero's side (friendly said no, and it has an owner)
@@ -188,8 +195,8 @@ public final class Allies {
 	}
 
 	/**
-	 * Neither ally nor enemy: a cow, a calm wolf, an armor stand. Doing something to one earns nothing (Combat.credit), or a
-	 * chicken farm would fill an ult. Without an alive check: a kill's credit is asked after the death.
+	 * A thing Minecraft makes of a living entity: an armor stand, a mannequin. Never a mob (#190). Doing something to one earns nothing
+	 * (Combat.credit). Without an alive check: a kill's credit is asked after the death.
 	 */
 	public static boolean isBystander(LivingEntity hero, Entity other) {
 		return other != hero && other instanceof LivingEntity && !wasAlly(hero, other) && !opposed(hero, other);
@@ -197,8 +204,7 @@ public final class Allies {
 
 	/**
 	 * Whether the hero's aimed attacks (a shot along their aim, quick melee, Whip Shot) hurt other: anything alive that isn't
-	 * an ally, or an ally with the hero's friendly fire on (a hero option, off by default: Overwatch has none, #20). A
-	 * bystander too: see the class comment. An armor stand takes it as Minecraft's own arrow or punch (it breaks in
+	 * an ally, or an ally with the hero's friendly fire on (a hero option, off by default: Overwatch has none, #20). An armor stand takes it as Minecraft's own arrow or punch (it breaks in
 	 * two quick hits), and gives nothing back.
 	 */
 	public static boolean canHurt(LivingEntity hero, Entity other) {
@@ -229,7 +235,7 @@ public final class Allies {
 
 	/**
 	 * Whether the hero's abilities that take everyone in reach, without aiming at them (a burst, a field, a wave, a swing),
-	 * touch other: an enemy, a bystander (#99: the owner, 2026-11-14), or an ally with friendly fire on.
+	 * touch other: an enemy, an armor stand, or an ally with friendly fire on.
 	 */
 	public static boolean areaHits(LivingEntity hero, Entity other) {
 		return !(other instanceof LivingEntity living && Combat.phaseStops(living)) && areaTouches(hero, other);
@@ -242,22 +248,12 @@ public final class Allies {
 	}
 
 	/**
-	 * What a lock-on picks by itself (Deadeye, Juno's torpedoes): an enemy, or an ally with friendly fire on. Never a bystander:
-	 * a player aims a lock at the fight, not the cow beside it (ours, #99).
+	 * What a lock-on takes (Deadeye, Juno's torpedoes, Moira's grasp, a turret): any enemy, a calm enderman or a pig included (#190), or an
+	 * ally with friendly fire on.
 	 */
 	public static boolean lockOn(LivingEntity hero, Entity other) {
 		return !(other instanceof LivingEntity living && Combat.phaseStops(living))
 			&& (isEnemy(hero, other) || friendlyFireOn(hero) && isAlly(hero, other));
-	}
-
-	/**
-	 * A lock the player aims (Deadeye): {@link #lockOn}, and also the mobs calm by nature (an enderman, a piglin, a zombified
-	 * piglin) even before they fight: a player who aims at one means it (the owner on 0.3.66: "deadeye still isn't locking
-	 * onto non-aggro enderman"; 2026-11-12, a calm enderman's kill counts). A cow stays out; a turret keeps lockOn.
-	 */
-	public static boolean lockOnAimed(LivingEntity hero, Entity other) {
-		return lockOn(hero, other) || other instanceof LivingEntity living && living.isAlive() && !other.isSpectator()
-			&& calmByNature(other) && !Combat.phaseStops(living);
 	}
 
 	private static boolean friendlyFireOn(LivingEntity hero) {

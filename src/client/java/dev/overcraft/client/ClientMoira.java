@@ -8,7 +8,6 @@ import dev.overcraft.moira.MoiraStats;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
@@ -36,7 +35,7 @@ public final class ClientMoira {
 
 	/**
 	 * Who an orb's tendrils reach, as her client can tell (only the look: the server's Allies decides who is healed or hurt): the heal
-	 * orb the hurt players and creatures that aren't monsters within 5 m, the damage orb monsters and other players within 4 m.
+	 * orb her and her hurt allies within 5 m, the damage orb her enemies within 4 m (Allies: anything not friendly, #190).
 	 */
 	public static List<LivingEntity> orbTargets(BioticOrbEntity orb) {
 		List<LivingEntity> out = new ArrayList<>();
@@ -47,8 +46,10 @@ public final class ClientMoira {
 			if (!e.isAlive() || e.isInvisible() || Math.sqrt(e.getBoundingBox().distanceToSqr(at)) > radius) {
 				continue;
 			}
-			boolean monster = e instanceof Enemy;
-			if (heal ? !monster && e.getHealth() < e.getMaxHealth() : monster || e instanceof Player && e != orb.getOwner()) {
+			if (!(orb.getOwner() instanceof LivingEntity moira)) {
+				break;
+			}
+			if (heal ? dev.overcraft.hero.Allies.isSelfOrAlly(moira, e) && e.getHealth() < e.getMaxHealth() : dev.overcraft.hero.Allies.isEnemy(moira, e)) {
 				out.add(e);
 			}
 		}

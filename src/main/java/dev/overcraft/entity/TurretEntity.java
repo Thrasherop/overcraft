@@ -40,7 +40,7 @@ import static dev.overcraft.torbjorn.TorbjornStats.*;
  * Torbjörn's turret (16C5's thrown 2931, then the deployed pet 28B7 with graphs 1688 / 1689 / 38EA; model 1000C). A creature, so
  * Minecraft's mobs can fight it: one it shoots turns on it (ours: Minecraft's mobs pick their targets by kind, and none picks a
  * turret), arrows and blows hurt it, it has 225 health. His side's by {@link OwnableEntity} (Allies: a pet of his), so it shoots only
- * enemies ({@link Allies#lockOn}: never a bystander or an ally) and enemies' area abilities take it. No AI of Minecraft's: it flies,
+ * enemies ({@link Allies#lockOn}: never an ally) and enemies' area abilities take it. No AI of Minecraft's: it flies,
  * builds, aims and fires here. Nobody heals it but his hammer (Combat.heal). Saved with its chunk; one that isn't the turret he has
  * out goes ({@link Torbjorn#stillHis}).
  */
@@ -61,6 +61,8 @@ public class TurretEntity extends Mob implements OwnableEntity, SurfaceStuck {
 	/** Anchor Bolts: it sticks where it touches (a wall, a ceiling) and doesn't fall. */
 	private boolean anchored, stuck;
 	private @Nullable UUID targetId;
+	/** It chose a calm mob by itself (nothing in the fight was in sight): it looks again for one that is. */
+	private boolean idlePick;
 	private double fireIn;
 	private int missileIn, missilesLeft;
 	/** Game times: its last shot, the last hit it took. */
@@ -160,6 +162,7 @@ public class TurretEntity extends Mob implements OwnableEntity, SurfaceStuck {
 	/** His rivet hit {@code e}: it's the turret's target now (W). */
 	public void focus(LivingEntity e) {
 		targetId = e.getUUID();
+		idlePick = false;
 	}
 
 	/** Overloaded Turret: level 3 while {@code on} (D 1688 #364 / #362). */
@@ -340,24 +343,28 @@ public class TurretEntity extends Mob implements OwnableEntity, SurfaceStuck {
 			&& Combat.inSight(level, gun, e, this);
 	}
 
-	/** Its target: the one it has while it can still shoot it, else the closest enemy in sight in 40 m (W). */
+	/** Its target: the one it has while it can still shoot it, else the closest enemy in sight in 40 m (W), those in the fight first (ours: a cow only when there's nothing else, #190). */
 	private @Nullable LivingEntity target(ServerLevel level, ServerPlayer owner) {
-		if (targetId != null && level.getEntity(targetId) instanceof LivingEntity e && canShoot(level, owner, e)) {
+		if (targetId != null && level.getEntity(targetId) instanceof LivingEntity e && canShoot(level, owner, e) && !(idlePick && tickCount % 10 == 0)) {
 			return e;
 		}
 		targetId = null;
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
+		boolean bestThreat = false;
 		Vec3 gun = gun();
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(gun, gun).inflate(TURRET_RANGE))) {
 			double d = e.getBoundingBox().getCenter().distanceToSqr(gun);
-			if (d < bestD && canShoot(level, owner, e)) {
+			boolean threat = Allies.threatens(owner, e);
+			if ((threat == bestThreat ? d < bestD : threat) && canShoot(level, owner, e)) {
 				best = e;
 				bestD = d;
+				bestThreat = threat;
 			}
 		}
 		if (best != null) {
 			targetId = best.getUUID();
+			idlePick = !bestThreat;
 		}
 		return best;
 	}

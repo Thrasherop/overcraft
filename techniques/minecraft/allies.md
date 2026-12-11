@@ -1,24 +1,38 @@
 # Allies, enemies and bystanders
 
-Whose side a creature is on, for a hero. Overwatch has two teams and no bystanders; a Minecraft world is full of them. The rule
-lives in one place, `dev.overcraft.hero.Allies`, and every rule here is **ours, open for the owner** (#99, 2026-11-04). Up:
+Whose side a creature is on, for a hero. The rule
+lives in one place, `dev.overcraft.hero.Allies`. Up:
 [Techniques](../README.md) · engine: [minecraft_26](minecraft_26.md) · shots at barriers: [barriers](barriers.md) · found by:
 [qa_critique](../testing/qa_critique_2026-11-02.md) (X6, X7, J1)
 
-## The rule
+## The rule (owner, 2026-12-10, #190)
+**"Unless something is explicitly friendly (e.g. a villager, iron golem) then they are attackable. Full stop."** Two sides:
 | Who | What | How it's asked |
 |---|---|---|
-| **Ally** | players with no teams or on the hero's team, pets of the hero or an allied player, villagers, iron and snow golems, allays. Healed, buffed; shots pass through. | `isAlly`, `wasAlly` |
-| **Enemy** | players on another team, a pet of a player not allied, anything Minecraft calls an `Enemy`, and any mob **fighting the hero's side now**: its target (`Mob.getTarget`: `DefendVillageTargetGoal`, `HurtByTargetGoal`, a brain's target), or `NeutralMob` anger at the hero. | `isEnemy` |
-| **Bystander** | everything else: cows, sheep, horses with no owner, a calm wolf, a copper golem, an armor stand or mannequin. | `isBystander` |
+| **Ally** | players with no teams or on the hero's team, pets of the hero or an allied player, villagers, iron, snow and copper golems, allays; not while it's fighting the hero's side. | `isAlly`, `wasAlly` |
+| **Enemy** | everything else alive: a pig, a calm enderman, a wild wolf, a bat. | `isEnemy`, `lockOn`, `areaHits`, `canHurt` |
 
-Two questions use those:
-- **`canHurt`: an aimed attack** (a shot along the aim, quick melee, Whip Shot): lands on anything alive that isn't an ally, bystanders too, so a player can hunt
-  without G, and a cow in front of a zombie doesn't let the shot through. An armor stand takes it as Minecraft's arrow or punch (two quick hits break it). Friendly fire adds allies.
-- **`areaHits`: what takes everyone in reach without aiming** (bursts, fields, waves, swings, locks): enemies only (friendly fire adds allies). The list: EMP, Cyberspace, Biotic Grenade's burst, Local
-  Anesthetic, Purr, Catnapper's landing, Brigitte's flail, bash target and Rally's shockwave, Juno's lock, Accretion's and Hypersphere's bursts, Gravitic Flux, the Disruptor, Soundwave.
+- An armor stand or a mannequin is a thing (`isBystander`): shots break it, nothing locks on it, it pays nothing.
+- `threatens` is the old "enemy" (monsters, whatever is fighting). **Never a test for who can be hit.** It only orders what picks by itself
+  (a turret, B.O.B.: those in the fight first), says who claws at a Healing Pylon, and gates the Play of the Game's score. An enemy hero's own side rule uses it, so it leaves livestock alone.
+- **The lesson:** a third group ("bystander": neutral and calm mobs) lived here from #99 to #190 as our own rule. The owner reported it weapon by weapon (Deadeye, D.Va, Juno, Moira), and each got its own
+  exception (`lockOnAimed`), so the next hero brought it back. A complaint that comes twice means the rule is wrong, not the case. New kit: try it on a pig and a calm enderman.
 
-A bystander pays nothing: ult charge, perk progress, On Fire, Sojourn's energy and Sharpshooter, Accretion's +25, Hyper Regeneration, Mercy's share of a boosted hit, a crit marker. (Round 2, the critique's 6; a farm filled an ult.) A hit on one still deals its damage. A golem is an enemy for as long as Minecraft keeps it so, then an ally again.
+**Played (2026-12-10, dev harness keys, worlds `pvp1`; `new_*`, `n_*` in `overcraft_neutral/run/screenshots`):**
+| Case | 0.3.142 | 0.3.143 |
+|---|---|---|
+| Deadeye: calm enderman, zombified piglin, pig, wild wolf, villager, iron golem | the first two die, pig and wolf unmarked | the first four die, villager and golem untouched |
+| Moira's grasp on a pig, twice 1.2 s | 10 -> 10 | 10 -> 6.4 -> 1.2 |
+| Juno's torpedoes: pig, hurt villager, copper golem | not run | pig 10 -> 3.2, villager 12 -> 20, golem marked as an ally |
+| Torbjörn's turret: pig at 9 m, husk at 15 m / a pig alone | not run | husk dies first, pig untouched meanwhile / pig dies |
+| Venom Mine by a cow | not run | it goes off |
+| A shot through a copper golem, and at her own wolf | not run | golem and wolf untouched, the wild wolf behind dies |
+| An enemy Torbjörn beside a pig, 8 s | not run | pig untouched |
+
+Not tried: a real mouse, two clients, B.O.B., Infra-Sight.
+
+# Before #190
+What follows describes the old three groups; kept for its cases and traps.
 
 ## Played (2026-11-04; old = 985f73c, one commit before; same scripts; `rl_new_*` in `overcraft_rules/run/screenshots`, `rl_old_*` were read and went with their temporary worktree)
 | Case | Old | New |

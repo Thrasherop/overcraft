@@ -113,9 +113,8 @@ public final class PlayScore {
 	public static void damage(@Nullable Entity attacker, LivingEntity target, double dealt, Blow blow) {
 		long t0 = System.nanoTime();
 		Rows r = rows(attacker);
-		// an ally hurt with friendly fire on scores nothing (#172: an ally is never a bystander, so it did)
-		if (r != null && dealt > 0 && target != attacker && !Allies.isBystander((LivingEntity) attacker, target)
-			&& !Allies.wasAlly((LivingEntity) attacker, target)) {
+		// only those in the fight (Allies.threatens): an ally hurt with friendly fire on scores nothing (#172), nor does a cow (the owner, 2026-11-12)
+		if (r != null && dealt > 0 && target != attacker && Allies.threatens((LivingEntity) attacker, target)) {
 			r.now[Category.HIGH_SCORE.ordinal()] += dealt * PotgValues.DAMAGE_PER_HP;
 			PlayerStats.damage((ServerPlayer) attacker, dealt);
 			if (blow.crit()) {
@@ -126,7 +125,7 @@ public final class PlayScore {
 	}
 
 	/**
-	 * KillFeed.onDeath: a kill, with the hero who made it. A bystander's (a calm neutral mob's) scores nothing, except a
+	 * KillFeed.onDeath: a kill, with the hero who made it. A calm mob's (Allies.threatens) scores nothing, except a
 	 * run's mob with its own bonus: an enderman killed before it turns on you is still the run's pearl (owner's values,
 	 * 2026-11-11; seen in game: a one-blow enderman scored 0).
 	 */
@@ -135,7 +134,7 @@ public final class PlayScore {
 		Rows r = rows(killer);
 		String type = net.minecraft.world.entity.EntityType.getKey(victim.getType()).toString();
 		if (r != null && killer != victim && !Allies.wasAlly((LivingEntity) killer, victim)
-			&& (!Allies.isBystander((LivingEntity) killer, victim) || PotgValues.KILL_BONUS.containsKey(type))) {
+			&& (Allies.threatens((LivingEntity) killer, victim) || PotgValues.KILL_BONUS.containsKey(type))) {
 			double worth = killWorth(type, Ow.toOw(victim.getMaxHealth()));
 			r.now[Category.HIGH_SCORE.ordinal()] += worth;
 			logEvent(r, worth, "kill " + type);

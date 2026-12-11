@@ -853,7 +853,7 @@ public final class Ashe implements HeroKit {
 		}
 	}
 
-	/** The enemy B.O.B. fires at: one she shot in the last 3 s if he sees it, else the nearest he sees, within 40 m (W; ours the rule). */
+	/** The enemy B.O.B. fires at: one she shot in the last 3 s if he sees it, else the nearest he sees, those in the fight first (a cow only when there's nothing else), within 40 m (W; ours the rule). */
 	public static @Nullable LivingEntity bobTarget(ServerPlayer owner, BobEntity bob) {
 		ServerLevel level = (ServerLevel) bob.level();
 		Vec3 gun = bob.position().add(0, BOB_GUN_UP, 0);
@@ -865,15 +865,17 @@ public final class Ashe implements HeroKit {
 		}
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
+		boolean bestThreat = false;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, bob.getBoundingBox().inflate(BOB_RANGE))) {
-			// an enemy only, never a bystander or an ally (Allies.lockOn, #99)
 			if (!e.isAlive() || e == bob || !Allies.lockOn(owner, e)) {
 				continue;
 			}
 			double d = e.distanceTo(bob);
-			if (d <= BOB_RANGE && d < bestD && Combat.inSight(level, gun, e, bob)) {
+			boolean threat = Allies.threatens(owner, e);
+			if (d <= BOB_RANGE && (threat == bestThreat ? d < bestD : threat) && Combat.inSight(level, gun, e, bob)) {
 				best = e;
 				bestD = d;
+				bestThreat = threat;
 			}
 		}
 		return best;

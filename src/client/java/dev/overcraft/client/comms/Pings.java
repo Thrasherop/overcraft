@@ -27,7 +27,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.Item;
@@ -215,12 +214,11 @@ public final class Pings {
 	}
 
 	/**
-	 * An enemy to ping red: an enemy player, a monster, or a creature after a player (an angry wolf, golem, bee); the
-	 * rest of what Allies calls enemies (cows, sheep: things a hero may hit) are notable things.
+	 * An enemy to ping red: anything alive that isn't friendly (Allies, #190), or a creature after a player (the client's Allies can't
+	 * see an angered golem's target).
 	 */
 	private static boolean hostile(LocalPlayer player, Entity e) {
-		return !Allies.isAlly(player, e) && e != player && e instanceof net.minecraft.world.entity.LivingEntity && !e.isSpectator()
-			&& (e instanceof Player || e instanceof Enemy || e instanceof Mob mob && mob.getTarget() instanceof Player);
+		return Allies.isEnemy(player, e) || e instanceof Mob mob && !Allies.isAlly(player, e) && mob.getTarget() instanceof Player;
 	}
 
 	private static void send(int kind, Vec3 at, int entity) {
