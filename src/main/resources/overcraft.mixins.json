@@ -12,6 +12,7 @@
 		"ProjectileUtilHeadsMixin",
 		"EntityMixin",
 		"EntityPlaceAccessor",
+		"ProjectileShownMixin",
 		"TargetingConditionsMixin",
 		"TargetGoalMixin",
 		"FoodDataMixin",

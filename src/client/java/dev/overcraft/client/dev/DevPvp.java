@@ -35,6 +35,9 @@ final class DevPvp {
 	private static volatile String bot = "";
 	private static volatile String mode = "stand";
 	private static volatile double speed = 5.5;
+	private static volatile double lead;
+	private static Vec3 drawnWas = Vec3.ZERO, drawnStep = Vec3.ZERO;
+	private static double drawnAt;
 	private static boolean hooked;
 	private static long t0;
 	private static double homeX, dir = 1;
@@ -58,6 +61,8 @@ final class DevPvp {
 				aiming = !a[1].equals("off");
 				aimHead = a[1].equals("head");
 			}
+			// "lead <m/s>": the aim leads by what's on screen, for a projectile this fast; 0: on it
+			case "lead" -> lead = Double.parseDouble(a[1]);
 			case "interval" -> dev.overcraft.diag.ServerDiag.devPlayerInterval = Integer.parseInt(a[1]);
 			// "poses start", then "poses <file>": what every hero in view is drawn as, 25 times a second (tools/hero_boxes.py)
 			case "poses" -> {
@@ -237,6 +242,16 @@ final class DevPvp {
 					dev.overcraft.hero.HeroBoxes.Shape shape = real == null ? null : dev.overcraft.hero.HeroBoxes.of(real);
 					if (shape != null && shape.head() != null) {
 						to = at.add(dev.overcraft.hero.HeroBoxes.turn(shape.head().getCenter(), p.getYHeadRot())).subtract(eye);
+					}
+					if (lead > 0) {
+						// its speed as drawn, smoothed a little, as an eye does
+						double t = System.nanoTime() / 1e9;
+						if (t > drawnAt && t - drawnAt < 0.2) {
+							drawnStep = drawnStep.lerp(at.subtract(drawnWas).scale(1 / (t - drawnAt)), 0.25);
+						}
+						drawnWas = at;
+						drawnAt = t;
+						to = to.add(drawnStep.scale(to.length() / lead));
 					}
 					mc.player.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
 					mc.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));

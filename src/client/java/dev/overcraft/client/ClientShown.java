@@ -24,8 +24,8 @@ import java.util.List;
 public final class ClientShown {
 	/** Ours: creatures further than this aren't told about (the longest shots are 100 m and more, but Minecraft tracks players to 48 blocks or so). */
 	private static final double REACH = 128;
-	/** Ours: how long after a press the server still needs to know (a cast, a swing, a burst): the longest casts are about a second. */
-	private static final int AFTER_PRESS_TICKS = 25;
+	/** Ours: how long after a press the server still needs to know: a cast, a swing, a burst, and what it fired reaching someone (3 s: 54 m for an Ofuda). */
+	private static final int AFTER_PRESS_TICKS = 60;
 
 	private static HeroViewPayload clickView;
 	private static long until;
@@ -73,7 +73,10 @@ public final class ClientShown {
 	/** Each tick of the hero's controls. */
 	static void tick(LocalPlayer player, int held) {
 		Minecraft mc = Minecraft.getInstance();
-		if ((held & (HeroInputPayload.HELD_PRIMARY | HeroInputPayload.HELD_SECONDARY)) != 0 || player.level().getGameTime() < until) {
+		if ((held & (HeroInputPayload.HELD_PRIMARY | HeroInputPayload.HELD_SECONDARY)) != 0) {
+			until = player.level().getGameTime() + AFTER_PRESS_TICKS;
+		}
+		if (player.level().getGameTime() < until) {
 			DevLag.out(view(mc, player, false));
 		}
 	}
@@ -139,6 +142,6 @@ public final class ClientShown {
 			rel[i * 3 + 1] = (float) s.rel.y;
 			rel[i * 3 + 2] = (float) s.rel.z;
 		}
-		return new HeroViewPayload(click, player.getYRot(), player.getXRot(), ids, rel);
+		return new HeroViewPayload(click, player.getYRot(), player.getXRot(), frameEye, ids, rel);
 	}
 }

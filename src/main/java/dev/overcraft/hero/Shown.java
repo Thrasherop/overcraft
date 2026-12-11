@@ -48,6 +48,9 @@ public final class Shown {
 		if (s == null || !Float.isFinite(seen.yaw()) || !Float.isFinite(seen.pitch())) {
 			return;
 		}
+		if (!Double.isFinite(seen.eye().x) || !Double.isFinite(seen.eye().y) || !Double.isFinite(seen.eye().z)) {
+			return;
+		}
 		for (float f : seen.rel()) {
 			if (!Float.isFinite(f)) {
 				return;
@@ -90,6 +93,32 @@ public final class Shown {
 			}
 			if (shooter.getYRot() == seenYaw && shooter.getXRot() == seenPitch) {
 				turn(shooter, yaw, pitch, head);
+			}
+		}
+	}
+
+	/** Ours: slower than this (m a tick), it isn't flying at anyone: it lies, hangs or sticks (a mine, a trap, a bomb on someone). */
+	private static final double FLYING = 0.1;
+
+	/**
+	 * A hero's projectile's tick: what a player fired flies among the creatures as that player sees them (idea 4 of pvp_latency.md).
+	 * They lead by what's on their screen; tested against the present, the same throw passed ahead of or behind a runner by 0.6 m and
+	 * their ping. Its steering, its hit and its blast are all in the one view, so a homing one meets who it's after. Traps, mines and
+	 * stuck bombs go by where everyone is.
+	 */
+	public static void flying(dev.overcraft.entity.OwProjectile projectile, Runnable tick) {
+		HeroState s = !devOff && projectile.getOwner() instanceof ServerPlayer p && p.level() == projectile.level() ? HeroManager.state(p) : null;
+		if (s == null || s.shown == null || projectile.level().getGameTime() - s.shown.tick > FRESH_TICKS
+			|| projectile.getDeltaMovement().lengthSqr() < FLYING * FLYING) {
+			tick.run();
+			return;
+		}
+		List<Moved> moved = place((ServerPlayer) projectile.getOwner(), s.shown.seen.eye(), s.shown.seen);
+		try {
+			tick.run();
+		} finally {
+			for (Moved m : moved) {
+				putBack(m);
 			}
 		}
 	}
