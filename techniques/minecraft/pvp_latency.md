@@ -43,7 +43,10 @@ spread bullets' lines and the projectiles themselves stay the server's.
 - Fire held through a roll, a grenade, a melee, a reload and an ultimate, six heroes: 7 of 312 shots were shown and never fired.
 - D.Va's Fusion Cannons too since 0.3.152: held 2.5 s, 16 to 17 volleys shown, none refused or missed, 129 ms early at 100 ms of lag. Their sound
   and tracers (the `dva_fusion` effect) are shown; Precision Fusion's faster rate and narrowing spread stay the server's.
-- Not here: beams, melee weapons. Sojourn's Charged Shot had its own already (`ClientSojourn`).
+- Brigitte's Rocket Flail too (0.3.152): a swing each 0.6 s, forehand and backhand in turn, the turn taken from the server's own swings. At 0 ms
+  the server's copy can come in before the client's next tick shows its own (a 50 ms tick against a 25 ms trip), which then went unanswered and
+  was heard twice: a copy that comes in unannounced is the swing, as for the guns. Held 4 s six times: 7 swing sounds each, as with this off.
+- Not here: beams, other melee weapons. Sojourn's Charged Shot had its own already (`ClientSojourn`).
 
 Not tried: two people over a real network. The added lag holds back only the shooter's own messages, not everyone's places on the way in
 (a ping there adds to the gap the shooter's view covers, up to 6 m).
