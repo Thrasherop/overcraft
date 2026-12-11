@@ -1798,9 +1798,16 @@ public final class HeroModelRenderer {
 					(pose, buffer) -> emit(piece, skin, pose, buffer, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, prop, tint, false, false));
 				continue;
 			}
+			// skinned on another core from now until it's drawn (SkinJobs); the piece HeroLod picks for this pose
+			SkinJobs.Job job = SkinJobs.enabled ? SkinJobs.start(HeroLod.pick(piece, poseStack.last().pose()), skin, poseStack.last(), prop,
+				STOWED_RADIUS) : null;
 			collector.submitCustomGeometry(poseStack, FxRender.heroCutout(texture), (pose, buffer) -> {
 				long t0 = System.nanoTime();
-				emit(piece, skin, pose, buffer, light, overlay, prop, -1, cull, true);
+				if (job != null) {
+					emit(job, buffer, light, overlay, cull);
+				} else {
+					emit(piece, skin, pose, buffer, light, overlay, prop, -1, cull, true);
+				}
 				Timing.emit += System.nanoTime() - t0;
 			});
 		}
@@ -2103,6 +2110,31 @@ public final class HeroModelRenderer {
 				// a quad's fourth corner, the third again (for render types that draw quads)
 				vertex(buffer, q, qn, uv, c, light, overlay, color);
 			}
+		}
+	}
+
+	/** emit's triangles from a piece SkinJobs posed (its vertices already in the pose's space), as triangles, untinted. */
+	private static void emit(SkinJobs.Job job, VertexConsumer buffer, int light, int overlay, boolean cull) {
+		job.await();
+		SkinnedModel.Piece piece = job.piece;
+		int[] idx = piece.indices();
+		float[] uv = piece.uv();
+		float[] q = job.q;
+		float[] qn = job.qn;
+		boolean[] parked = job.parked;
+		boolean prop = parked.length > 0 && parked.length >= piece.vertexCount() && job.prop();
+		boolean closed = cull && Timing.cull && CLOSED.computeIfAbsent(piece, HeroModelRenderer::isClosed);
+		for (int t0 = 0; t0 + 2 < idx.length; t0 += 3 * Timing.stride) {
+			int a = idx[t0], b = idx[t0 + 1], c = idx[t0 + 2];
+			if (prop && parked[a] && parked[b] && parked[c]) {
+				continue;
+			}
+			if (closed && facesAway(q, a, b, c)) {
+				continue;
+			}
+			vertex(buffer, q, qn, uv, a, light, overlay, -1);
+			vertex(buffer, q, qn, uv, b, light, overlay, -1);
+			vertex(buffer, q, qn, uv, c, light, overlay, -1);
 		}
 	}
 

@@ -6,6 +6,9 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-11: 0.3.158
+
+- **Heroes draw faster again:** their models are posed on spare processor cores while the game prepares the frame. Five enemy heroes close by: about 49 to 59 fps (42 before 0.3.157).
 ## 2026-12-11: 0.3.157
 
 - **Heroes draw faster:** each of a model's vertices is written in one call. Five enemy heroes close by: 42 to about 51 fps (RTX 3070 laptop).
