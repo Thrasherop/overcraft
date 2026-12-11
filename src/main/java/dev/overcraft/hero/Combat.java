@@ -132,10 +132,14 @@ public final class Combat {
 
 	/**
 	 * Where a shot from {@code from} to {@code to}, {@code radius} thick, first meets {@code e}: its box or its drawn head, whichever
-	 * comes first (#186: an animal's head is drawn outside its box: HeadBoxes).
+	 * comes first (#186: an animal's head is drawn outside its box: HeadBoxes). A hero's is their model's body (HeroBoxes).
 	 */
 	public static java.util.Optional<net.minecraft.world.phys.Vec3> clipEntity(Entity e, double radius, net.minecraft.world.phys.Vec3 from,
 																				 net.minecraft.world.phys.Vec3 to) {
+		HeroBoxes.Shape hero = HeroBoxes.of(e);
+		if (hero != null) {
+			return HeroBoxes.clip(e, hero, radius, from, to);
+		}
 		var body = clipFrom(e.getBoundingBox().inflate(radius), from, to);
 		var head = HeadBoxes.clip(e, radius, from, to);
 		if (head.isEmpty()) {

@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
  * zombie's legs enters its box through the top face and was called a headshot. The head comes from the mob's own numbers: its eye height
  * and the way it faces (Minecraft has no head position on the server) and its body plan:
  * <ul>
+ * <li><b>A hero</b>: their model's own head (HeroBoxes).</li>
  * <li><b>Upright</b> (the default: a zombie, a player, a skeleton, a creeper, an enderman, a slime): from 0.25 m under its eyes to its top,
  * 5/12 of its width each side of its middle (a zombie's head is 0.5 m wide in a 0.6 m box).</li>
  * <li><b>Broad</b> (an iron golem): the same, a quarter of its width: its shoulders aren't its head. <b>A Wither</b>: all three heads, the whole row.</li>
@@ -48,6 +49,11 @@ public final class Headshot {
 
 	/** {@code at}: where it struck; {@code direction}: which way it was going; {@code radius}: how thick the shot is. */
 	public static boolean crossed(LivingEntity target, Vec3 at, Vec3 direction, double radius) {
+		HeroBoxes.Shape hero = HeroBoxes.of(target);
+		if (hero != null && hero.head() != null) {
+			// the head of their model, the shot turned into its frame
+			return crossed(hero.head(), target.getBbWidth(), HeroBoxes.local(target, at), HeroBoxes.turn(direction, -target.getYHeadRot()), radius);
+		}
 		Plan plan = plan(target);
 		// a front-headed mob's head as Minecraft draws it, where there's one (#186: HeadBoxes; most of it is outside the box, where
 		// the estimate below can't reach), else the estimate

@@ -131,4 +131,5 @@ def main():
                 row.append(f"{name} {view} {both} ({np.mean(width):.2f}x{np.mean(top):.2f})")
         print(f"{hero:12s}", " | ".join(row), flush=True)
 
-main()
+if __name__ == "__main__":
+    main()

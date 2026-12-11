@@ -31,9 +31,16 @@ public abstract class ProjectileUtilHeadsMixin {
 		}
 		EntityHitResult best = cir.getReturnValue();
 		double nearest = best == null ? Double.MAX_VALUE : from.distanceToSqr(best.getLocation());
+		if (best != null && dev.overcraft.hero.HeroBoxes.of(best.getEntity()) != null) {
+			// a hero's box isn't their body (HeroBoxes): everything on the way is tried again below
+			best = null;
+			nearest = Double.MAX_VALUE;
+		}
+		boolean again = best == null && cir.getReturnValue() != null;
 		// a head reaches up to about a metre past its mob's box: look that much further round the projectile's way
 		for (Entity e : level.getEntities(source, area.inflate(1.0), matching)) {
-			var at = dev.overcraft.hero.HeadBoxes.clip(e, margin, from, to);
+			var at = again || dev.overcraft.hero.HeroBoxes.of(e) != null ? dev.overcraft.hero.Combat.clipEntity(e, margin, from, to)
+				: dev.overcraft.hero.HeadBoxes.clip(e, margin, from, to);
 			if (at.isPresent() && from.distanceToSqr(at.get()) < nearest) {
 				nearest = from.distanceToSqr(at.get());
 				best = new EntityHitResult(e, at.get());
