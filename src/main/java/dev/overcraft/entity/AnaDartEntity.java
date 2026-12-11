@@ -40,6 +40,15 @@ public class AnaDartEntity extends OwProjectile {
 
 	public AnaDartEntity(LivingEntity owner, Level level) {
 		super(OcEntities.ANA_DART, owner, level, new ItemStack(Items.ARROW));
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemyAna mob ? mob : null;
+	}
+
+	/** The enemy Ana who shot it (#202), kept: once dead and gone, her id finds nobody, and the shot still lands. */
+	private dev.overcraft.entity.enemy.@org.jspecify.annotations.Nullable EnemyAna enemyShooter;
+
+	private @org.jspecify.annotations.Nullable Entity shooter() {
+		Entity owner = getOwner();
+		return owner == null ? enemyShooter : owner;
 	}
 
 	@Override
@@ -60,8 +69,8 @@ public class AnaDartEntity extends OwProjectile {
 	/** Minecraft's hit test takes enemies only; allies are this dart's own sweep's. */
 	@Override
 	protected boolean canHitEntity(Entity entity) {
-		return super.canHitEntity(entity) && entity != getOwner()
-			&& !(getOwner() instanceof LivingEntity owner && entity instanceof LivingEntity living && Allies.isAlly(owner, living));
+		return super.canHitEntity(entity) && entity != shooter()
+			&& !(shooter() instanceof LivingEntity owner && entity instanceof LivingEntity living && Allies.isAlly(owner, living));
 	}
 
 	@Override
@@ -73,12 +82,20 @@ public class AnaDartEntity extends OwProjectile {
 				discard();
 				return;
 			}
+		} else if (level() instanceof ServerLevel level && shooter() instanceof dev.overcraft.entity.enemy.EnemyAna mob && isAlive()) {
+			// an enemy Ana's (#202): the same sweep, for her side
+			LivingEntity ally = hurtAllyAhead(mob);
+			if (ally != null) {
+				mob.dose(level, ally, true, this, position());
+				discard();
+				return;
+			}
 		}
 		super.tick();
 	}
 
 	/** The nearest hurt ally (not Ana) whose box, widened by the ally radius, lies on this tick's flight. */
-	private LivingEntity hurtAllyAhead(ServerPlayer owner) {
+	private LivingEntity hurtAllyAhead(LivingEntity owner) {
 		Vec3 from = position();
 		Vec3 to = from.add(getDeltaMovement());
 		double r = AnaStats.DART_RADIUS_ALLY;
@@ -113,6 +130,16 @@ public class AnaDartEntity extends OwProjectile {
 
 	@Override
 	protected void onHitEntity(EntityHitResult hit) {
+		if (level() instanceof ServerLevel server && shooter() instanceof dev.overcraft.entity.enemy.EnemyAna mob) {
+			// an enemy Ana's (#202): her own dose, scaled by the difficulty on a player
+			if (hit.getEntity() instanceof LivingEntity living && Allies.canHurt(mob, living)) {
+				mob.dose(server, living, false, this, hit.getLocation());
+			} else if (!(hit.getEntity() instanceof LivingEntity) && !(hit.getEntity() instanceof EnderDragonPart)) {
+				hit.getEntity().hurtServer(server, mob.shotSource(this), (float) Ow.hp(AnaStats.RIFLE_DAMAGE));
+			}
+			discard();
+			return;
+		}
 		if (!(level() instanceof ServerLevel level) || !(getOwner() instanceof ServerPlayer owner)) {
 			discard();
 			return;

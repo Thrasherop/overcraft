@@ -41,6 +41,15 @@ public class BlasterShotEntity extends OwProjectile {
 
 	public BlasterShotEntity(LivingEntity owner, Level level) {
 		super(OcEntities.BLASTER_SHOT, owner, level, new ItemStack(Items.SNOWBALL));
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemyMercy mob ? mob : null;
+	}
+
+	/** The enemy Mercy who shot it (#202), kept: once dead and gone, her id finds nobody, and the shot still lands. */
+	private dev.overcraft.entity.enemy.@org.jspecify.annotations.Nullable EnemyMercy enemyShooter;
+
+	private @org.jspecify.annotations.Nullable Entity shooter() {
+		Entity owner = getOwner();
+		return owner == null ? enemyShooter : owner;
 	}
 
 	@Override
@@ -60,13 +69,19 @@ public class BlasterShotEntity extends OwProjectile {
 
 	@Override
 	protected boolean canHitEntity(Entity entity) {
-		return super.canHitEntity(entity) && entity != getOwner()
-			&& !(getOwner() instanceof LivingEntity owner && entity instanceof LivingEntity living && Allies.isAlly(owner, living)
+		return super.canHitEntity(entity) && entity != shooter()
+			&& !(shooter() instanceof LivingEntity owner && entity instanceof LivingEntity living && Allies.isAlly(owner, living)
 			&& !Allies.canHurt(owner, living));
 	}
 
 	@Override
 	protected void onHitEntity(EntityHitResult hit) {
+		if (level() instanceof ServerLevel server && hit.getEntity() instanceof LivingEntity && shooter() instanceof dev.overcraft.entity.enemy.EnemyMercy mob) {
+			// an enemy Mercy's (#202): her own damage, scaled by the difficulty on a player
+			mob.shotHit(this, server, hit.getEntity(), hit.getLocation());
+			discard();
+			return;
+		}
 		if (!(level() instanceof ServerLevel level) || !(getOwner() instanceof LivingEntity owner)) {
 			discard();
 			return;

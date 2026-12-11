@@ -34,6 +34,15 @@ public class KunaiEntity extends OwProjectile {
 
 	public KunaiEntity(LivingEntity owner, Level level) {
 		super(OcEntities.KUNAI, owner, level, new ItemStack(OcItems.KUNAI));
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemyKiriko mob ? mob : null;
+	}
+
+	/** The enemy Kiriko who shot it (#202), kept: once dead and gone, her id finds nobody, and the shot still lands. */
+	private dev.overcraft.entity.enemy.@org.jspecify.annotations.Nullable EnemyKiriko enemyShooter;
+
+	private @org.jspecify.annotations.Nullable Entity shooter() {
+		Entity owner = getOwner();
+		return owner == null ? enemyShooter : owner;
 	}
 
 	/** An enemy barrier takes its 60 (no crit on a barrier: ours). */
@@ -61,11 +70,17 @@ public class KunaiEntity extends OwProjectile {
 			return false;
 		}
 		// what isn't a creature (an end crystal, a boat, a painting) takes the hit as from an arrow (#34)
-		return !(target instanceof LivingEntity) || getOwner() instanceof LivingEntity owner && Allies.canHurt(owner, target);
+		return !(target instanceof LivingEntity) || shooter() instanceof LivingEntity owner && Allies.canHurt(owner, target);
 	}
 
 	@Override
 	protected void onHitEntity(EntityHitResult hit) {
+		if (level() instanceof ServerLevel server && hit.getEntity() instanceof LivingEntity && shooter() instanceof dev.overcraft.entity.enemy.EnemyKiriko kiriko) {
+			// an enemy Kiriko's (#202): her own damage, scaled by the difficulty on a player
+			kiriko.kunaiHit(this, server, hit.getEntity(), hit.getLocation());
+			discard();
+			return;
+		}
 		EnderDragonPart part = hit.getEntity() instanceof EnderDragonPart p ? p : null;
 		LivingEntity target = part != null ? part.parentMob : hit.getEntity() instanceof LivingEntity living ? living : null;
 		if (!(level() instanceof ServerLevel level)) {

@@ -17,7 +17,6 @@ import dev.overcraft.net.EffectPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -215,6 +214,17 @@ public final class LifeweaverFx {
 
 	// ---- each client tick ----
 
+	/** Every Lifeweaver there is: the players (whatever their hero: their state says) and the enemy ones (#202), whose state reads the same. */
+	public static java.util.List<LivingEntity> lifeweavers(net.minecraft.client.multiplayer.ClientLevel level) {
+		java.util.List<LivingEntity> all = new java.util.ArrayList<>(level.players());
+		for (net.minecraft.world.entity.Entity e : level.entitiesForRendering()) {
+			if (e instanceof dev.overcraft.entity.enemy.EnemyLifeweaver enemy) {
+				all.add(enemy);
+			}
+		}
+		return all;
+	}
+
 	public static void tick(Minecraft mc) {
 		if (mc.level == null) {
 			return;
@@ -227,7 +237,7 @@ public final class LifeweaverFx {
 				l.run.run();
 			}
 		}
-		for (Player player : mc.level.players()) {
+		for (LivingEntity player : lifeweavers(mc.level)) {
 			ClientLifeweaver.State s = ClientLifeweaver.state(player);
 			if (s == null || !player.isAlive()) {
 				continue;
@@ -261,7 +271,7 @@ public final class LifeweaverFx {
 	 * rising off the hand now and then (39C48, 8-12 a second), soft glows growing with the charge, and gold sparkles at
 	 * full (above 90%).
 	 */
-	private static void charging(Player player, float charge, boolean enemy) {
+	private static void charging(LivingEntity player, float charge, boolean enemy) {
 		Vec3 at = hand(player, 1);
 		Particle glow = Fx.attach("lw_charge/" + player.getId(), at, () -> {
 			Particle p = Fx.particle("mercy_glow", enemy ? Palette.ENEMY : Palette.LW_BLOSSOM_GLOW);
@@ -457,7 +467,7 @@ public final class LifeweaverFx {
 	}
 
 	/** Rejuvenating Dash (47B3): cream-gold ribbons from his sash (ours: three points round his hips), petals and gold. */
-	private static void dashing(Player player, boolean enemy) {
+	private static void dashing(LivingEntity player, boolean enemy) {
 		Vec3 feet = player.position();
 		float yaw = (float) Math.toRadians(player.getYRot());
 		Vec3 flat = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));

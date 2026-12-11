@@ -50,6 +50,15 @@ public class BlossomEntity extends OwProjectile {
 		entityData.set(SPEED, (float) LifeweaverStats.blossomSpeed(charge));
 		this.heal = heal;
 		this.healOver = LifeweaverStats.HEAL_OVER * charge;
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemyLifeweaver mob ? mob : null;
+	}
+
+	/** The enemy Lifeweaver who shot it (#202), kept: once dead and gone, his id finds nobody, and the shot still lands. */
+	private dev.overcraft.entity.enemy.@Nullable EnemyLifeweaver enemyShooter;
+
+	private net.minecraft.world.entity.@Nullable Entity shooter() {
+		net.minecraft.world.entity.Entity owner = getOwner();
+		return owner == null ? enemyShooter : owner;
 	}
 
 	@Override
@@ -132,6 +141,13 @@ public class BlossomEntity extends OwProjectile {
 
 	/** It reaches its ally: the heal (over 0.3 x charge s), the Medic's share to him. */
 	private void arrive(LivingEntity target) {
+		if (level() instanceof ServerLevel server && shooter() instanceof dev.overcraft.entity.enemy.EnemyLifeweaver mob) {
+			// an enemy Lifeweaver's (#202): a share of it
+			mob.blossomHeals(target, heal, healOver);
+			dev.overcraft.hero.Effects.play(server, "lifeweaver_blossom_heal", chest(target), Vec3.ZERO, target, Math.round(charge() * 100), mob);
+			discard();
+			return;
+		}
 		if (level() instanceof ServerLevel level && getOwner() instanceof ServerPlayer owner) {
 			Lifeweaver.blossomHeals(owner, target, heal, healOver, charge());
 			// its look scales with the charge (472A reads it: 014E)

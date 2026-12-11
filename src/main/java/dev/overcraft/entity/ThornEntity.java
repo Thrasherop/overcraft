@@ -40,6 +40,15 @@ public class ThornEntity extends OwProjectile {
 
 	public ThornEntity(LivingEntity owner, Level level) {
 		super(OcEntities.THORN, owner, level, new ItemStack(Items.STICK));
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemyLifeweaver mob ? mob : null;
+	}
+
+	/** The enemy Lifeweaver who shot it (#202), kept: once dead and gone, his id finds nobody, and the shot still lands. */
+	private dev.overcraft.entity.enemy.@org.jspecify.annotations.Nullable EnemyLifeweaver enemyShooter;
+
+	private @org.jspecify.annotations.Nullable Entity shooter() {
+		Entity owner = getOwner();
+		return owner == null ? enemyShooter : owner;
 	}
 
 	@Override
@@ -59,13 +68,19 @@ public class ThornEntity extends OwProjectile {
 
 	@Override
 	protected boolean canHitEntity(Entity entity) {
-		return super.canHitEntity(entity) && entity != getOwner()
-			&& !(getOwner() instanceof LivingEntity owner && entity instanceof LivingEntity living && Allies.isAlly(owner, living)
+		return super.canHitEntity(entity) && entity != shooter()
+			&& !(shooter() instanceof LivingEntity owner && entity instanceof LivingEntity living && Allies.isAlly(owner, living)
 			&& !Allies.canHurt(owner, living));
 	}
 
 	@Override
 	protected void onHitEntity(EntityHitResult hit) {
+		if (level() instanceof ServerLevel server && hit.getEntity() instanceof LivingEntity && shooter() instanceof dev.overcraft.entity.enemy.EnemyLifeweaver mob) {
+			// an enemy Lifeweaver's (#202): his own damage, scaled by the difficulty on a player
+			mob.thornHit(this, server, hit.getEntity(), hit.getLocation());
+			discard();
+			return;
+		}
 		if (!(level() instanceof ServerLevel level) || !(getOwner() instanceof LivingEntity owner)) {
 			discard();
 			return;

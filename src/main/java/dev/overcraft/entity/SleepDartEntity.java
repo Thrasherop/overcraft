@@ -37,6 +37,15 @@ public class SleepDartEntity extends OwProjectile {
 
 	public SleepDartEntity(LivingEntity owner, Level level) {
 		super(OcEntities.SLEEP_DART, owner, level, new ItemStack(Items.TIPPED_ARROW));
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemyAna mob ? mob : null;
+	}
+
+	/** The enemy Ana who shot it (#202), kept: once dead and gone, her id finds nobody, and the shot still lands. */
+	private dev.overcraft.entity.enemy.@org.jspecify.annotations.Nullable EnemyAna enemyShooter;
+
+	private @org.jspecify.annotations.Nullable Entity shooter() {
+		Entity owner = getOwner();
+		return owner == null ? enemyShooter : owner;
 	}
 
 	@Override
@@ -56,12 +65,18 @@ public class SleepDartEntity extends OwProjectile {
 
 	@Override
 	protected boolean canHitEntity(Entity entity) {
-		return super.canHitEntity(entity) && entity != getOwner()
-			&& !(getOwner() instanceof LivingEntity owner && entity instanceof LivingEntity living && Allies.isAlly(owner, living));
+		return super.canHitEntity(entity) && entity != shooter()
+			&& !(shooter() instanceof LivingEntity owner && entity instanceof LivingEntity living && Allies.isAlly(owner, living));
 	}
 
 	@Override
 	protected void onHitEntity(EntityHitResult hit) {
+		if (level() instanceof ServerLevel server && shooter() instanceof dev.overcraft.entity.enemy.EnemyAna mob) {
+			// an enemy Ana's (#202): her own damage and sleep
+			mob.sleepHit(this, server, hit.getEntity(), hit.getLocation());
+			discard();
+			return;
+		}
 		if (!(level() instanceof ServerLevel level) || !(getOwner() instanceof ServerPlayer owner)) {
 			discard();
 			return;
