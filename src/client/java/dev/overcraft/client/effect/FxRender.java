@@ -115,21 +115,6 @@ public final class FxRender {
 			BlendFactor.ONE, BlendFactor.ZERO, BlendOp.ADD)), ColorTargetState.WRITE_ALL))
 		.build());
 
-	/**
-	 * Improved Transparency's shadow: one blended pass (Minecraft's entity shadow, in triangles) with its order-independent
-	 * pipelines; every blended render type needs them in that mode, or the frame crashes (found in the 0.3.29 release play).
-	 */
-	private static final RenderPipeline HERO_SHADOW_PLAIN = own(shadow()
-		.withLocation(Overcraft.id("pipeline/hero_shadow_plain"))
-		// blended, as Minecraft's ENTITY_SHADOW: the snippet has no colour target, and a type with none counts as unblended,
-		// goes to the solid phase and crashes it ("color attachment count must match": found in the 0.3.29 second pass)
-		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-		.build());
-	private static RenderPipeline heroShadowOitPipeline(@Nullable OitStage stage) {
-		return stage == null ? HERO_SHADOW_PLAIN : RenderPipelines.dynamicPipeline(stage, "overcraft_hero_shadow",
-			s -> RenderPipelines.finishDynamicPipeline(shadow(), "overcraft_hero_shadow", true, s, null));
-	}
-
 	/** Minecraft's entity shadow (RenderPipelines.entityShadow), in triangles and from both sides. */
 	private static RenderPipeline.Builder shadow() {
 		return RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
@@ -159,7 +144,6 @@ public final class FxRender {
 		}
 		if (improvedTransparency) {
 			RenderPipelines.precompiledOitPipelines(keys, FxRender::additiveOit, true);
-			RenderPipelines.precompiledOitPipelines(keys, FxRender::heroShadowOitPipeline, true);
 		}
 		return keys.stream();
 	}
@@ -182,18 +166,6 @@ public final class FxRender {
 
 	private static RenderType heroShadowMark;
 	private static RenderType heroShadowDarken;
-	private static RenderType heroShadowOit;
-
-	/** A hero's body shadow in one blended pass, for Improved Transparency (vertex colour black at its strength). */
-	public static RenderType heroShadowOit() {
-		if (heroShadowOit == null) {
-			heroShadowOit = RenderType.create("overcraft_hero_shadow_oit", RenderSetup.builder(FxRender::heroShadowOitPipeline)
-				.withTexture("Sampler0", dev.overcraft.client.hud.HudShapes.WHITE).useLightmap().useOverlay()
-				.setLayeringTransform(net.minecraft.client.renderer.rendertype.LayeringTransform.VIEW_OFFSET_Z_LAYERING)
-				.createRenderSetup());
-		}
-		return heroShadowOit;
-	}
 
 	/** As RenderTypes.entityCutout, in triangles: hero models (their emit writes three corners a triangle). */
 	public static RenderType heroCutout(Identifier texture) {

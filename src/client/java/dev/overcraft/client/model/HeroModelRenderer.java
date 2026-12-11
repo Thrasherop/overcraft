@@ -930,27 +930,33 @@ public final class HeroModelRenderer {
 			// this piece's flattened corners, worked out by the first pass and drawn again by the second; after everything
 			// at the default order, the marks first, so they never meet another hero's darkening
 			ShadowLaid[] laid = new ShadowLaid[1];
-			if (Minecraft.getInstance().gameRenderer.useImprovedTransparency()) {
-				// Improved Transparency: one blended pass through its order-independent pipelines (the two-pass mark and
-				// darken has none, and crashed the frame: "does not have OIT pipelines set up"); overlaps darken more there
-				collector.submitCustomGeometry(poseStack, FxRender.heroShadowOit(), (pose, buffer) -> {
-					emitShadow(mesh, layShadow(piece, mesh, skin, pose, prop, body, lightInModel, shadow), buffer, null);
-				});
-				continue;
-			}
-			collector.order(SHADOW_MARK_ORDER).submitCustomGeometry(poseStack, FxRender.heroShadowMark(), (pose, buffer) -> {
+			submitShadowPass(collector.order(SHADOW_MARK_ORDER), poseStack, FxRender.heroShadowMark(), (pose, buffer) -> {
 				long t0 = System.nanoTime();
 				laid[0] = layShadow(piece, mesh, skin, pose, prop, body, lightInModel, shadow);
 				emitShadow(mesh, laid[0], buffer, true);
 				Timing.shadow += System.nanoTime() - t0;
 			});
-			collector.order(SHADOW_DARKEN_ORDER).submitCustomGeometry(poseStack, FxRender.heroShadowDarken(), (pose, buffer) -> {
+			submitShadowPass(collector.order(SHADOW_DARKEN_ORDER), poseStack, FxRender.heroShadowDarken(), (pose, buffer) -> {
 				long t0 = System.nanoTime();
 				if (laid[0] != null) {
 					emitShadow(mesh, laid[0], buffer, false);
 				}
 				Timing.shadow += System.nanoTime() - t0;
 			});
+		}
+	}
+
+	/**
+	 * One of the shadow's two passes. With Improved Transparency, Minecraft sends everything blended through its order-independent
+	 * passes, which the two can't be (they read what's already there): there they go with the solid things instead, drawn to the same
+	 * picture after the ground and every creature. (One blended pass, as it was, darkened once per layer: the shadow came out black.)
+	 */
+	private static void submitShadowPass(net.minecraft.client.renderer.OrderedSubmitNodeCollector collector, PoseStack poseStack,
+		net.minecraft.client.renderer.rendertype.RenderType type, SubmitNodeCollector.CustomGeometryRenderer geometry) {
+		if (collector instanceof net.minecraft.client.renderer.SubmitNodeCollection all && Minecraft.getInstance().gameRenderer.useImprovedTransparency()) {
+			all.solid.submit(new net.minecraft.client.renderer.feature.CustomFeatureRenderer.Submit(poseStack.last().copy(), type, geometry));
+		} else {
+			collector.submitCustomGeometry(poseStack, type, geometry);
 		}
 	}
 
@@ -1065,7 +1071,7 @@ public final class HeroModelRenderer {
 
 	/** One pass of the laid shadow: marking (each corner's mark in its alpha) or darkening (white). */
 	/** mark: the first pass (alpha 1 - strength), else the second (white); null: one plain pass (black at its strength). */
-	private static void emitShadow(ShadowMesh mesh, ShadowLaid shadow, VertexConsumer buffer, @Nullable Boolean mark) {
+	private static void emitShadow(ShadowMesh mesh, ShadowLaid shadow, VertexConsumer buffer, boolean mark) {
 		int[] idx = mesh.indices();
 		float[] laid = shadow.corners();
 		for (int t0 = 0; t0 + 2 < idx.length; t0 += 3) {
@@ -1074,9 +1080,9 @@ public final class HeroModelRenderer {
 			}
 			for (int k = 0; k < 3; k++) {
 				int v = idx[t0 + k];
-				int alpha = mark == null ? Math.round((1 - laid[v * 4 + 3]) * 255) : mark ? Math.round(laid[v * 4 + 3] * 255) : 255;
+				int alpha = mark ? Math.round(laid[v * 4 + 3] * 255) : 255;
 				buffer.addVertex(laid[v * 4], laid[v * 4 + 1], laid[v * 4 + 2])
-					.setColor(alpha << 24 | (mark == null ? 0 : 0xFFFFFF))
+					.setColor(alpha << 24 | 0xFFFFFF)
 					.setUv(0.5f, 0.5f)
 					.setOverlay(OverlayTexture.NO_OVERLAY)
 					.setLight(FULL_BRIGHT)
@@ -1159,8 +1165,17 @@ public final class HeroModelRenderer {
 	public static boolean submitFirstPerson(float partialTicks, PoseStack poseStack, SubmitNodeCollector collector, int light,
 											float swayPitch, float swayYaw) {
 		// heroView, not controls: her arms stay while she dies (Minecraft's blocky arm took their place on the death screen)
-		return (dev.overcraft.client.ClientPotg.followed() != null || ClientHero.heroView())
-			&& submitArms(partialTicks, poseStack, collector, light, swayPitch, swayYaw, null, null);
+		if (dev.overcraft.client.ClientPotg.followed() == null && !ClientHero.heroView()) {
+			return false;
+		}
+		if (submitArms(partialTicks, poseStack, collector, light, swayPitch, swayYaw, null, null)) {
+			return true;
+		}
+		// her arms are still being read: an empty view meanwhile, not Minecraft's bare arm (it showed for up to a second as a Play of
+		// the Game's play began)
+		net.minecraft.client.player.AbstractClientPlayer player = viewed();
+		Hero hero = player == null ? null : viewedHero(player);
+		return hero != null && HeroModels.firstPersonLoading(hero);
 	}
 
 	/** Whose first person is drawn: a Play of the Game's scorer while the replay follows them (#155), else this player. */
