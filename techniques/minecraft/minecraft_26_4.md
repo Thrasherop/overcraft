@@ -26,7 +26,7 @@ The port from 26.3 to 26.4, on `feature/mc-26.4`: about 60 files. Up: [Technique
 - **An entity in a window turns only toward the real mouse** (`EntityPortraitWidget`) and is centred on its eyes: `Portrait` is 26.3's way.
 - **Interface sounds take holders** (`UiSound`), and **our pipelines must be added to the list compiled at load** (`RenderPipelinesMixin`).
 - **Textures made in code** aren't freed by Minecraft's `ExternalTextureProvider`: `HeroTexture` frees its own.
-- **Slots go by what the pointer is over.** The harness needs `pointer x y`, a frame, then `screenclick x y`.
+- **Slots go by what the pointer is over.** The harness needs `hover x y`, a frame, then `screenclick x y`.
 
 ## Harness traps (both versions)
 - Singleplayer has no `save-all`; killing the client loses the player's items since the last save. Leave through the menu.
