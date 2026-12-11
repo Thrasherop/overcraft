@@ -36,6 +36,7 @@ final class DevPvp {
 	private static volatile String mode = "stand";
 	private static volatile double speed = 5.5;
 	private static volatile double lead;
+	private static volatile boolean dodging;
 	private static Vec3 drawnWas = Vec3.ZERO, drawnStep = Vec3.ZERO;
 	private static double drawnAt;
 	private static boolean hooked;
@@ -63,6 +64,11 @@ final class DevPvp {
 			}
 			// "lead <m/s>": the aim leads by what's on screen, for a projectile this fast; 0: on it
 			case "lead" -> lead = Double.parseDouble(a[1]);
+			// "dodge on": the shooter strafes too, 0.7 s each way
+			case "dodge" -> {
+				dodging = a[1].equals("on");
+				strafe(false, false);
+			}
 			case "interval" -> dev.overcraft.diag.ServerDiag.devPlayerInterval = Integer.parseInt(a[1]);
 			// "poses start", then "poses <file>": what every hero in view is drawn as, 25 times a second (tools/hero_boxes.py)
 			case "poses" -> {
@@ -160,6 +166,12 @@ final class DevPvp {
 		}
 	}
 
+	/** By the keys themselves, A and D: hero mode has its own mappings on them. */
+	private static void strafe(boolean left, boolean right) {
+		net.minecraft.client.KeyMapping.set(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.a"), left);
+		net.minecraft.client.KeyMapping.set(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.d"), right);
+	}
+
 	private static void log(String format, Object... args) {
 		if (recording) {
 			LINES.add(String.format(Locale.ROOT, "%.3f ", (System.nanoTime() - t0) / 1e6) + String.format(Locale.ROOT, format, args));
@@ -224,7 +236,13 @@ final class DevPvp {
 				log("HIT %.2f", taken);
 			}
 		});
-		ClientTickEvents.START_CLIENT_TICK.register(mc -> log("CT"));
+		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
+			log("CT");
+			if (dodging && mc.level != null) {
+				boolean left = mc.level.getGameTime() / 14 % 2 == 0;
+				strafe(left, !left);
+			}
+		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player == null || mc.level == null || !recording && !aiming) {
