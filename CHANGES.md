@@ -4,6 +4,13 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## 2026-12-10: 0.3.145
+
+- **The asset pack is found again (owner: "v144 broke a lot of assets").** The 0.3.143 and 0.3.144 bundles were built under the name
+  "Overcraft", not "Mystery Mod", and the mod looks in mods/ for a pack named after itself. It looked for `overcraft-assets.zip`, passed
+  over the players' `mystery-mod-assets.zip` and ran on placeholders. Either name now works under either build. The pack itself is
+  unchanged: 0.3.139's is still the right one. `tools/make_bundle.py` makes the bundle and refuses a jar with the wrong name.
+
 ## 2026-12-10: 0.3.144
 
 - **`/bugreport` takes screenshots (owner: it "should ask to send a screenshot", "multiple screenshots if they want that"; #193).** Beside the
