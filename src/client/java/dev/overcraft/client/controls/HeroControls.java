@@ -291,13 +291,18 @@ public final class HeroControls {
 	}
 
 	public static boolean conflicts(KeyMapping shared) {
-		return uses(heroKey(shared)) > 1;
+		return !windowOnly(shared) && uses(heroKey(shared)) > 1;
+	}
+
+	/** A key only an open window listens to (26.4's "repeat recipe or trade", on R as Reload is): it never fires along with an action. */
+	private static boolean windowOnly(KeyMapping key) {
+		return key == Minecraft.getInstance().options.keyRepeatRecipeOrTrade;
 	}
 
 	/** How many of hero mode's actions and Minecraft's keys there are on this key. */
 	private static long uses(InputConstants.Key key) {
 		return key.equals(InputConstants.UNKNOWN) ? 0 : java.util.Arrays.stream(Action.values()).filter(a -> a.key().equals(key)).count()
-			+ shared().stream().filter(m -> heroKey(m).equals(key)).count();
+			+ shared().stream().filter(m -> !windowOnly(m) && heroKey(m).equals(key)).count();
 	}
 
 	/** Drops the clicks hero keys collect while Minecraft mode is on, so none fire on entering hero mode. */
