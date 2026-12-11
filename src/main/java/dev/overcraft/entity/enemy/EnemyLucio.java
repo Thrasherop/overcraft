@@ -20,7 +20,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -195,8 +194,8 @@ public class EnemyLucio extends EnemyHeroEntity {
 		}
 		if (entity instanceof LivingEntity target && target.isAlive() && Allies.canHurt(this, target)) {
 			boolean crit = Headshot.crossed(target, at, round.getDeltaMovement(), round.hitRadius());
-			deal(target, shotSource(round), AMP_DAMAGE * (crit ? AMP_CRIT : 1), Blow.weapon(crit));
-			if (target.isAlive()) {
+			float dealt = deal(target, shotSource(round), AMP_DAMAGE * (crit ? AMP_CRIT : 1), Blow.weapon(crit));
+			if (target.isAlive() && (dealt > 0 || !(target instanceof Player))) {
 				Vec3 push = round.getDeltaMovement().normalize().scale(Ow.speed(AMP_KNOCKBACK));
 				Combat.push(target, new Vec3(push.x, 0, push.z), this, Blow.WEAPON.by(hero()));
 			}
@@ -241,7 +240,7 @@ public class EnemyLucio extends EnemyHeroEntity {
 			mend(this, HEAL_SONG_SELF * seconds);
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SONG_RADIUS), e -> e != this && e.isAlive()
-			&& e instanceof Enemy && !(e instanceof Player) && e.getHealth() < e.getMaxHealth() && e.distanceTo(this) <= SONG_RADIUS)) {
+			&& heals(e) && e.getHealth() < e.getMaxHealth() && e.distanceTo(this) <= SONG_RADIUS)) {
 			if (getSensing().hasLineOfSight(e)) {
 				mend(e, HEAL_SONG * seconds);
 			}

@@ -6,6 +6,24 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-11: 0.3.151
+
+Server and players all need this version (Moira's sounds changed on both sides).
+
+- **Enemy heroes keep out of lava and fire.** On an island in a Nether lava lake six of fourteen walked in round their target within 10 seconds (D.Va's Boosters,
+  Lucio's speed, strafing at the edge); now none do, and they wait at the edge for a target that went in. A blow can still throw them in: a knockback stick sent a Lucio in.
+- **Two Moiras at once: one letting go of her beam no longer silences the other's** (and the same for the spray and Coalescence). Each client now keeps
+  every other Moira's loops on her; your own come from the server as before. Two enemy Moiras on one target: no sound in 33 of 68 moments before, none now but at a beam's first tick.
+- **Enemy Kiriko no longer Swift Steps through a closed door or a pane into a house** to reach a hurt monster on the other side. Your own Swift Step doesn't either.
+- **A raised shield stops enemy Sigma's rock knocking you down**, and enemy Lucio's shots pushing you. His Soundwave and Illari's Outburst still push, as Minecraft's explosions do.
+- A sleeping happy ghast keeps its height (it fell 16 blocks).
+- Enemy supports don't heal a Wither, a Warden, an Elder Guardian or the Ender Dragon (a Wither beside a Lucio went from 100 to 104.6).
+- Enemy Juno's torpedoes fly on when her body goes a second after her death; they vanished in the air.
+- Lifeweaver knocked down in the middle of his dash keeps the knock's push (found by reading; not seen in the game).
+
+Also tried with every enemy hero: a 6-deep pool (all swim to the edge and fight from the water), a closed room 3 blocks high (all fight, none ends up inside a
+block), a village with an iron golem (the golem fought them; no villager was hurt by a stray rocket or grenade).
+
 ## 2026-12-11: 0.3.150
 
 Server and players all need this version.

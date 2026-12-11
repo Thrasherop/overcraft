@@ -14,7 +14,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -313,7 +312,7 @@ public class EnemyBrigitte extends EnemyHeroEntity {
 		play(level, "inspire.pulse", getEyePosition(), 70);
 		Effects.play(level, "brigitte_inspire", position(), Vec3.ZERO, this, 0, this);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(INSPIRE_RADIUS),
-			e -> e != this && e.isAlive() && e instanceof Enemy && !(e instanceof Player) && e.distanceTo(this) <= INSPIRE_RADIUS)) {
+			e -> e != this && e.isAlive() && heals(e) && e.distanceTo(this) <= INSPIRE_RADIUS)) {
 			if (e.getHealth() < e.getMaxHealth()) {
 				play(level, "inspire.heal", e.getEyePosition(), 60);
 			}

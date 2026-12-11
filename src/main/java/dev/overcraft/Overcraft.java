@@ -261,6 +261,7 @@ public class Overcraft implements ModInitializer {
 			dev.overcraft.brigitte.RepairPack.tick(server);
 			t = dev.overcraft.diag.ServerDiag.lap("RepairPack", t);
 			dev.overcraft.juno.Torpedoes.tickAll(server);
+			dev.overcraft.entity.enemy.EnemyJuno.tickAdrift();
 			t = dev.overcraft.diag.ServerDiag.lap("Torpedoes", t);
 			dev.overcraft.juno.HyperRing.tickAll(server);
 			t = dev.overcraft.diag.ServerDiag.lap("HyperRing", t);
@@ -444,6 +445,7 @@ public class Overcraft implements ModInitializer {
 			dev.overcraft.brigitte.Inspire.clear();
 			dev.overcraft.brigitte.RepairPack.clear();
 			dev.overcraft.juno.Torpedoes.clearAll();
+			dev.overcraft.entity.enemy.EnemyJuno.clearAdrift();
 			dev.overcraft.juno.HyperRing.clearAll();
 			dev.overcraft.juno.OrbitalRay.clearAll();
 			dev.overcraft.sojourn.Disruptor.clearAll();

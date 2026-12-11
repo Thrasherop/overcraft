@@ -193,8 +193,8 @@ public class EnemyLifeweaver extends EnemyHeroEntity {
 	public void aiStep() {
 		if (dash > 0 && !level().isClientSide()) {
 			if (!isAlive() || isPassenger() || Sleep.aiHeld(this) || Hack.silenced(this)) {
-				// asleep, stunned, carried or hacked: it's over
-				endDash(Vec3.ZERO);
+				// asleep, stunned, carried or hacked: it's over (held, he keeps the push a knock-down came with, as D.Va's Boosters)
+				endDash(Sleep.aiHeld(this) ? getDeltaMovement() : Vec3.ZERO);
 			} else {
 				// its speed, whatever his feet or a knock were doing (a sword's knock comes after the hit that set it off, with a hop), kept low
 				setDeltaMovement(dashWay.x, Math.min(getDeltaMovement().y, 0), dashWay.z);

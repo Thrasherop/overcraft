@@ -323,7 +323,7 @@ public final class Sleep {
 	/** Stays up by itself: a knock-down doesn't drop it out of the sky (a ghast fell about 30 blocks; ours). */
 	private static boolean flies(Mob mob) {
 		return mob.isNoGravity() || mob.getMoveControl() instanceof net.minecraft.world.entity.ai.control.FlyingMoveControl
-			|| mob instanceof net.minecraft.world.entity.monster.Ghast || mob instanceof net.minecraft.world.entity.monster.Phantom
+			|| mob instanceof net.minecraft.world.entity.monster.Ghast || mob instanceof net.minecraft.world.entity.animal.happyghast.HappyGhast || mob instanceof net.minecraft.world.entity.monster.Phantom
 			|| mob instanceof net.minecraft.world.entity.monster.Vex || mob instanceof net.minecraft.world.entity.monster.Blaze
 			|| mob instanceof net.minecraft.world.entity.ambient.Bat;
 	}

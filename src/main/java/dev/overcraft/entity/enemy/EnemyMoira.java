@@ -14,9 +14,7 @@ import dev.overcraft.hero.Sleep;
 import dev.overcraft.moira.Moira;
 import dev.overcraft.sombra.Hack;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffects;
@@ -169,7 +167,7 @@ public class EnemyMoira extends EnemyHeroEntity {
 
 	/** What every client draws of her (ClientMoira reads it as a player Moira's): the spray, Fade, and whom the beam is on. */
 	private void look() {
-		int look = (spray > 0 ? Moira.LOOK_SPRAY : 0) | (fade >= 0 ? Moira.LOOK_FADE : 0) | (beam > 0 ? (beamOn + 1) << Moira.LOOK_TARGET_SHIFT : 0);
+		int look = (spray > 0 ? Moira.LOOK_SPRAY : 0) | (fade >= 0 ? Moira.LOOK_FADE : 0) | (beam > 0 ? Moira.LOOK_BEAM | (beamOn + 1) << Moira.LOOK_TARGET_SHIFT : 0);
 		if (!Integer.valueOf(look).equals(getAttached(HeroManager.MOIRA_LOOK))) {
 			setAttached(HeroManager.MOIRA_LOOK, look);
 		}
@@ -181,20 +179,6 @@ public class EnemyMoira extends EnemyHeroEntity {
 		if (level() instanceof ServerLevel level) {
 			endBeam(level);
 		}
-	}
-
-	@Override
-	public void remove(RemovalReason reason) {
-		if (level() instanceof ServerLevel level) {
-			// gone mid-beam (the day, a dev command): its sounds don't play on without her
-			if (beam > 0) {
-				stop(level, "beam.loop");
-			}
-			if (spray > 0) {
-				stop(level, "grasp.spray_loop");
-			}
-		}
-		super.remove(reason);
 	}
 
 	@Override
@@ -235,7 +219,6 @@ public class EnemyMoira extends EnemyHeroEntity {
 			beam = Ow.ticks(BEAM_STRETCH);
 			Combat.animate(this, "beam");
 			play(level, "beam.start", getEyePosition(), 30);
-			play(level, "beam.loop", getEyePosition(), 30);
 		}
 		Vec3 eye = getEyePosition();
 		Traced t = trace(level, eye, bodyOf(target).subtract(eye).normalize(), BEAM_RANGE, BEAM_LOCK, m -> BEAM_DAMAGE / 20);
@@ -258,19 +241,7 @@ public class EnemyMoira extends EnemyHeroEntity {
 		beamOn = -1;
 		beamWait = pause();
 		Combat.animate(this, "beam_end");
-		stop(level, "beam.loop");
 		play(level, "beam.stop", getEyePosition(), 30);
-	}
-
-	/** Stops a loop of hers for everyone here (as MoiraSounds.stop: by its name, so another Moira's goes too). */
-	private void stop(ServerLevel level, String name) {
-		SoundEvent loop = sound(name);
-		if (loop == null) {
-			return;
-		}
-		for (ServerPlayer listener : level.players()) {
-			listener.connection.send(new ClientboundStopSoundPacket(loop.location(), SoundSource.PLAYERS));
-		}
 	}
 
 	// ---- Biotic Grasp: the spray ----
@@ -282,7 +253,6 @@ public class EnemyMoira extends EnemyHeroEntity {
 			spray = Ow.ticks(SPRAY_STRETCH);
 			Combat.animate(this, "spray");
 			play(level, "grasp.spray_start", getEyePosition(), 30);
-			play(level, "grasp.spray_loop", getEyePosition(), 30);
 		}
 		lookAt(friend, 30, 30);
 		getLookControl().setLookAt(friend, 30, 30);
@@ -306,7 +276,6 @@ public class EnemyMoira extends EnemyHeroEntity {
 		spray = 0;
 		sprayWait = Ow.ticks(SPRAY_EVERY);
 		Combat.animate(this, "spray_end");
-		stop(level, "grasp.spray_loop");
 	}
 
 	/** The spray's heal over time (51 over 3 s, from 0.2 s after its last round: MoiraStats), a tick of it on each. */

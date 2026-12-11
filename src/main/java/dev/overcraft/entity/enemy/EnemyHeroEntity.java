@@ -118,6 +118,55 @@ public abstract class EnemyHeroEntity extends Monster {
 			(target, level) -> target instanceof OwnableEntity pet && pet.getOwner() instanceof Player));
 	}
 
+	/**
+	 * Its own steps never take it into lava or fire (ours): strafing at an edge, D.Va's Boosters and Lúcio's speed took six of fourteen
+	 * into a lava lake round their target, and D.Va alone 2 times in 18 s. Minecraft's mobs keep out of it by their paths, which a
+	 * fight's strafe and dashes don't follow. A blow that throws it in still can (for a second after one, or held by a knock-down).
+	 */
+	@Override
+	public void move(net.minecraft.world.entity.MoverType type, Vec3 delta) {
+		if (type == net.minecraft.world.entity.MoverType.SELF && !level().isClientSide() && tickCount - thrownAt > 20 && !dev.overcraft.hero.Sleep.aiHeld(this)
+			&& delta.x * delta.x + delta.z * delta.z > 1.0E-8 && !burns(getBoundingBox()) && burns(getBoundingBox().move(delta.x, 0, delta.z))) {
+			delta = new Vec3(0, delta.y, 0);
+		}
+		super.move(type, delta);
+	}
+
+	private int thrownAt = -1000;
+
+	/** A blow moved it (Combat.pushed, a knockback, an explosion): for a second its steps aren't held back from lava. */
+	public void thrown() {
+		thrownAt = tickCount;
+	}
+
+	@Override
+	public void knockback(double power, double xd, double zd, net.minecraft.world.damagesource.DamageSource source, float damage, boolean comesFromEffect) {
+		thrown();
+		super.knockback(power, xd, zd, source, damage, comesFromEffect);
+	}
+
+	@Override
+	public void pushFromExplosion(Vec3 impulse) {
+		thrown();
+		super.pushFromExplosion(impulse);
+	}
+
+	/** Lava or fire where {@code box} stands or just under its feet. Loaded blocks only. */
+	private boolean burns(AABB box) {
+		int y0 = net.minecraft.util.Mth.floor(box.minY - 0.5), y1 = net.minecraft.util.Mth.floor(box.minY + 0.2);
+		for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.util.Mth.floor(box.minX), y0,
+			net.minecraft.util.Mth.floor(box.minZ), net.minecraft.util.Mth.floor(box.maxX - 1.0E-6), y1, net.minecraft.util.Mth.floor(box.maxZ - 1.0E-6))) {
+			if (!level().hasChunkAt(p)) {
+				continue;
+			}
+			var state = level().getBlockState(p);
+			if (state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA) || state.is(net.minecraft.tags.BlockTags.FIRE)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Override
 	public void tick() {
 		super.tick();
@@ -326,8 +375,8 @@ public abstract class EnemyHeroEntity extends Monster {
 			friendAt = tickCount;
 			friend = null;
 			double worst = 0.9;
-			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range), e -> e != this && e.isAlive() && e instanceof Enemy
-				&& !(e instanceof Player) && e.distanceTo(this) <= range)) {
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range), e -> e != this && e.isAlive() && heals(e)
+				&& e.distanceTo(this) <= range)) {
 				double left = e.getHealth() / e.getMaxHealth();
 				if (left < worst && getSensing().hasLineOfSight(e)) {
 					worst = left;
@@ -340,6 +389,11 @@ public abstract class EnemyHeroEntity extends Monster {
 
 	private @Nullable LivingEntity friend;
 	private int friendAt = -1;
+
+	/** A monster her healing is for (ours): never a boss, whose fight a passing Lúcio would drag out (a Wither beside him healed), nor a player. */
+	protected static boolean heals(LivingEntity e) {
+		return e instanceof Enemy && !(e instanceof Player) && !Allies.isBoss(e);
+	}
 
 	/** Heals another monster: {@code owHeal} of the hero's own healing x EnemyHeroStats.HEAL_SHARE. Returns what it did (Overwatch's). */
 	public float mend(LivingEntity friend, double owHeal) {

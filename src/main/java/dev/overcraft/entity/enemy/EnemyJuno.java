@@ -86,6 +86,31 @@ public class EnemyJuno extends EnemyHeroEntity {
 	private int lockFilled;
 	private final List<Torpedo> torpedoes = new ArrayList<>();
 
+	/** Torpedoes still flying when her body went (a second after her death): they fly on, as a shot already fired does. Per server tick. */
+	private static final java.util.Map<EnemyJuno, List<Torpedo>> ADRIFT = new java.util.LinkedHashMap<>();
+
+	/** Each server tick: the torpedoes of those who are gone. */
+	public static void tickAdrift() {
+		ADRIFT.entrySet().removeIf(e -> {
+			e.getValue().removeIf(t -> !(e.getKey().level() instanceof ServerLevel level) || e.getKey().fly(level, t));
+			return e.getValue().isEmpty();
+		});
+	}
+
+	public static void clearAdrift() {
+		ADRIFT.clear();
+	}
+
+	@Override
+	public void remove(RemovalReason reason) {
+		// (not when only her chunk is unloaded: she comes back without them)
+		if (reason.shouldDestroy() && !torpedoes.isEmpty() && level() instanceof ServerLevel) {
+			ADRIFT.put(this, new ArrayList<>(torpedoes));
+			torpedoes.clear();
+		}
+		super.remove(reason);
+	}
+
 	private static final class Torpedo {
 		final LivingEntity target;
 		Vec3 at;
@@ -134,7 +159,7 @@ public class EnemyJuno extends EnemyHeroEntity {
 	public void tick() {
 		super.tick();
 		if (level() instanceof ServerLevel level) {
-			// already out, they fly on whatever happens to her, until her body goes a second after her death
+			// already out, they fly on whatever happens to her (and once her body is gone: tickAdrift)
 			torpedoes.removeIf(t -> fly(level, t));
 		}
 	}
