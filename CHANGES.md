@@ -6,6 +6,8 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+- The hero select's top line now says what Esc does, as its footer does: with no hero yet it said "Near your bed ... Esc to keep yours" when H opened it away from a bed, and on rejoining with a hero it said "Esc: play as yourself" while Esc kept the hero (found playing a fresh survival world).
+
 ## 2026-12-11: 0.3.154
 
 - **Illari's taps show as you click** (#194): her rifle's charge was judged by what the client last heard, a ping old, so with
