@@ -51,7 +51,14 @@ public final class ClientMercy {
 	private ClientMercy() {
 	}
 
+	/** A Mercy's state: for the local one, her beam as her client shows it from the press (ClientShots.mercyBeam). */
 	public static @Nullable State state(@Nullable Entity entity) {
+		State s = synced(entity);
+		return s != null && entity == Minecraft.getInstance().player ? ClientShots.mercyBeam(s) : s;
+	}
+
+	/** Her state as the server last sent it. */
+	public static @Nullable State synced(@Nullable Entity entity) {
 		List<Integer> s = entity == null ? null : entity.getAttached(HeroManager.MERCY);
 		if (s == null || s.size() < 7) {
 			return null;

@@ -36,7 +36,8 @@ public final class ClientMoira {
 	private static void show(Minecraft mc, LivingEntity p) {
 		Integer look = "moira".equals(p.getAttached(HeroManager.HERO)) ? p.getAttached(HeroManager.MOIRA_LOOK) : null;
 		int l = look == null || !p.isAlive() ? 0 : look;
-		MoiraFx.spray(p, (l & Moira.LOOK_SPRAY) != 0);
+		boolean spray = (l & Moira.LOOK_SPRAY) != 0;
+		MoiraFx.spray(p, p == mc.player ? ClientShots.moiraSpray(spray) : spray);
 		MoiraFx.coalescence(p, (l & Moira.LOOK_ULT) != 0);
 		int target = (l >>> Moira.LOOK_TARGET_SHIFT) - 1;
 		Entity e = target >= 0 ? mc.level.getEntity(target) : null;

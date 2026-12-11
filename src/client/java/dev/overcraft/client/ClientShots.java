@@ -30,8 +30,8 @@ import java.util.Set;
  * shown ({@link #echo}). A shot it fires that wasn't called here plays as it arrives; one called here that it never fires (a stun on
  * its way) is a shot without an effect, and nothing is called again until the server fires or a second passes.
  *
- * <p>Not here: Sojourn's Charged Shot (ClientSojourn has its own) and the beams (Mercy's staff, Moira's Biotic Grasp: the server picks
- * what they lock onto). A stun shows its round trip's worth of shots refused: at 100 ms of lag, Tracer 8, D.Va 5, the others 1 or 2.
+ * <p>Moira's spray and drain beam show their start at the press, her spray its look too (moiraSpray); Mercy's staff its lock (mercyBeam). Not here: Sojourn's Charged
+ * Shot (ClientSojourn has its own), and what Moira's drain locks onto (an enemy, placed differently here and on the server). A stun shows its round trip's worth of shots refused: at 100 ms of lag, Tracer 8, D.Va 5, the others 1 or 2.
  */
 public final class ClientShots {
 	/** Off: every shot waits for the server's copy (the dev harness's "pvp ownshots off"). */
@@ -82,6 +82,14 @@ public final class ClientShots {
 	/** The last press's trip (nanoseconds; 0 none): a ping that has just fallen shows here before roundTrip follows it. */
 	private static long lastTrip;
 	private static boolean dvaRight;
+	/** When Moira's spray was last shown at a press (nanoTime; 0 none), and the buttons as last held: her own spray's look until the server's comes. */
+	private static long moiraSprayAt;
+	private static int lastHeld;
+	/** Mercy's staff as her client runs it (Mercy.beam's rules): the mode her buttons ask for, the buttons last tick, and the beam shown. */
+	private static int mercyMode, mercyHeld, mercyShownMode, mercyTarget = -1;
+	/** When the shown lock was picked here (nanoTime), and an ally the server didn't take: not picked again until then. */
+	private static long mercyPickedAt, mercyRefusedUntil;
+	private static int mercyRefused = -1;
 
 	/** Kitsune Rush's attack speed, as fire() paces shots by it (Combat.attackRate's rush part: the client isn't told the rest). */
 	private static double rushRate(HeroSyncPayload s) {
@@ -103,7 +111,118 @@ public final class ClientShots {
 		first = true;
 		flailBack = fusionSide = false;
 		sigmaVolley = 0;
-		dvaMatrixAt = illariShotSeen = lastTrip = 0;
+		dvaMatrixAt = illariShotSeen = lastTrip = moiraSprayAt = 0;
+		mercyMode = mercyHeld = mercyShownMode = 0;
+		mercyTarget = mercyRefused = -1;
+		mercyPickedAt = mercyRefusedUntil = 0;
+	}
+
+	/**
+	 * Her own Mercy's state with the beam her client shows ({@code synced} the server's): the mode her buttons hold, at the ally the server has
+	 * locked, or before it has, the one it would pick (Mercy.beamTarget) for a round trip; off as she lets go.
+	 */
+	public static ClientMercy.State mercyBeam(ClientMercy.State synced) {
+		if (!on || hero != Hero.MERCY) {
+			return synced;
+		}
+		int mode = mercyTarget >= 0 ? mercyMode : dev.overcraft.mercy.Mercy.BEAM_NONE;
+		return new ClientMercy.State(synced.flags(), synced.gaTarget(), synced.gaTo(), mode, mode == dev.overcraft.mercy.Mercy.BEAM_NONE ? -1 : mercyTarget,
+			mercyTarget == synced.beamTarget() ? synced.chain() : List.of());
+	}
+
+	/** Each tick: Mercy's staff as the server will run it (Mercy.beam), and the sounds it makes as it locks, changes and lets go (Mercy.beamSounds). */
+	private static void mercyTick(int held, long now) {
+		int none = dev.overcraft.mercy.Mercy.BEAM_NONE, heal = dev.overcraft.mercy.Mercy.BEAM_HEAL, boost = dev.overcraft.mercy.Mercy.BEAM_BOOST;
+		Minecraft mc = Minecraft.getInstance();
+		ClientMercy.State s = hero == Hero.MERCY && on ? ClientMercy.synced(mc.player) : null;
+		int buttons = ((held & P) != 0 ? 1 : 0) | ((held & S) != 0 ? 2 : 0);
+		int fresh = buttons & ~mercyHeld;
+		mercyHeld = buttons;
+		int mode = mercyMode;
+		if ((fresh & 2) != 0) {
+			mode = boost;
+		} else if ((fresh & 1) != 0) {
+			mode = heal;
+		} else if (mode == heal && (buttons & 1) == 0) {
+			mode = (buttons & 2) != 0 ? boost : none;
+		} else if (mode == boost && (buttons & 2) == 0) {
+			mode = (buttons & 1) != 0 ? heal : none;
+		} else if (mode == none && buttons != 0) {
+			mode = (buttons & 1) != 0 ? heal : boost;
+		}
+		int out = dev.overcraft.mercy.Mercy.FLAG_BLASTER | dev.overcraft.mercy.Mercy.FLAG_SWAP | dev.overcraft.mercy.Mercy.FLAG_RESURRECT
+			| dev.overcraft.mercy.Mercy.FLAG_VALKYRIE_CAST;
+		if (s == null || (s.flags() & out) != 0 || !mc.player.isAlive() || ClientPotg.active()) {
+			mode = none;
+		}
+		mercyMode = mode;
+		int target = -1;
+		if (mode != none) {
+			if (s.beamTarget() >= 0) {
+				// the server's lock: it keeps it while she holds
+				target = s.beamTarget();
+			} else if (mercyTarget >= 0 && now - mercyPickedAt < roundTrip + LATE_NANOS && mc.level.getEntity(mercyTarget) instanceof net.minecraft.world.entity.LivingEntity t && t.isAlive()) {
+				target = mercyTarget;
+			} else {
+				if (mercyTarget >= 0 && mercyPickedAt != 0) {
+					// shown, and the server didn't take it
+					mercyRefused = mercyTarget;
+					mercyRefusedUntil = now + 1_000_000_000L;
+				}
+				double range = s.has(dev.overcraft.mercy.Mercy.FLAG_VALKYRIE) ? dev.overcraft.mercy.MercyStats.BEAM_RANGE_VALKYRIE : dev.overcraft.mercy.MercyStats.BEAM_RANGE;
+				net.minecraft.world.entity.LivingEntity pick = dev.overcraft.mercy.Mercy.beamTarget(mc.player, range);
+				if (pick != null && !(pick.getId() == mercyRefused && now < mercyRefusedUntil)) {
+					target = pick.getId();
+					mercyPickedAt = now;
+				}
+			}
+		}
+		if (target >= 0 && s != null && target == s.beamTarget()) {
+			mercyPickedAt = 0;
+		}
+		boolean lockedBefore = mercyTarget >= 0;
+		int before = mercyShownMode, after = target >= 0 ? mode : none;
+		if (target != mercyTarget || after != before) {
+			trace("beam " + before + " -> " + after + " at " + target + " (server " + (s == null ? "-" : s.beamMode() + " at " + s.beamTarget()) + ", buttons " + buttons + ")");
+		}
+		mercyTarget = target;
+		mercyShownMode = after;
+		// the sounds the server makes for the same change (hers: no 3p copy reaches her), its copies swallowed
+		List<String> own = new ArrayList<>();
+		if (target >= 0 && !lockedBefore) {
+			own.add("mercy.beam.lock");
+		} else if (target < 0 && lockedBefore) {
+			own.add("mercy.beam.unlock");
+		}
+		if (before != after) {
+			if (before != none) {
+				own.add(before == heal ? "mercy.beam.heal.end" : "mercy.beam.boost.end");
+			}
+			if (after != none) {
+				own.add(after == heal ? "mercy.beam.heal.start" : "mercy.beam.boost.start");
+			}
+		}
+		if (!own.isEmpty() && mc.player != null) {
+			Shot shot = shot(null, 1, own, List.of(), List.of());
+			SHOWN.add(new Shown(shot, true));
+			shown++;
+			trace("shown beam " + own);
+			play(mc, mc.player, shot);
+		}
+	}
+
+	/**
+	 * Whether her own Biotic Grasp spray is drawn, {@code server} what her synced look says (ClientMoira): from a press it showed until that
+	 * look can have come (a round trip and the copy's slack), and off as she lets go, as the server stops it on the tick the release reaches it.
+	 */
+	public static boolean moiraSpray(boolean server) {
+		if (!on || hero != Hero.MOIRA) {
+			return server;
+		}
+		if ((lastHeld & P) == 0) {
+			return false;
+		}
+		return server || moiraSprayAt != 0 && System.nanoTime() - moiraSprayAt < roundTrip + LATE_NANOS;
 	}
 
 	/** The harness's "pvp ownshots trace": each shot, copy and refusal in the log. */
@@ -137,6 +256,10 @@ public final class ClientShots {
 	/** Each tick of the hero's controls: the shots of a held button, at the weapon's rate. */
 	static void tick(int held, int pressed) {
 		long now = System.nanoTime();
+		lastHeld = held;
+		if (hero == Hero.MERCY || mercyTarget >= 0 || mercyMode != 0) {
+			mercyTick(held, now);
+		}
 		if (ClientHero.hero() != hero) {
 			hero = ClientHero.hero();
 			long ping = roundTrip;
@@ -203,6 +326,9 @@ public final class ClientShots {
 		trace("shown " + shot.clip);
 		SHOWN.add(new Shown(shot, begins));
 		play(mc, player, shot);
+		if (hero == Hero.MOIRA && "spray".equals(shot.clip)) {
+			moiraSprayAt = now;
+		}
 	}
 
 	private static void play(Minecraft mc, LocalPlayer player, Shot shot) {
@@ -522,6 +648,21 @@ public final class ClientShots {
 				int each = dev.overcraft.lucio.LucioStats.AMP_PER_VOLLEY;
 				return !left || s.primaryAmmo() - waiting * each <= 0 || s.primaryReload() >= 0 ? null
 					: shot("fire", 20 * dev.overcraft.lucio.LucioStats.AMP_VOLLEY_TIME, List.of("lucio.amp.fire"), List.of(), List.of());
+			}
+			case MOIRA -> {
+				// Biotic Grasp's heal spray (Moira.grasp): it starts as the left button goes down, unless her right was held first (the beam), she's
+				// fading, choosing or throwing an orb (the orb's press holds the gun here), in Coalescence, or her energy is out. Its start (the clip,
+				// her own start sound) and its look show here; the loop she hears and the rounds stay the server's (a quick re-press would have the
+				// last spray's stop end a loop started here).
+				int busy = dev.overcraft.moira.Moira.MODE_CHOOSING | dev.overcraft.moira.Moira.MODE_FADE | dev.overcraft.moira.Moira.MODE_ULT;
+				int no = busy | dev.overcraft.moira.Moira.MODE_BEAM | dev.overcraft.moira.Moira.MODE_EMPTIED;
+				if (right && !left && (press || first) && (mode & (busy | dev.overcraft.moira.Moira.MODE_SPRAY)) == 0) {
+					// her drain beam starts as the right button goes down, whatever it finds (Moira.beamTick): its start shows here, the
+					// lock stays the server's (an enemy's place differs between her view and the server's, so a lock shown here would flicker)
+					return shot("beam", 1, List.of("moira.beam.start"), List.of(), List.of());
+				}
+				return !left || !(press || first) || right || (mode & no) != 0 || s.meter() <= 0 ? null
+					: shot("spray", 1, List.of("moira.grasp.spray_start"), List.of(), List.of());
 			}
 			case MERCY -> {
 				int no = dev.overcraft.mercy.Mercy.FLAG_SWAP | dev.overcraft.mercy.Mercy.FLAG_RESURRECT | dev.overcraft.mercy.Mercy.FLAG_VALKYRIE_CAST;

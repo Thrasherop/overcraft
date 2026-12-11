@@ -6,6 +6,11 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-11: 0.3.156
+
+- **Moira's heal spray shows as you press** (#194): its start, its sound and its look no longer wait a round trip for the server (at 100 ms of added lag her hand hadn't moved 80 ms after the press; now the spray is out). The loop you hear and the healing rounds stay the server's. With her energy out, or her right button held first, nothing is shown early, as the server won't spray. Her drain beam's start shows as you press too; what it locks onto stays the server's (an enemy's place differs between your view and the server's, so a lock shown early would jump).
+- **Mercy's staff beam shows as you press** (#194): it locks onto the ally your game would pick by the server's own rules, with its lock and start sounds, and lets go as you release. Before, the beam came a round trip late and stayed a round trip after you let go. If the server hasn't taken that lock within a round trip, the beam drops and that ally isn't picked again for a second.
+
 ## 2026-12-11: 0.3.155
 
 - The hero select's top line now says what Esc does, as its footer does: with no hero yet it said "Near your bed ... Esc to keep yours" when H opened it away from a bed, and on rejoining with a hero it said "Esc: play as yourself" while Esc kept the hero (found playing a fresh survival world).
