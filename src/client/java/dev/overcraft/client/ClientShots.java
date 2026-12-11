@@ -71,6 +71,8 @@ public final class ClientShots {
 	private static boolean fusionSide;
 	/** Whether Brigitte's next swing shown is a backhand: set from her server's swings as they come (it alternates them: Brigitte.startSwing). */
 	private static boolean flailBack;
+	/** Sigma's next volley clip, 0 to 2: set from his server's volleys as they come (they cycle: Hyperspheres.tick). */
+	private static int sigmaVolley;
 
 	/** For the dev harness: shots shown here, those the server fired, those it didn't, those it fired unshown. */
 	public static int shown, answered, refused, unshown;
@@ -225,12 +227,15 @@ public final class ClientShots {
 			// the next one is the other
 			flailBack = clip.equals("swing");
 		}
+		if (hero == Hero.SIGMA && clip.startsWith("spheres_") && clip.length() == 9) {
+			sigmaVolley = (clip.charAt(8) - '0' + 1) % 3;
+		}
 		if (echo("clip:" + clip)) {
 			return true;
 		}
 		trace("copy, not shown: " + clip);
 		if (clip.equals("fire") || clip.equals("ads_fire") || clip.startsWith("throw_kunai") || clip.startsWith("throw_ofuda") || clip.equals("fire_blaster") || clip.equals("fire_thorn")
-			|| hero == Hero.BRIGITTE && clip.startsWith("swing")) {
+			|| hero == Hero.BRIGITTE && clip.startsWith("swing") || hero == Hero.SIGMA && clip.startsWith("spheres_")) {
 			// it fires, and this hadn't seen it coming: whatever held the gun is over
 			unshown++;
 			trace("unshown " + clip);
@@ -400,7 +405,9 @@ public final class ClientShots {
 				int form = mode & dev.overcraft.dva.Dva.FORM_BITS;
 				if (form == dev.overcraft.dva.Dva.MECH) {
 					// the Fusion Cannons (FusionCannons.tick): no ammo; not under Defense Matrix; Precision Fusion's rate and narrowing spread are the server's
-					if (!left || (mode & (dev.overcraft.dva.Dva.MODE_MATRIX | dev.overcraft.dva.Dva.MODE_PRECISION)) != 0) {
+					// nor when the right button is about to raise it: off cooldown with energy left (DefenseMatrix.tick)
+					boolean matrix = right && s.secondaryReload() < 0 && s.meter() > 0;
+					if (!left || matrix || (mode & (dev.overcraft.dva.Dva.MODE_MATRIX | dev.overcraft.dva.Dva.MODE_PRECISION)) != 0) {
 						return null;
 					}
 					fusionSide = !fusionSide;
@@ -479,6 +486,19 @@ public final class ClientShots {
 				return shot(back ? "swing_2" : "swing", 20 * (dev.overcraft.brigitte.BrigitteStats.FLAIL_WINDUP + dev.overcraft.brigitte.BrigitteStats.FLAIL_RECOVERY),
 					List.of(back ? "brigitte.flail.backhand" : "brigitte.flail.forehand"), List.of(), List.of(effect("brigitte_swing", at, flat, me.getId(), back ? 1 : 0)),
 					"clip:swing", "clip:swing_2", "sound:brigitte.flail.forehand", "sound:brigitte.flail.backhand");
+			}
+			case SIGMA -> {
+				// Hyperspheres, a volley each 1.5 s held (Hyperspheres.tick: the second sphere 0.2 s on, then 1.3 s); his hands busy in Grasp,
+				// Accretion's gather and Flux fire none (the barrier being sent out too: the server refuses those few)
+				int busy = dev.overcraft.sigma.Sigma.MODE_GRASP | dev.overcraft.sigma.Sigma.MODE_GATHER | dev.overcraft.sigma.Sigma.MODE_FLUX_FLIGHT
+					| dev.overcraft.sigma.Sigma.MODE_FLUX_RISE;
+				if (!left || (mode & busy) != 0) {
+					return null;
+				}
+				String clip = "spheres_" + sigmaVolley;
+				sigmaVolley = (sigmaVolley + 1) % 3;
+				return shot(clip, 20 * (dev.overcraft.sigma.SigmaStats.VOLLEY_GAP + dev.overcraft.sigma.SigmaStats.VOLLEY_RELOAD), List.of("sigma.sphere.volley"), List.of(),
+					List.of(effect("sigma_volley", me.getEyePosition(), me.getViewVector(1), me.getId(), 0)), "clip:spheres_0", "clip:spheres_1", "clip:spheres_2");
 			}
 			case JETPACK_CAT -> {
 				return !left || !loaded || s.ultActive() ? null

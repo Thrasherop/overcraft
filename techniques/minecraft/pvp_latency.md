@@ -46,7 +46,11 @@ spread bullets' lines and the projectiles themselves stay the server's.
 - Brigitte's Rocket Flail too (0.3.152): a swing each 0.6 s, forehand and backhand in turn, the turn taken from the server's own swings. At 0 ms
   the server's copy can come in before the client's next tick shows its own (a 50 ms tick against a 25 ms trip), which then went unanswered and
   was heard twice: a copy that comes in unannounced is the swing, as for the guns. Held 4 s six times: 7 swing sounds each, as with this off.
-- Not here: beams, other melee weapons. Sojourn's Charged Shot had its own already (`ClientSojourn`).
+- Sigma's Hyperspheres too (0.3.153): a volley each 1.5 s, its clip (`spheres_0/1/2`) taken from the server's own as they come. The
+  spheres stay the server's entities; the throw, its sound and the hand's re-forming spheres show early. A tap up to 0.15 s before
+  the volley is ready is held by the server (`sigmaBuffer`) and fired, not by the client: that volley comes unshown, heard once.
+- Not here: the beams (Mercy's staff, Moira's Biotic Grasp: the server picks what they lock onto). Every other hero's main weapon
+  is covered. Sojourn's Charged Shot had its own already (`ClientSojourn`).
 
 Not tried: two people over a real network. The added lag holds back only the shooter's own messages, not everyone's places on the way in
 (a ping there adds to the gap the shooter's view covers, up to 6 m).
