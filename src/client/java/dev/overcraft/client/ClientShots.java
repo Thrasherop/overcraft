@@ -30,7 +30,8 @@ import java.util.Set;
  * shown ({@link #echo}). A shot it fires that wasn't called here plays as it arrives; one called here that it never fires (a stun on
  * its way) is a shot without an effect, and nothing is called again until the server fires or a second passes.
  *
- * <p>Not here: Sojourn's Charged Shot (ClientSojourn has its own), the beams and the mech's cannons (held streams), melee weapons.
+ * <p>Not here: Sojourn's Charged Shot (ClientSojourn has its own) and the beams (Mercy's staff, Moira's Biotic Grasp: the server picks
+ * what they lock onto). A stun shows its round trip's worth of shots refused: at 100 ms of lag, Tracer 8, D.Va 5, the others 1 or 2.
  */
 public final class ClientShots {
 	/** Off: every shot waits for the server's copy (the dev harness's "pvp ownshots off"). */
@@ -43,7 +44,8 @@ public final class ClientShots {
 	private static final long TICK_NANOS = 50_000_000L;
 
 	/** One weapon's shot as the server would announce it: {@code drops} every name its copy may come under. */
-	private record Shot(String clip, double ticks, List<String> own, List<String> world, List<EffectPayload> effects, Set<String> drops) {
+	/** {@code alts}: names of which the server sends one (a first shot's sound or the next's, a forehand or a backhand): once one comes, the others of its kind go. */
+	private record Shot(String clip, double ticks, List<String> own, List<String> world, List<EffectPayload> effects, Set<String> drops, Set<String> alts) {
 	}
 
 	/** A shot shown here whose copy hasn't come yet. */
@@ -51,6 +53,7 @@ public final class ClientShots {
 		final long at = System.nanoTime();
 		final double ticks;
 		final Set<String> left;
+		final Set<String> alts;
 		boolean answered;
 
 		final boolean press;
@@ -59,6 +62,7 @@ public final class ClientShots {
 			this.press = press;
 			ticks = shot.ticks;
 			left = new HashSet<>(shot.drops);
+			alts = shot.alts;
 		}
 	}
 
@@ -71,6 +75,18 @@ public final class ClientShots {
 	private static boolean fusionSide;
 	/** Whether Brigitte's next swing shown is a backhand: set from her server's swings as they come (it alternates them: Brigitte.startSwing). */
 	private static boolean flailBack;
+	/** When D.Va's right button last went down with Defense Matrix ready (nanoTime; 0 none). */
+	private static long dvaMatrixAt;
+	/** When Illari's last shot's copy came here (nanoTime; 0 none): her rifle's charge starts from it. */
+	private static long illariShotSeen;
+	/** The last press's trip (nanoseconds; 0 none): a ping that has just fallen shows here before roundTrip follows it. */
+	private static long lastTrip;
+	private static boolean dvaRight;
+
+	/** Kitsune Rush's attack speed, as fire() paces shots by it (Combat.attackRate's rush part: the client isn't told the rest). */
+	private static double rushRate(HeroSyncPayload s) {
+		return s.rushed() ? 1 + dev.overcraft.kiriko.KirikoStats.RUSH_ATTACK_SPEED : 1;
+	}
 	/** Sigma's next volley clip, 0 to 2: set from his server's volleys as they come (they cycle: Hyperspheres.tick). */
 	private static int sigmaVolley;
 
@@ -85,6 +101,9 @@ public final class ClientShots {
 		SHOWN.clear();
 		nextAt = blockedUntil = roundTrip = lastGap = 0;
 		first = true;
+		flailBack = fusionSide = false;
+		sigmaVolley = 0;
+		dvaMatrixAt = illariShotSeen = lastTrip = 0;
 	}
 
 	/** The harness's "pvp ownshots trace": each shot, copy and refusal in the log. */
@@ -126,6 +145,11 @@ public final class ClientShots {
 		}
 		expire(now);
 		HeroSyncPayload s = ClientHero.sync();
+		boolean right = (held & HeroInputPayload.HELD_SECONDARY) != 0;
+		if (hero == Hero.DVA && right && !dvaRight && s.secondaryReload() < 0 && s.meter() > 0) {
+			dvaMatrixAt = now;
+		}
+		dvaRight = right;
 		if ((pressed & HeroInputPayload.PRESS_ABILITY_1) != 0 && s.ability1Cooldown() <= 0.1
 			|| (pressed & HeroInputPayload.PRESS_ABILITY_2) != 0 && s.ability2Cooldown() <= 0.1
 			|| (pressed & HeroInputPayload.PRESS_ULTIMATE) != 0 && s.ultCharge() >= s.ultCost()
@@ -169,7 +193,7 @@ public final class ClientShots {
 			// the server fires more slowly than this thinks: its copies set the pace
 			return;
 		}
-		double rate = s.rushed() ? 1 + dev.overcraft.kiriko.KirikoStats.RUSH_ATTACK_SPEED : 1;
+		double rate = rushRate(s);
 		long gap = (long) (shot.ticks / rate * TICK_NANOS);
 		lastGap = gap;
 		nextAt = press || now - nextAt > TICK_NANOS ? now + gap : nextAt + gap;
@@ -223,14 +247,18 @@ public final class ClientShots {
 		if (me == null || entityId != me.getId()) {
 			return false;
 		}
+		boolean echoed = echo("clip:" + clip);
+		if (hero == Hero.ILLARI && clip.equals("fire")) {
+			illariShotSeen = System.nanoTime();
+		}
+		// the alternations follow the server's own, counting the shots shown since this one
 		if (hero == Hero.BRIGITTE && (clip.equals("swing") || clip.equals("swing_2"))) {
-			// the next one is the other
-			flailBack = clip.equals("swing");
+			flailBack = clip.equals("swing") ^ (pending() % 2 == 1);
 		}
 		if (hero == Hero.SIGMA && clip.startsWith("spheres_") && clip.length() == 9) {
-			sigmaVolley = (clip.charAt(8) - '0' + 1) % 3;
+			sigmaVolley = (clip.charAt(8) - '0' + 1 + pending()) % 3;
 		}
-		if (echo("clip:" + clip)) {
+		if (echoed) {
 			return true;
 		}
 		trace("copy, not shown: " + clip);
@@ -256,7 +284,21 @@ public final class ClientShots {
 
 	public static boolean echoEffect(EffectPayload e) {
 		LocalPlayer me = Minecraft.getInstance().player;
-		return !SHOWN.isEmpty() && me != null && (e.entity() == me.getId() || e.entity() < 0) && (e.entity() >= 0 || near(e.x(), e.y(), e.z())) && echo("fx:" + e.effect());
+		boolean echoed = !SHOWN.isEmpty() && me != null && (e.entity() == me.getId() || e.entity() < 0) && (e.entity() >= 0 || near(e.x(), e.y(), e.z())) && echo("fx:" + e.effect());
+		if (me != null && e.entity() == me.getId() && hero == Hero.DVA && e.effect().equals("dva_fusion")) {
+			// the cannon it fired from: the next is the other, counting the volleys shown since
+			fusionSide = (e.variant() & 1) == 1 ^ (pending() % 2 == 1);
+		}
+		return echoed;
+	}
+
+	/** Shots shown whose copy hasn't come. */
+	private static int pending() {
+		int n = 0;
+		for (Shown w : SHOWN) {
+			n += w.answered ? 0 : 1;
+		}
+		return n;
 	}
 
 	private static boolean near(double x, double y, double z) {
@@ -267,6 +309,11 @@ public final class ClientShots {
 	private static boolean echo(String name) {
 		for (Shown w : SHOWN) {
 			if (w.left.remove(name)) {
+				if (w.alts.contains(name)) {
+					// the server sent this one of them: the rest won't come for this shot, and mustn't swallow the next one's
+					String kind = name.substring(0, name.indexOf(':') + 1);
+					w.left.removeIf(n -> n.startsWith(kind) && w.alts.contains(n));
+				}
 				if (!w.answered) {
 					w.answered = true;
 					answered++;
@@ -286,6 +333,7 @@ public final class ClientShots {
 	private static void answered(long trip, boolean press) {
 		lead += trip;
 		if (press) {
+			lastTrip = trip;
 			roundTrip = roundTrip == 0 ? Math.min(trip, LONGEST_TRIP_NANOS) : roundTrip + (Math.min(trip, roundTrip + 2 * TICK_NANOS) - roundTrip) / 4;
 			return;
 		}
@@ -310,7 +358,7 @@ public final class ClientShots {
 		own.forEach(n -> drops.add("sound:" + n));
 		world.forEach(n -> drops.add("sound:" + n));
 		effects.forEach(e -> drops.add("fx:" + e.effect()));
-		return new Shot(clip, ticks, own, world, effects, drops);
+		return new Shot(clip, ticks, own, world, effects, drops, Set.of(also));
 	}
 
 	/**
@@ -388,6 +436,18 @@ public final class ClientShots {
 			case ILLARI -> {
 				// (one at a time: the charge it fires is the server's)
 				float charge = s.secondaryReload();
+				// it charges by itself (Illari.rifle): the server judges this press a round trip after the charge seen here was sent, so it's
+				// judged by what it will be then, less a tick to be sure
+				double rate = rushRate(s), wait = dev.overcraft.illari.IllariStats.RECOVERY / rate;
+				long now = System.nanoTime(), trip = lastTrip > 0 ? Math.min(roundTrip, lastTrip) : roundTrip;
+				if (charge > 0 && charge < 1) {
+					charge = (float) Math.min(1, charge + rate * Math.max(0, trip - TICK_NANOS) / 1e9 / dev.overcraft.illari.IllariStats.CHARGE_TIME);
+				} else if (charge <= 0 && illariShotSeen != 0 && now - illariShotSeen < (long) (wait * 1e9) + 2 * TICK_NANOS) {
+					// 0 as it's still in its 0.25 s wait after the last shot: from that shot's copy here to the server judging this press is a round
+					// trip more than it's been here (Illari.rifle: the wait, then 0 to full in 0.575 s, both hurried by the attack rate)
+					double since = (now - illariShotSeen + trip - TICK_NANOS) / 1e9;
+					charge = (float) Math.max(0, Math.min(1, (rate * since - dev.overcraft.illari.IllariStats.RECOVERY) / dev.overcraft.illari.IllariStats.CHARGE_TIME));
+				}
 				if (!left || right || !loaded || waiting > 0 || s.ultActive() || (mode & (dev.overcraft.illari.Illari.MODE_BEAM | dev.overcraft.illari.Illari.MODE_FLIGHT)) != 0
 					|| !dev.overcraft.illari.Illari.fires(press, true, charge)) {
 					return null;
@@ -406,7 +466,9 @@ public final class ClientShots {
 				if (form == dev.overcraft.dva.Dva.MECH) {
 					// the Fusion Cannons (FusionCannons.tick): no ammo; not under Defense Matrix; Precision Fusion's rate and narrowing spread are the server's
 					// nor when the right button is about to raise it: off cooldown with energy left (DefenseMatrix.tick)
-					boolean matrix = right && s.secondaryReload() < 0 && s.meter() > 0;
+					// and up for its least 0.5 s from a press, however short (DefenseMatrix.tick: MATRIX_MIN)
+					boolean matrix = right && s.secondaryReload() < 0 && s.meter() > 0
+						|| System.nanoTime() - dvaMatrixAt < (long) (dev.overcraft.dva.DvaStats.MATRIX_MIN * 1e9) + TICK_NANOS;
 					if (!left || matrix || (mode & (dev.overcraft.dva.Dva.MODE_MATRIX | dev.overcraft.dva.Dva.MODE_PRECISION)) != 0) {
 						return null;
 					}
@@ -483,7 +545,8 @@ public final class ClientShots {
 				flailBack = !flailBack;
 				Vec3 at = me.position(), aim = me.getViewVector(1);
 				Vec3 flat = new Vec3(aim.x, 0, aim.z).lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : new Vec3(aim.x, 0, aim.z).normalize();
-				return shot(back ? "swing_2" : "swing", 20 * (dev.overcraft.brigitte.BrigitteStats.FLAIL_WINDUP + dev.overcraft.brigitte.BrigitteStats.FLAIL_RECOVERY),
+				// (its swing counts the server's ticks, not the attack rate: Kitsune Rush doesn't hurry it, so fire()'s rush is undone here)
+				return shot(back ? "swing_2" : "swing", 20 * (dev.overcraft.brigitte.BrigitteStats.FLAIL_WINDUP + dev.overcraft.brigitte.BrigitteStats.FLAIL_RECOVERY) * rushRate(s),
 					List.of(back ? "brigitte.flail.backhand" : "brigitte.flail.forehand"), List.of(), List.of(effect("brigitte_swing", at, flat, me.getId(), back ? 1 : 0)),
 					"clip:swing", "clip:swing_2", "sound:brigitte.flail.forehand", "sound:brigitte.flail.backhand");
 			}
@@ -492,12 +555,14 @@ public final class ClientShots {
 				// Accretion's gather and Flux fire none (the barrier being sent out too: the server refuses those few)
 				int busy = dev.overcraft.sigma.Sigma.MODE_GRASP | dev.overcraft.sigma.Sigma.MODE_GATHER | dev.overcraft.sigma.Sigma.MODE_FLUX_FLIGHT
 					| dev.overcraft.sigma.Sigma.MODE_FLUX_RISE;
-				if (!left || (mode & busy) != 0) {
+				// the right button held sends the barrier, for as long as it's held (SigmaBarrier.sending: no range limit)
+				if (!left || right || (mode & busy) != 0) {
 					return null;
 				}
 				String clip = "spheres_" + sigmaVolley;
 				sigmaVolley = (sigmaVolley + 1) % 3;
-				return shot(clip, 20 * (dev.overcraft.sigma.SigmaStats.VOLLEY_GAP + dev.overcraft.sigma.SigmaStats.VOLLEY_RELOAD), List.of("sigma.sphere.volley"), List.of(),
+				// (Kitsune Rush hurries the 1.3 s reload, not the 0.2 s between the spheres: fire() divides the whole by its rate)
+				return shot(clip, 20 * (dev.overcraft.sigma.SigmaStats.VOLLEY_GAP * rushRate(s) + dev.overcraft.sigma.SigmaStats.VOLLEY_RELOAD), List.of("sigma.sphere.volley"), List.of(),
 					List.of(effect("sigma_volley", me.getEyePosition(), me.getViewVector(1), me.getId(), 0)), "clip:spheres_0", "clip:spheres_1", "clip:spheres_2");
 			}
 			case JETPACK_CAT -> {
