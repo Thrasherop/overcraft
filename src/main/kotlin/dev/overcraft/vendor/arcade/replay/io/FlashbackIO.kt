@@ -20,6 +20,12 @@ public object FlashbackIO {
     public const val METADATA_OLD: String = "$METADATA.old"
     public const val CHUNK_CACHES: String = "level_chunk_caches"
 
+    /**
+     * Overcraft (#201): the same, each chunk deflated. Uncompressed, one exploring player's recording wrote up to 370 MB in 5
+     * minutes to the server's disk. Recordings from before have the folder above, and still play.
+     */
+    public const val CHUNK_CACHES_DEFLATED: String = "level_chunk_caches_z"
+
     public const val FILE_EXTENSION: String = "zip"
 
     public fun isFlashbackFile(path: Path): Boolean {

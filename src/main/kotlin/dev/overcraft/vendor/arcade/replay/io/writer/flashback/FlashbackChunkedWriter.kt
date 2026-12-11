@@ -105,6 +105,7 @@ public class FlashbackChunkedWriter(
     }
 
     public fun endChunk(tick: Int, forceSnapshot: Boolean) {
+        this.flushChunks()
         val name = "c${this.chunk++}.flashback"
 
         val copy = ByteArray(this.buffer.writerIndex())
@@ -129,17 +130,52 @@ public class FlashbackChunkedWriter(
     public fun writeLevelChunk(fileIndex: Int, block: (FriendlyByteBuf) -> Unit) {
         val buffer = FriendlyByteBuf(Unpooled.buffer())
         try {
-            this.writeSizeOf(buffer) { block.invoke(buffer) }
-            val copy = ByteArray(buffer.writerIndex())
-            buffer.getBytes(0, copy)
+            block.invoke(buffer)
+            // Overcraft (#201): deflated, fastest level (the zip of a kept segment deflated them anyway)
+            val raw = ByteArray(buffer.writerIndex())
+            buffer.getBytes(0, raw)
+            val out = java.io.ByteArrayOutputStream(raw.size / 4 + 64)
+            repeat(4) { out.write(0) }
+            val deflater = java.util.zip.Deflater(java.util.zip.Deflater.BEST_SPEED)
+            try {
+                java.util.zip.DeflaterOutputStream(out, deflater, 8192).use { it.write(raw) }
+            } finally {
+                deflater.end()
+            }
+            val copy = out.toByteArray()
+            java.nio.ByteBuffer.wrap(copy).putInt(0, copy.size - 4)
 
-            val path = this.directory.resolve(FlashbackIO.CHUNK_CACHES).resolve("$fileIndex")
-            path.createParentDirectories()
-            path.writeBytes(copy, StandardOpenOption.CREATE, StandardOpenOption.APPEND)
+            // Overcraft (#201): gathered, not written one by one (see flushChunks)
+            if (fileIndex != this.chunkFile) {
+                this.flushChunks()
+                this.chunkFile = fileIndex
+            }
+            this.chunkBytes.write(copy)
             this.written += copy.size.toLong()
+            if (this.chunkBytes.size() >= CHUNK_BATCH) {
+                this.flushChunks()
+            }
         } finally {
             buffer.release()
         }
+    }
+
+    /** Chunks not written yet, and the cache file they go to. */
+    private val chunkBytes = java.io.ByteArrayOutputStream()
+    private var chunkFile = 0
+
+    /**
+     * Overcraft (#201): the gathered chunks, in one append. Each chunk used to open, append to and close its file: with four
+     * players exploring, many small writes a second to the same disk the world saves to.
+     */
+    private fun flushChunks() {
+        if (this.chunkBytes.size() == 0) {
+            return
+        }
+        val path = this.directory.resolve(FlashbackIO.CHUNK_CACHES_DEFLATED).resolve("${this.chunkFile}")
+        path.createParentDirectories()
+        path.writeBytes(this.chunkBytes.toByteArray(), StandardOpenOption.CREATE, StandardOpenOption.APPEND)
+        this.chunkBytes.reset()
     }
 
     public fun addMarker(ticks: Int, name: String?, color: Int, location: FlashbackMarker.Location?) {
@@ -185,5 +221,10 @@ public class FlashbackChunkedWriter(
         data class Taking(val start: Int): SnapshotState
 
         data object Complete: SnapshotState
+    }
+
+    private companion object {
+        /** Overcraft, ours: how many bytes of chunks gather before they're written (about 60 chunks). */
+        const val CHUNK_BATCH = 1 shl 20
     }
 }

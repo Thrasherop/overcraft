@@ -698,6 +698,7 @@ public final class PotgReplay {
 	public static void serverStopping(MinecraftServer server) {
 		end(server, "the server is stopping");
 		thaw(server, "the server is stopping");
+		dragonToken++; // its card's timer would still go off, on the timer's own thread (#195)
 	}
 
 	/** Whether the POTG's end screen still holds the world (no highlight may start then: critique 1). */

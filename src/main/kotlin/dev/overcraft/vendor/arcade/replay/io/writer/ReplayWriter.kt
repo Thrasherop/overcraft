@@ -107,8 +107,20 @@ public interface ReplayWriter {
         public val ReplayWriter.name: String
             get() = this.recorder.getName()
 
+        private val QUEUES = java.util.concurrent.CopyOnWriteArrayList<java.lang.ref.WeakReference<java.util.concurrent.LinkedBlockingQueue<Runnable>>>()
+
+        /** Overcraft (#201): writes the recorders' threads haven't got to, all players together (each can hold a chunk). */
+        @JvmStatic
+        public fun waiting(): Int {
+            QUEUES.removeIf { it.get() == null }
+            return QUEUES.sumOf { it.get()?.size ?: 0 }
+        }
+
         public fun createExecutor(): ExecutorService {
-            return Executors.newSingleThreadExecutor { task ->
+            // Overcraft (#201): what Executors.newSingleThreadExecutor makes, with its queue kept for the diagnostics' count
+            val queue = java.util.concurrent.LinkedBlockingQueue<Runnable>()
+            QUEUES.add(java.lang.ref.WeakReference(queue))
+            return java.util.concurrent.ThreadPoolExecutor(1, 1, 0L, java.util.concurrent.TimeUnit.MILLISECONDS, queue) { task ->
                 val thread = Thread(task, "replay-writer-${EXECUTOR_NUMBER.incrementAndGet()}")
                 thread.setUncaughtExceptionHandler { _, e ->
                     ArcadeUtils.logger.error("Uncaught exception while writing replay", e)

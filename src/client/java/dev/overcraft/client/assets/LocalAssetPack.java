@@ -55,7 +55,7 @@ public final class LocalAssetPack implements RepositorySource {
 
 	/**
 	 * The zip's name in mods/: the mod's display name (fabric.mod.json) in lower case, spaces as dashes, then "-assets.zip":
-	 * overcraft-assets.zip, or mystery-mod-assets.zip for a build named "Mystery Mod" (owner, 2026-11-18: one name to tell
+	 * overcraft-assets.zip. Builds up to 0.3.145 were handed out as "Mystery Mod" with mystery-mod-assets.zip (one name to tell
 	 * the players).
 	 */
 	public static String modsZipName() {

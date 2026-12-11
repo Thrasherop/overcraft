@@ -31,6 +31,7 @@ import net.minecraft.world.phys.Vec3
 import java.io.InputStream
 import java.nio.file.FileSystems
 import java.nio.file.Path
+import kotlin.io.path.exists
 import kotlin.io.path.inputStream
 import kotlin.io.path.notExists
 import kotlin.jvm.optionals.getOrNull
@@ -252,7 +253,9 @@ public class FlashbackReader(
 
     private fun loadChunkCache(index: Int) {
         val fileIndex = FlashbackIO.getChunkCacheFileIndex(index)
-        val chunks = this.system.getPath(FlashbackIO.CHUNK_CACHES).resolve("$fileIndex")
+        val deflated = this.system.getPath(FlashbackIO.CHUNK_CACHES_DEFLATED).resolve("$fileIndex")
+        val inflate = deflated.exists()
+        val chunks = if (inflate) deflated else this.system.getPath(FlashbackIO.CHUNK_CACHES).resolve("$fileIndex")
         if (chunks.notExists()) {
             ArcadeUtils.logger.error("Failed to load chunk caches for file $fileIndex")
             return
@@ -266,9 +269,12 @@ public class FlashbackReader(
                         break
                     }
                     val size = this.bytesToInt(bytes)
-                    val data = stream.readNBytes(size)
+                    var data = stream.readNBytes(size)
                     if (data.size < size) {
                         throw IllegalStateException("Failed to read chunk data, ran out of data!")
+                    }
+                    if (inflate) {
+                        data = java.util.zip.InflaterInputStream(data.inputStream()).use { it.readAllBytes() }
                     }
 
                     val packet = this.viewer.gameProtocol.codec().decode(Unpooled.wrappedBuffer(data))

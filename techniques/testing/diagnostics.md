@@ -101,3 +101,16 @@ stops it. A `FLOAT` line in the day log names a hero who stayed up 4 s.
   searching for a structure while the region file IO worker was writing (`StructureCheck.tryLoadFromStorage` join); the
   server had 1.5 GB of heap with 7 players (1.17 GB used). Two stalls of 23 s and 12 s with no cause in the log. 10 kicks for
   "floating too long" (hero movement on a server without allow-flight). The 2026-11-15 "crashes" were a port already in use.
+
+## Memory, chunk counts and the disk (0.3.146, #195 and #201)
+
+- **Loaded chunks aren't simulated chunks.** One player at view distance 10 holds 47 x 47 = 2,209: 625 whole, 441 of those running
+  mobs, and a half-made ring round them that Minecraft's generation needs. Four players apart: 8,836 (2,500 whole, 1,764 running
+  mobs), the same in plain Minecraft without the mod (measured side by side). So the heartbeat says "8836 (2500 full) chunks".
+- **What can fill the heap is chunks waiting to be saved**: about 58 KB each in `IOWorker.pendingWrites`, with no limit. 12,102 of
+  them were 700 MB in a four-player soak. The heartbeat's `disk:` part counts them.
+- **Measure saving on a known disk.** E: here is a USB hard drive (WD Game Drive, exFAT). It writes 600 to 1,000 region chunks a second
+  fresh and 40 to 300 after minutes of steady writing, so a soak there piles up saves after about 6 minutes, with the
+  recorder on or off. Two runs compared on it must start equally rested, or throw the saves away (the bench's `BENCH_NODISK=1`) when
+  looking for a leak.
+- `/ocdiagtest slowdisk <ms>`, `diskwait true` (Minecraft's own way), `stoprace`, `stopguard`: dev only, for the stop and the disk.

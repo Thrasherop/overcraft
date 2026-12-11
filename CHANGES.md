@@ -4,6 +4,21 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## 2026-12-10: 0.3.146
+
+- **The mod is called Overcraft again (owner: "We can also remove the "mystery mod" bit and call it overcraft again").** Bundles are
+  built from `main` now, as `overcraft-<version>.jar`. The players' `mystery-mod-assets.zip` keeps working; the old mystery-mod jar has to go.
+- **`/stop` no longer hangs (owner: "/stop halts... LIke, 10+ minutes"; #195).** Once Minecraft's server is marked stopped, work other
+  threads hand it runs on those threads, and the counter the server waits on could be left wrong for good: it waited for ever. Reproduced by
+  forcing that race: without the fix the stop still hung at 280 s with no chunk left to save; with it, 4 to 5 s. While stopping,
+  chunks are written without waiting for the disk to confirm each one, and each file is confirmed whole; the log says every 5 s what's left.
+- **A slow disk no longer freezes the game as badly (#201).** When chunks pile up because the disk is slow, the mod stops waiting for
+  it to confirm each, and confirms each file every 30 s instead. It says so once in the log.
+- **The replay recorder never waits for a chunk to load or save (#201)**: two freezes in the players' lag marks, 9.9 s and 29.5 s, were that wait.
+  Its chunks are compressed and written in batches. Stats and highlights are saved on their own thread.
+- **Diagnostics for memory (#201).** A dedicated server nearly out of memory writes a `memory-*-server.txt` of everything in it. The minute line
+  says how many chunks are whole and how many only half made (a ring Minecraft keeps round each player), and how many wait to be saved.
+
 ## 2026-12-10: 0.3.145
 
 - **The asset pack is found again (owner: "v144 broke a lot of assets").** The 0.3.143 and 0.3.144 bundles were built under the name

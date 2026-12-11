@@ -78,6 +78,7 @@ public final class Highlights {
 	public static List<Highlight> of(MinecraftServer server, UUID id) {
 		List<Highlight> list = KEPT_BY.computeIfAbsent(id, k -> new ArrayList<>());
 		if (LOADED.add(id)) {
+			SmallSaves.drain();
 			Path file = PotgRecorder.dir(server, id).resolve("highlights.json");
 			if (Files.exists(file)) {
 				try (Reader r = Files.newBufferedReader(file)) {
@@ -205,17 +206,7 @@ public final class Highlights {
 	}
 
 	private static void save(MinecraftServer server, UUID id) {
-		Path dir = PotgRecorder.dir(server, id);
-		try {
-			Files.createDirectories(dir);
-			Path tmp = dir.resolve("highlights.json.tmp");
-			try (Writer w = Files.newBufferedWriter(tmp)) {
-				GSON.toJson(of(server, id), w);
-			}
-			Files.move(tmp, dir.resolve("highlights.json"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-		} catch (IOException e) {
-			Overcraft.LOG.warn("[POTG] couldn't save highlights: {}", e.toString());
-		}
+		SmallSaves.save(server, PotgRecorder.dir(server, id).resolve("highlights.json"), GSON.toJson(of(server, id)));
 	}
 
 	/** A segment that didn't save (PotgRecorder.finish): its highlights are removed and the list saved. */

@@ -95,6 +95,7 @@ public final class PlayerStats {
 			return;
 		}
 		loaded = true;
+		SmallSaves.drain();
 		Path f = file(server);
 		if (Files.exists(f)) {
 			try (Reader r = Files.newBufferedReader(f)) {
@@ -230,21 +231,7 @@ public final class PlayerStats {
 		dirty = false;
 		Map<String, Player> out = new LinkedHashMap<>();
 		PLAYERS.forEach((k, v) -> out.put(k.toString(), v));
-		try {
-			Files.createDirectories(PotgRecorder.root(server));
-			// written whole, then moved over the old one (critique 9: a crash mid-write lost the file)
-			Path tmp = file(server).resolveSibling("players.json.tmp");
-			try (Writer w = Files.newBufferedWriter(tmp)) {
-				GSON.toJson(out, w);
-			}
-			try {
-				Files.move(tmp, file(server), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-			} catch (java.nio.file.AtomicMoveNotSupportedException e) {
-				Files.move(tmp, file(server), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-			}
-		} catch (IOException e) {
-			Overcraft.LOG.warn("[POTG] couldn't save players.json: {}", e.toString());
-		}
+		SmallSaves.save(server, file(server), GSON.toJson(out));
 	}
 
 	public static void clear() {

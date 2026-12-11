@@ -74,9 +74,12 @@ public final class ServerDiag {
 
 	public static void stopping(MinecraftServer s) {
 		Diag.line("S", "SERVER stopping (tick " + s.getTickCount() + ")");
+		DiskDiag.stopping(s);
+		StopRace.stopping(s);
 	}
 
 	public static void stopped() {
+		DiskDiag.stopped();
 		server = null;
 	}
 
@@ -224,7 +227,7 @@ public final class ServerDiag {
 				counts.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(), 1, Integer::sum);
 			}
 			sb.append("  ").append(level.dimension().identifier()).append(": ").append(n).append(" entities, ")
-				.append(level.getChunkSource().getLoadedChunksCount()).append(" chunks loaded\n");
+				.append(chunks(level)).append(" chunks loaded\n");
 		}
 		sb.append("  entities by type: ").append(top(counts, 25)).append('\n');
 		Map<String, Long> slow = new HashMap<>();
@@ -251,6 +254,20 @@ public final class ServerDiag {
 		return sb.toString();
 	}
 
+	/**
+	 * "8836 (2500 full)". Most of what Minecraft holds isn't a whole chunk: at view distance 10 a player alone holds 47 x 47 = 2209,
+	 * 625 of them full and 441 running mobs, the rest a half-generated ring round them (the same without the mod; measured).
+	 */
+	private static String chunks(ServerLevel level) {
+		int full = 0;
+		for (net.minecraft.server.level.ChunkHolder h : ((dev.overcraft.mixin.diag.ChunkMapDiagAccessor) level.getChunkSource().chunkMap).overcraft$holders().values()) {
+			if (h.getTicketLevel() <= 33) {
+				full++;
+			}
+		}
+		return level.getChunkSource().getLoadedChunksCount() + " (" + full + " full)";
+	}
+
 	// ---- the heartbeat: one line a minute ----
 
 	private static void heartbeat(MinecraftServer s, long now) {
@@ -265,6 +282,9 @@ public final class ServerDiag {
 		sb.append(String.format(Locale.ROOT, " | tps %.1f", ticksThisMinute / secs));
 		ticksThisMinute = 0;
 		sb.append(" | ").append(Diag.heap()).append(", ").append(Diag.gcMinute());
+		sb.append(" | ").append(DiskDiag.minute(s));
+		sb.append(" | recorder: ").append(dev.overcraft.vendor.arcade.replay.io.writer.ReplayWriter.waiting()).append(" writes waiting");
+		MemoryDiag.minute(s);
 		sb.append(" | slowest parts: ").append(TICK.minutePhases(6));
 		sb.append(" | players ").append(s.getPlayerList().getPlayerCount()).append(':');
 		for (ServerPlayer p : s.getPlayerList().getPlayers()) {
@@ -279,7 +299,7 @@ public final class ServerDiag {
 				counts.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(), 1, Integer::sum);
 			}
 			sb.append(' ').append(level.dimension().identifier().getPath()).append(' ').append(n).append(" ents/")
-				.append(level.getChunkSource().getLoadedChunksCount()).append(" chunks;");
+				.append(chunks(level)).append(" chunks;");
 		}
 		sb.append(" | most entities: ").append(top(counts, 8));
 		Map<String, Integer> ours = new HashMap<>();
@@ -349,6 +369,30 @@ public final class ServerDiag {
 					.executes(c -> {
 						devFloatFixOff = !com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
 						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("hero floating fix " + (devFloatFixOff ? "off" : "on")), false);
+						return 1;
+					})))
+				.then(Commands.literal("slowdisk").then(Commands.argument("ms", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 1000))
+					.executes(c -> {
+						DiskDiag.devSlowMs = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "ms");
+						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("each confirmed disk write takes " + DiskDiag.devSlowMs + " ms longer"), false);
+						return 1;
+					})))
+				.then(Commands.literal("diskwait").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+					.executes(c -> {
+						DiskDiag.devAlwaysWait = com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("every chunk confirmed on its own: " + DiskDiag.devAlwaysWait), false);
+						return 1;
+					})))
+				.then(Commands.literal("stopguard").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+					.executes(c -> {
+						StopRace.guardOff = !com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("stop guard " + (StopRace.guardOff ? "off" : "on")), false);
+						return 1;
+					})))
+				.then(Commands.literal("stoprace").then(Commands.argument("threads", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 8))
+					.executes(c -> {
+						StopRace.threads = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "threads");
+						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(StopRace.threads + " threads at the next stop"), false);
 						return 1;
 					}))));
 		}

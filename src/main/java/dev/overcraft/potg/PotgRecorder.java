@@ -223,7 +223,13 @@ public final class PotgRecorder {
 		}
 		CompletableFuture<Long> future = recorder.stop(keep);
 		CLOSING.add(future);
-		future.whenComplete((size, err) -> server.execute(() -> {
+		// what follows the zip, once, on the server's thread; a stopping server runs server.execute on the caller's, here the
+		// replay writer's, so stopAll runs it itself (#195)
+		Runnable after = () -> {
+			if (AFTER.remove(future) == null) {
+				return;
+			}
+			Throwable err = future.isCompletedExceptionally() ? future.exceptionNow() : null;
 			ZIPPING.remove(r.id + "/" + segment + ".zip");
 			if (keep && !Files.exists(dir(server, r.id).resolve(segment + ".zip"))) {
 				// the zip failed: its highlights are gone, not listed for the session (#172), and no longer hold back the tidy
@@ -232,8 +238,17 @@ public final class PotgRecorder {
 				Highlights.dropSegment(server, r.id, segment + ".zip");
 			}
 			Highlights.tidy(server, r.id);
-		}));
+		};
+		AFTER.put(future, after);
+		future.whenComplete((size, err) -> {
+			if (!server.isStopped()) {
+				server.execute(after);
+			}
+		});
 	}
+
+	/** What each closing segment still has to do once it's written (finish). */
+	private static final java.util.Map<CompletableFuture<Long>, Runnable> AFTER = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/** Segments being zipped now ("uuid/seg-N.zip"; server thread): a highlight's zip that is still coming. */
 	private static final java.util.Set<String> ZIPPING = new java.util.HashSet<>();
@@ -310,6 +325,12 @@ public final class PotgRecorder {
 				Overcraft.LOG.warn("[POTG] a segment didn't close: {}", e.toString());
 			}
 		}
+		for (var e : new ArrayList<>(AFTER.entrySet())) {
+			if (e.getKey().isDone()) {
+				e.getValue().run();
+			}
+		}
+		AFTER.clear();
 		CLOSING.clear();
 		RECS.clear();
 	}

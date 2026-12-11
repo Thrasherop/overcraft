@@ -173,6 +173,7 @@ public final class MobStats {
 
 	/** The list of the last dragon's decision (mobs_last.json): the end screen's enemy side. */
 	public static List<Mob> last(MinecraftServer server) {
+		SmallSaves.drain();
 		Path f = file(server, "mobs_last.json");
 		if (Files.exists(f)) {
 			try (Reader r = Files.newBufferedReader(f)) {
@@ -188,17 +189,7 @@ public final class MobStats {
 	}
 
 	private static void save(MinecraftServer server, String name, List<Mob> list) {
-		try {
-			Files.createDirectories(PotgRecorder.root(server));
-			// written whole, then moved into place (#172)
-			Path tmp = file(server, name + ".tmp");
-			try (Writer w = Files.newBufferedWriter(tmp)) {
-				GSON.toJson(list, w);
-			}
-			Files.move(tmp, file(server, name), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-		} catch (IOException e) {
-			Overcraft.LOG.warn("[POTG] couldn't save {}: {}", name, e.toString());
-		}
+		SmallSaves.save(server, file(server, name), GSON.toJson(list));
 	}
 
 	public static void clear() {

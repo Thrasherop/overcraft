@@ -128,7 +128,9 @@ public interface ChunkSender {
     public fun sendChunks(load: (ChunkPos) -> Boolean = { true }) {
         val source = this.level.chunkSource
         this.forEachChunk { pos ->
-            var chunk = source.getChunk(pos.x, pos.z, false)
+            // Overcraft (#201): getChunkNow, not getChunk(x, z, false): that starts no load, but it does wait for one already
+            // under way, on the server thread. On the players' server (a slow disk) a snapshot stopped the game 9.9 s and 29.5 s.
+            val chunk = source.getChunkNow(pos.x, pos.z)
             if (chunk != null) {
                 this.sendChunk(chunk, SeenEntities.all())
             } else {
