@@ -50,7 +50,7 @@ public final class HeroLod {
 		refresh();
 		float distance = (float) Math.sqrt(pose.m30() * pose.m30() + pose.m31() * pose.m31() + pose.m32() * pose.m32());
 		// the cell in the model's own units: its scale (D.Va's MEKA, a scaled-down hero) turns metres into them
-		float cell = distance * pixelPerMetre / scale;
+		float cell = distance * pixelPerMetre * tolerance(crowd) / scale;
 		int level = -1;
 		for (int i = 0; i < CELLS.length && CELLS[i] <= cell; i++) {
 			level = i;
@@ -69,6 +69,37 @@ public final class HeroLod {
 		return copy;
 	}
 
+	/**
+	 * How many pixels wide a copy's cells may be with this many heroes drawn at once (#202: five enemy heroes at 12 m took the game from
+	 * 114 fps to 18-35, fourteen to 6): one for two heroes, as alone, then more the more there are, to four. By distance still, so
+	 * the near ones keep the most. Ours.
+	 */
+	static float tolerance(int heroes) {
+		return !crowding || heroes <= 2 ? 1 : Math.min(4, 1 + (heroes - 2) * 0.35f);
+	}
+
+	/** Dev ("timing crowd off"): one pixel however many there are, to compare. */
+	public static boolean crowding = true;
+	/** Heroes drawn in the world in the last whole frame, and so far in this one. */
+	private static int crowd, counting;
+	private static long countStamp = -1;
+
+	/** Enough heroes at once that their shadows are drawn coarser too. */
+	static boolean crowded() {
+		return crowding && crowd >= 4;
+	}
+
+	/** One more hero drawn in the world this frame (HeroModelRenderer.submit). */
+	static void drawn() {
+		long stamp = Minecraft.getInstance().getFrameTimeNs();
+		if (stamp != countStamp) {
+			countStamp = stamp;
+			crowd = counting;
+			counting = 0;
+		}
+		counting++;
+	}
+
 	/** Once a frame: a pixel's span from the camera's field of view and the window's height. */
 	private static void refresh() {
 		Minecraft mc = Minecraft.getInstance();
@@ -82,6 +113,17 @@ public final class HeroLod {
 		pixelPerMetre = (float) (2 * Math.tan(Math.toRadians(fov) / 2) / height);
 	}
 
+	/**
+	 * One number for a grid cell, {@code bits} for each axis (no two cells within 2^bits of each other share one). It was the three
+	 * multiplied by odd primes and XORed, where (x, y, z) and (-x, y, -z) often come to the same: a left leg's corner was welded to
+	 * the right leg's, and strips hung between D.Va's MEKA's legs and antennas (seen with the copies up close, #202; from 10 m
+	 * on since 2026-11-21).
+	 */
+	static long cellKey(double x, double y, double z, int bits) {
+		long mask = (1L << bits) - 1;
+		return ((long) x & mask) << bits * 2 | ((long) y & mask) << bits | (long) z & mask;
+	}
+
 	/** The piece with its vertices welded on a grid of this cell (see the class). */
 	static SkinnedModel.Piece weld(SkinnedModel.Piece piece, float cell) {
 		int n = piece.vertexCount();
@@ -92,12 +134,10 @@ public final class HeroLod {
 		int[] newIndex = new int[n];
 		int kept = 0;
 		for (int v = 0; v < n; v++) {
-			long x = (long) Math.floor(pos[v * 3] / cell);
-			long y = (long) Math.floor(pos[v * 3 + 1] / cell);
-			long z = (long) Math.floor(pos[v * 3 + 2] / cell);
+			long at = cellKey(Math.floor(pos[v * 3] / cell), Math.floor(pos[v * 3 + 1] / cell), Math.floor(pos[v * 3 + 2] / cell), 14);
 			long u = uv.length >= (v + 1) * 2 ? (long) Math.floor(uv[v * 2] * 8) : 0;
 			long w = uv.length >= (v + 1) * 2 ? (long) Math.floor(uv[v * 2 + 1] * 8) : 0;
-			long key = x * 73856093L ^ y * 19349663L ^ z * 83492791L ^ u * 2654435761L ^ w * 40503L;
+			long key = at << 22 | (u & 0x7FF) << 11 | w & 0x7FF;
 			Integer first = cells.get(key);
 			if (first == null) {
 				cells.put(key, kept);
