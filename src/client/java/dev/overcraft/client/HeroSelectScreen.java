@@ -274,11 +274,14 @@ public class HeroSelectScreen extends OwScreen {
 		}
 	}
 
-	/** Top left: the screen's title, as Overwatch shows the mode, and why it's showing. */
+	/** Top left: the screen's title, as Overwatch shows the mode, and why it's showing. Its Esc agrees with the footer's: with no
+	 * hero yet (on joining, or H anywhere) Esc plays as yourself; with one, it keeps theirs (rejoining, or at the bed). */
 	private void header(GuiGraphicsExtractor g) {
 		HudText.draw(g, Face.NUMBERS, Component.translatable("overcraft.select.mode").getString().toUpperCase(Locale.ROOT),
 			90, 120, 54, 0xB3FFFFFF, Align.LEFT);
-		HudText.draw(g, Face.BODY, Component.translatable(onJoin ? "overcraft.select.subtitle_join" : "overcraft.select.subtitle_bed")
+		String line = ClientHero.hero() == null ? "overcraft.select.subtitle_join"
+			: onJoin ? "overcraft.select.subtitle_rejoin" : "overcraft.select.subtitle_bed";
+		HudText.draw(g, Face.BODY, Component.translatable(line)
 			.getString().toUpperCase(Locale.ROOT), 92, 152, 15, TEXT, Align.LEFT);
 	}
 

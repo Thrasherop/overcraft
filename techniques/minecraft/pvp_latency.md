@@ -58,6 +58,10 @@ spread bullets' lines and the projectiles themselves stay the server's.
   the next shot's copy; anything that alternates (a forehand, a cannon side, a volley clip) follows the server's count, plus the
   shots shown since (at 0.15 s a shot, one or two are always on their way); and a button that blocks the weapon on the server
   (Sigma's barrier held out, D.Va's matrix for its least 0.5 s) blocks it here too.
+- Tried and dropped (2026-12-11): sending a fire button's release at once, as its press is (only after a tick's hold). The server's
+  trigger stays down until the next tick's input, so a 0.1 s Tracer click fires 3 where 2 were shown. With the early release Cassidy
+  was unchanged, but Sombra's 0.07 to 0.1 s clicks went from 0 refused to 1 to 4 a run, and Tracer's worse at 0 ms. Reverted:
+  the client's shows are paced by its ticks, so ending the server's burst between them cuts shots already shown.
 - Not here: the beams (Mercy's staff, Moira's Biotic Grasp: the server picks what they lock onto). Every other hero's main weapon
   is covered. Sojourn's Charged Shot had its own already (`ClientSojourn`).
 
