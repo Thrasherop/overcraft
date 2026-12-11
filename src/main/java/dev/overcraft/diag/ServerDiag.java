@@ -365,6 +365,12 @@ public final class ServerDiag {
 						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("allow-flight " + (devNoFlight ? "off (as a dedicated server)" : "back on")), false);
 						return 1;
 					})))
+				.then(Commands.literal("shown").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+					.executes(c -> {
+						dev.overcraft.hero.Shown.devOff = !com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("shots tested against what the shooter saw: " + !dev.overcraft.hero.Shown.devOff), false);
+						return 1;
+					})))
 				.then(Commands.literal("floatfix").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
 					.executes(c -> {
 						devFloatFixOff = !com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");

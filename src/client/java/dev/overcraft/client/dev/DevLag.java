@@ -1,6 +1,5 @@
 package dev.overcraft.client.dev;
 
-import dev.overcraft.net.HeroInputPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 
@@ -50,7 +49,7 @@ public final class DevLag {
 	}
 
 	/** Her input for the server: sent now, or after the lag. */
-	public static void out(HeroInputPayload payload) {
+	public static void out(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
 		long ms = millis;
 		if (ms <= 0) {
 			ClientPlayNetworking.send(payload);

@@ -437,15 +437,32 @@ public final class ClientHero {
 			| ClientSigma.input(player) | ClientCassidy.extra(player, pressed);
 		interactPressed = false;
 		int wall = OwMovement.wallCode(player);
+		ClientShown.beforePress(pressed);
 		if (held != lastHeld || pressed != 0 || extra != 0 || wall != lastWall) {
 			lastHeld = held;
 			lastWall = wall;
 			dev.overcraft.hero.PressTrace.mark("sent");
 			dev.overcraft.client.dev.DevLag.out(new HeroInputPayload(held, pressed, extra, wall));
 		}
+		ClientShown.tick(player, held);
 	}
 
 	private static int lastWall;
+
+	/** Kiriko's left button is a switch, not held (its option): only the tick can read it. */
+	static boolean fireToggles(boolean left) {
+		return left && HeroOptions.get().toggleOfuda && hero() == Hero.KIRIKO;
+	}
+
+	static boolean isHeld(int bit) {
+		return (lastHeld & bit) != 0;
+	}
+
+	/** A fire button went down: the server hears it now (ClientShown). */
+	static void holdNow(int bit) {
+		lastHeld |= bit;
+		dev.overcraft.client.dev.DevLag.out(new HeroInputPayload(lastHeld, 0, 0, lastWall));
+	}
 
 	/** A press that can't wait for the next tick (Sojourn's Charged Shot: ClientSojourn): sent now, with the right button held. */
 	public static void pressNow(int pressed, float yaw, float pitch, float partial) {

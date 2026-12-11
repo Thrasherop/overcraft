@@ -20,6 +20,8 @@ public final class HeroState {
 	 * for the next tick (HeroManager.held), so a quick click is never lost.
 	 */
 	public boolean primaryFresh, secondaryFresh, primaryLetGo, secondaryLetGo;
+	/** What their screen showed, as their client last said, and as the last key went down until a tick has used it (Shown, #194). */
+	Shown.@Nullable View shown, shownClick;
 	public boolean wallRiding;
 	/** How he rides, as his client says (OwMovement.wallCode: side and ride yaw, 0 off the wall), for others to see (HeroManager.LUCIO_WALL). */
 	public int wallRide;

@@ -113,6 +113,7 @@ public class Overcraft implements ModInitializer {
 
 		PayloadTypeRegistry.serverboundPlay().register(SelectHeroPayload.TYPE, SelectHeroPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HeroInputPayload.TYPE, HeroInputPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(dev.overcraft.net.HeroViewPayload.TYPE, dev.overcraft.net.HeroViewPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HeroOptionsPayload.TYPE, HeroOptionsPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HeroModePayload.TYPE, HeroModePayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PickPerkPayload.TYPE, PickPerkPayload.CODEC);
@@ -173,6 +174,11 @@ public class Overcraft implements ModInitializer {
 					HeroManager.onInput(context.player(), payload);
 				}
 			});
+		ServerPlayNetworking.registerGlobalReceiver(dev.overcraft.net.HeroViewPayload.TYPE, (payload, context) -> {
+			if (!dev.overcraft.potg.PotgReplay.viewing(context.player())) {
+				dev.overcraft.hero.Shown.received(context.player(), payload);
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(CalloutPayload.TYPE, (payload, context) -> {
 			Callout callout = Callout.byIndex(payload.callout());
 			if (callout != null) {

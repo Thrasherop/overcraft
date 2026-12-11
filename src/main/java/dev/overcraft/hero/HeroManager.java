@@ -742,6 +742,14 @@ public final class HeroManager {
 		if (!controls(player)) {
 			return;
 		}
+		// what the press hits is tested against what they saw as they pressed (#194)
+		boolean railgun = state.hero == Hero.SOJOURN && (input.pressed() & HeroInputPayload.PRESS_CHARGED_SHOWN) != 0;
+		Shown.during(player, state, railgun ? dev.overcraft.sojourn.Railgun.shownEye(player, state, input.partial()) : player.getEyePosition(),
+			() -> act(player, state, input));
+	}
+
+	/** The presses of an input, their hero's controls live. */
+	private static void act(ServerPlayer player, HeroState state, HeroInputPayload input) {
 		if ((input.pressed() & HeroInputPayload.PRESS_MELEE) != 0 && !dev.overcraft.cassidy.Cassidy.meleeBlocked(state)) {
 			// (not in Deadeye: W, no other abilities while channelling)
 			if (dev.overcraft.lifeweaver.Lifeweaver.sows(player, state)) {
@@ -868,7 +876,7 @@ public final class HeroManager {
 					state.softLandingTouch = 0;
 				}
 				if (kit != null) {
-					kit.tick(player, state, controls);
+					Shown.during(player, state, () -> kit.tick(player, state, controls));
 				}
 			} else {
 				Integer song = player.getAttached(SONG);
@@ -881,6 +889,7 @@ public final class HeroManager {
 				ServerPlayNetworking.send(player, kit.sync(state).withShield((float) state.shield).withWidgets(kit.widgets(player, state)));
 			}
 			held(state);
+			Shown.ticked(state);
 		}
 	}
 

@@ -146,8 +146,7 @@ public final class Railgun {
 		if (s.sojournEnergy > 0) {
 			s.sojournCharged = bufferTicks();
 			s.sojournChargedShown = true;
-			Vec3 at = pathPoint(player.position(), s.sojournPosT1, s.sojournPosT2, input.partial());
-			s.sojournAim = new Aim(at.add(0, player.getEyeHeight(), 0), player.getYRot(), player.getXRot());
+			s.sojournAim = new Aim(shownEye(player, s, input.partial()), player.getYRot(), player.getXRot());
 			chargedIfReady(player, s);
 			if (s.sojournCharged == 0) {
 				// fired on the packet, before this tick's countdown: a tick more, or 13 ticks of recovery ran out in 0.60 s against the data's
@@ -160,6 +159,11 @@ public final class Railgun {
 		} else {
 			s.sojournAim = null;
 		}
+	}
+
+	/** Where her eyes were drawn from as she pressed. */
+	public static Vec3 shownEye(ServerPlayer player, HeroState s, float partial) {
+		return pathPoint(player.position(), s.sojournPosT1, s.sojournPosT2, partial).add(0, player.getEyeHeight(), 0);
 	}
 
 	/** A move packet handled (ServerMoveMixin): her last real step, from where to where. */
