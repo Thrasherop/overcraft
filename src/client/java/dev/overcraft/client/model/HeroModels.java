@@ -774,7 +774,7 @@ public final class HeroModels {
 	private static Identifier glowTexture(TextureManager textures, String name, NativeImage image) {
 		Identifier id = Overcraft.id("hero_models/glow_image/" + name);
 		if (!REGISTERED.contains(id)) {
-			textures.register(id, new HeroTexture(id, image));
+			HeroTexture.register(id, image);
 			REGISTERED.add(id);
 		} else {
 			// already made from another model's copy (a first-person model loaded later reads its own): this copy isn't needed
@@ -840,7 +840,7 @@ public final class HeroModels {
 					dev.overcraft.client.effect.EffectArt.keepTalisman(image);
 				}
 				Identifier id = Overcraft.id("hero_models/" + name + "/" + i);
-				textures.register(id, new HeroTexture(id, image));
+				HeroTexture.register(id, image);
 				REGISTERED.add(id);
 				if (own != null) {
 					own.add(id);

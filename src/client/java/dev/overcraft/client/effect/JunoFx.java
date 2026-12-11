@@ -1267,7 +1267,7 @@ public final class JunoFx {
 			// 4 m off its axis to 1 m (ours)
 			Vec3 cam = mc.gameRenderer.mainCamera().position();
 			float fromAxis = (float) Math.hypot(cam.x - at.x, cam.z - at.z);
-			float keep = Mth.clamp((fromAxis - 1) / 3, 0, 1);
+			float keep = Math.clamp((fromAxis - 1) / 3, 0, 1);
 			for (int i = r.pieces.size() - 1; i >= 0; i--) {
 				Particle piece = r.pieces.get(i);
 				if (piece.removed) {

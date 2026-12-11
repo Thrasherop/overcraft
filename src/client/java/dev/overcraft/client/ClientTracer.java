@@ -64,7 +64,7 @@ public final class ClientTracer {
 			// a press that can't go: its own sound (0024 #57 false -> #200 -> #77 effect 007F), here, as nothing goes to the server
 			net.minecraft.sounds.SoundEvent empty = dev.overcraft.tracer.TracerSounds.of("blink_empty");
 			if (empty != null) {
-				Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(empty, 1));
+				Minecraft.getInstance().getSoundManager().play(dev.overcraft.client.UiSound.of(empty, 1));
 			}
 			return false;
 		}

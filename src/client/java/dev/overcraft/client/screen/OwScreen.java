@@ -48,7 +48,7 @@ public abstract class OwScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+	public void extractBackground(GuiGraphicsExtractor g) {
 		if (minecraft.level != null) {
 			extractBlurredBackground(g);
 		}

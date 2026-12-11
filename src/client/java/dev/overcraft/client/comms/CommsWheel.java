@@ -79,8 +79,8 @@ public final class CommsWheel {
 		}
 		boolean down = key.isDown();
 		long now = Util.getMillis();
-		boolean leftNow = mc.mouseHandler.isLeftPressed() || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_LEFT);
-		boolean rightNow = mc.mouseHandler.isRightPressed() || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_RIGHT);
+		boolean leftNow = HeroControls.leftPressed || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_LEFT);
+		boolean rightNow = HeroControls.rightPressed || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_RIGHT);
 		if (buttonsAfter) {
 			// a fire button held as it closed stays the wheel's until let go: it threw kunai as a voice line was picked (a critique,
 			// reproduced: 15 -> 13 kunai)
@@ -99,8 +99,8 @@ public final class CommsWheel {
 			pressedAt = now;
 			pointerX = pointerY = 0;
 			page = Page.COMMUNICATIONS;
-			leftWas = mc.mouseHandler.isLeftPressed();
-			rightWas = mc.mouseHandler.isRightPressed();
+			leftWas = HeroControls.leftPressed;
+			rightWas = HeroControls.rightPressed;
 		}
 		if (held && down && !open && now - pressedAt > TAP_MS) {
 			open = true;
@@ -112,8 +112,8 @@ public final class CommsWheel {
 			rightWas = rightNow;
 		}
 		if (held && open) {
-			boolean left = mc.mouseHandler.isLeftPressed() || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_LEFT);
-			boolean right = mc.mouseHandler.isRightPressed() || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_RIGHT);
+			boolean left = HeroControls.leftPressed || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_LEFT);
+			boolean right = HeroControls.rightPressed || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_RIGHT);
 			// a press is the button going down, or a click pressed and let go between two ticks, which isDown never saw (found
 			// playing, 0.3.91: a quick right click left the wheel on its first page); one press turns the page once either way
 			boolean leftClicked = HeroControls.mouseButtonClicked(InputConstants.MOUSE_BUTTON_LEFT);

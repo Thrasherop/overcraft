@@ -208,7 +208,7 @@ public final class HudShapes {
 					}
 				}
 				id = Overcraft.id("hud/portrait/" + hero.id);
-				Minecraft.getInstance().getTextureManager().register(id, new HeroTexture(id, cut, MipmapStrategy.MEAN));
+				HeroTexture.register(id, cut, MipmapStrategy.MEAN);
 			} catch (IOException e) {
 				Overcraft.LOG.warn("Couldn't cut {}'s HUD portrait: {}", hero.id, e.toString());
 			}
@@ -293,8 +293,8 @@ public final class HudShapes {
 			}
 			Identifier id = Overcraft.id("hud/portrait/" + hero.id);
 			Identifier popId = Overcraft.id("hud/portrait_pop/" + hero.id);
-			Minecraft.getInstance().getTextureManager().register(id, new HeroTexture(id, inside, MipmapStrategy.MEAN));
-			Minecraft.getInstance().getTextureManager().register(popId, new HeroTexture(popId, pop, MipmapStrategy.MEAN));
+			HeroTexture.register(id, inside, MipmapStrategy.MEAN);
+			HeroTexture.register(popId, pop, MipmapStrategy.MEAN);
 			PORTRAITS.put(hero, id);
 			POPS.put(hero, popId);
 			return true;
@@ -324,7 +324,7 @@ public final class HudShapes {
 				image.setPixel(x, y, (alpha << 24) | 0xFFFFFF);
 			}
 		}
-		Minecraft.getInstance().getTextureManager().register(id, new HeroTexture(id, image, MipmapStrategy.MEAN));
+		HeroTexture.register(id, image, MipmapStrategy.MEAN);
 	}
 
 	/** Coverage from a signed distance (positive inside), antialiased over one pixel. */

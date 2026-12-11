@@ -137,8 +137,10 @@ public class HighlightsScreen extends OwScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-		super.extractRenderState(g, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		super.extractRenderState(g);
 		int under = rowAt(mouseX, mouseY);
 		if (under >= 0) {
 			selected = under;

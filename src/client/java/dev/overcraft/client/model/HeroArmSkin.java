@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import dev.overcraft.Overcraft;
 import dev.overcraft.hero.Hero;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -41,7 +40,7 @@ public final class HeroArmSkin {
 		if (kiriko == null) {
 			Identifier id = Overcraft.id("hero_arm/kiriko");
 			// sharp texels like a skin's (HeroTexture's smooth filtering blurred it)
-			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, paint()));
+			HeroTexture.registerSharp(id, paint());
 			kiriko = id;
 		}
 		return kiriko;

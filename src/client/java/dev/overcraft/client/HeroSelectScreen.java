@@ -14,7 +14,6 @@ import dev.overcraft.hero.Hero;
 import dev.overcraft.net.SelectHeroPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -197,7 +196,7 @@ public class HeroSelectScreen extends OwScreen {
 	// ---- drawing ----
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+	public void extractBackground(GuiGraphicsExtractor g) {
 		if (minecraft.level != null) {
 			extractBlurredBackground(g);
 		}
@@ -209,8 +208,10 @@ public class HeroSelectScreen extends OwScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-		super.extractRenderState(g, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		super.extractRenderState(g);
 		hero(g, mouseX, mouseY);
 		begin(g);
 		// her legs run on behind the roster, fading into its dark band (no hard edge across the coat)
@@ -246,7 +247,7 @@ public class HeroSelectScreen extends OwScreen {
 				// Minecraft centres the entity on half its box: a bigger hero box (Sigma's 2.5 m: HeroBody) would move every
 				// previewed hero, so the drop is kept against Minecraft's 1.8 m (found playing: Kiriko previewed low)
 				float boxShift = (minecraft.player.getBbHeight() - 1.8f) / 2;
-				InventoryScreen.extractEntityInInventoryFollowsMouse(g, cx - size, top, cx + size, bottom, size, drop(preview) - boxShift,
+				dev.overcraft.client.hud.Portrait.draw(g, cx - size, top, cx + size, bottom, size, drop(preview) - boxShift,
 					cx, (top + bottom) / 2f, minecraft.player);
 			} finally {
 				HeroModelRenderer.preview(null);

@@ -404,7 +404,7 @@ public final class DevServer {
 					case "start" -> {
 						if (!pressTraceListening) {
 							pressTraceListening = true;
-							mc.getSoundManager().addListener((sound, events, range) -> {
+							mc.getSoundManager().addListener((sound, events, range, loaded) -> {
 								if (sound.getIdentifier().getPath().startsWith("sojourn.charged.") || sound.getIdentifier().getPath().startsWith("sojourn.railgun.reload")) {
 									dev.overcraft.hero.PressTrace.mark("snd:" + sound.getIdentifier().getPath().substring("sojourn.".length()));
 								}
@@ -632,7 +632,7 @@ public final class DevServer {
 				String[] a = arg.trim().split(" ");
 				InputConstants.Key key = InputConstants.getKey(a[0]);
 				long handle = mc.getWindow().handle();
-				net.minecraft.client.input.KeyEvent event = new net.minecraft.client.input.KeyEvent(key.getValue(), 0, 0);
+				net.minecraft.client.input.KeyEvent event = new net.minecraft.client.input.KeyEvent(key.getValue(), 0, 0, false);
 				if (a.length > 1) {
 					// (repeat: what the OS sends for a held key, through the same handler)
 					mc.keyboardHandler.keyPress(handle, a[1].equals("up") ? 0 : a[1].equals("repeat") ? 2 : 1, event);
@@ -876,7 +876,7 @@ public final class DevServer {
 				// event -> the file it picked, which shows which voice line played
 				if (!listening) {
 					listening = true;
-					mc.getSoundManager().addListener((sound, events, range) -> {
+					mc.getSoundManager().addListener((sound, events, range, loaded) -> {
 						if (sound.getIdentifier().getNamespace().equals("overcraft")) {
 							synchronized (HEARD) {
 								HEARD.add(sound.getIdentifier().getPath() + " -> " + sound.getSound().getLocation().getPath() + " ("

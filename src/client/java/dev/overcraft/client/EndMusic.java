@@ -85,7 +85,7 @@ public final class EndMusic {
 
 	/** The share of FULL at a dragon health share: QUIET at a third, rising evenly to full at none (ours). */
 	static float volumeAt(float share) {
-		float t = Mth.clamp(1 - share / EndPhase.START_SHARE, 0, 1);
+		float t = Math.clamp(1 - share / EndPhase.START_SHARE, 0, 1);
 		return QUIET + (1 - QUIET) * t;
 	}
 

@@ -709,7 +709,7 @@ public final class HeroModelRenderer {
 					}
 				}
 				if (out != null) {
-					Minecraft.getInstance().getTextureManager().register(WIPE_MASK, new HeroTexture(WIPE_MASK, out, net.minecraft.client.renderer.texture.MipmapStrategy.MEAN));
+					HeroTexture.register(WIPE_MASK, out, net.minecraft.client.renderer.texture.MipmapStrategy.MEAN);
 					wipeMade = true;
 				}
 			} catch (java.io.IOException e) {

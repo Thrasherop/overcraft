@@ -11,7 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -171,7 +171,7 @@ public final class KillFeedHud {
 			g.pose().pushMatrix();
 			g.pose().translate(x, y);
 			g.pose().scale(PORTRAIT_W / 256, ROW_H / bandH);
-			g.blit(RenderPipelines.GUI_TEXTURED, portrait, 0, 0, 0, PORTRAIT_TOP, 256, Math.round(bandH), 256, Math.round(bandH),
+			g.blit(GuiPipeline.TEXTURED, portrait, 0, 0, 0, PORTRAIT_TOP, 256, Math.round(bandH), 256, Math.round(bandH),
 				256, 256, tint);
 			g.pose().popMatrix();
 		} else if (mob != null) {

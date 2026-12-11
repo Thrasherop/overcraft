@@ -198,6 +198,12 @@ public final class HeroControls {
 
 	/** A hero key bound to this mouse button is down. */
 	/**
+	 * Whether the mouse's left and right buttons are down, as Minecraft's own keys see them (MouseHandlerMixin): MouseHandler kept these itself until 26.4. Pressed and let go
+	 * in a screen don't count.
+	 */
+	public static boolean leftPressed, rightPressed;
+
+	/**
 	 * Whether a hero key bound to this mouse button was clicked since its clicks were last taken (taken here): a click
 	 * pressed and let go between two ticks, which {@link #mouseButtonHeld} never sees down.
 	 */

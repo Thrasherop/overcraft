@@ -92,7 +92,7 @@ public final class RushSound {
 		@Override
 		public void tick() {
 			age++;
-			float in = Mth.clamp(age / (float) FADE_IN_TICKS, 0, 1);
+			float in = Math.clamp(age / (float) FADE_IN_TICKS, 0, 1);
 			float out = fadingSince < 0 ? 1 : 1 - (age - fadingSince) / (float) FADE_OUT_TICKS;
 			if (out <= 0) {
 				stop();

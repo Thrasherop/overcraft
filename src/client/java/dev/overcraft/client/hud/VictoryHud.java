@@ -47,7 +47,7 @@ public final class VictoryHud {
 	private static void play(SoundEvent event) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.getSoundManager().getSoundEvent(event.location()) != null) {
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(event, 1));
+			mc.getSoundManager().play(dev.overcraft.client.UiSound.of(event, 1));
 		}
 	}
 
@@ -96,7 +96,7 @@ public final class VictoryHud {
 			g.pose().popMatrix();
 		}
 		// pale as it comes in (the flash's white still on it), gold once it settles
-		float pale = t < GLINT_AT ? 1 - Mth.clamp((t - FLASH) / (GLINT_AT - FLASH), 0, 1) : 0;
+		float pale = t < GLINT_AT ? 1 - Math.clamp((t - FLASH) / (GLINT_AT - FLASH), 0, 1) : 0;
 		HudText.draw(g, Face.NUMBERS, word, 0, cap / 2, cap, alpha(lerpRgb(GOLD, 0xFFF8E8, pale), alpha), Align.CENTER);
 		g.pose().popMatrix();
 		glint(g, t, w, cy, cap * grow);
@@ -118,16 +118,16 @@ public final class VictoryHud {
 			return;
 		}
 		// the flash: white-blue over everything, up in a frame, gone by 0.3 s
-		float flash = t < FLASH ? t / FLASH : 1 - Mth.clamp((t - FLASH) / (FLASH_OUT - FLASH), 0, 1);
+		float flash = t < FLASH ? t / FLASH : 1 - Math.clamp((t - FLASH) / (FLASH_OUT - FLASH), 0, 1);
 		if (flash > 0) {
 			HudDraw.fill(g, 0, 0, w, h, alpha(0xE4F4FF, 0.85f * flash));
 			HudDraw.gradient(g, 0, 0, w, h, alpha(0x7FC8FF, 0.35f * flash), alpha(0xB8E2FF, 0.2f * flash));
 		}
-		float life = Mth.clamp(t / RINGS, 0, 1);
+		float life = Math.clamp(t / RINGS, 0, 1);
 		float fade = 1 - life * life;
 		// the streak across the middle: a hot white line in a wide blue glow
 		if (t > 0.03f) {
-			float s = fade * Mth.clamp((t - 0.03f) / 0.05f, 0, 1);
+			float s = fade * Math.clamp((t - 0.03f) / 0.05f, 0, 1);
 			HudDraw.gradient(g, 0, cy - 14, w, 14, 0, alpha(0x6FB6FF, 0.65f * s));
 			HudDraw.gradient(g, 0, cy, w, 14, alpha(0x6FB6FF, 0.65f * s), 0);
 			HudDraw.fill(g, 0, cy - 2.5f, w, 5, alpha(0xFFFFFF, 0.95f * s));
@@ -136,7 +136,7 @@ public final class VictoryHud {
 		float ease = 1 - (1 - life) * (1 - life);
 		ring(g, w / 2, cy, h * (0.12f + 0.55f * ease), 12, alpha(0xFFFFFF, 0.9f * fade));
 		if (t > 0.08f) {
-			float e2 = 1 - (float) Math.pow(1 - Mth.clamp((t - 0.08f) / (RINGS - 0.08f), 0, 1), 2);
+			float e2 = 1 - (float) Math.pow(1 - Math.clamp((t - 0.08f) / (RINGS - 0.08f), 0, 1), 2);
 			ring(g, w / 2, cy, h * (0.2f + 0.45f * e2), 14, alpha(0xFFD27A, 0.85f * fade));
 			ring(g, w / 2, cy, h * (0.26f + 0.5f * e2), 8, alpha(0xFFE6A0, 0.6f * fade));
 		}

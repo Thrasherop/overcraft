@@ -89,7 +89,7 @@ public final class AnaScopeArt {
 			}
 		}
 		rgb = null;
-		Minecraft.getInstance().getTextureManager().register(TEXTURE, new HeroTexture(TEXTURE, image, MipmapStrategy.MEAN));
+		HeroTexture.register(TEXTURE, image, MipmapStrategy.MEAN);
 	}
 
 	/** x, y, half-width triples: a polyline, widths running between its points, ends and elbows round; both sides. */

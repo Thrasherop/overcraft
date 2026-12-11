@@ -13,7 +13,6 @@ import dev.overcraft.registry.OcSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -202,7 +201,7 @@ public final class PotgCard {
 	private static void play(SoundEvent event) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.getSoundManager().getSoundEvent(event.location()) != null) {
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(event, 1));
+			mc.getSoundManager().play(dev.overcraft.client.UiSound.of(event, 1));
 		}
 	}
 
@@ -661,7 +660,7 @@ public final class PotgCard {
 		HeroModelRenderer.previewShowcaseAt = holdAt + 100;
 		HeroModelRenderer.previewHoldAt = holdAt;
 		try {
-			InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0, y0, x1, y1, Math.round(size), offsetY - boxShift,
+			dev.overcraft.client.hud.Portrait.draw(g, x0, y0, x1, y1, Math.round(size), offsetY - boxShift,
 				cx - turn, centreY, mc.player);
 		} finally {
 			HeroModelRenderer.preview(null);
@@ -707,7 +706,7 @@ public final class PotgCard {
 		float size = Math.min(tall / bh, wide * 0.9f / bw);
 		float centreY = (y0 + y1) / 2f;
 		float offsetY = (feet - centreY) / size - bh / 2;
-		InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0, y0, x1, y1, Math.round(size), offsetY, cx - 60, centreY + 12, mob);
+		dev.overcraft.client.hud.Portrait.draw(g, x0, y0, x1, y1, Math.round(size), offsetY, cx - 60, centreY + 12, mob);
 	}
 
 	private static int nextId = -1000;
@@ -801,12 +800,12 @@ public final class PotgCard {
 		}
 
 		@Override
-		public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		public void extractBackground(GuiGraphicsExtractor graphics) {
 			// nothing: the world (or the replay) shows through; the look is drawn over everything (GuiPotgMixin)
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		public void extractRenderState(GuiGraphicsExtractor graphics) {
 		}
 	}
 }

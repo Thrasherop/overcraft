@@ -9,7 +9,7 @@ import dev.overcraft.net.StatsPayload;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
@@ -144,7 +144,7 @@ public final class ScoreboardHud {
 			g.pose().pushMatrix();
 			g.pose().translate(x, y);
 			g.pose().scale(PORTRAIT_W / 256, ROW_H / bandH);
-			g.blit(RenderPipelines.GUI_TEXTURED, portrait, 0, 0, 0, PORTRAIT_TOP, 256, Math.round(bandH), 256, Math.round(bandH), 256,
+			g.blit(GuiPipeline.TEXTURED, portrait, 0, 0, 0, PORTRAIT_TOP, 256, Math.round(bandH), 256, Math.round(bandH), 256,
 				256, r.heroMode() ? 0xFFFFFFFF : 0xFF808080);
 			g.pose().popMatrix();
 		}

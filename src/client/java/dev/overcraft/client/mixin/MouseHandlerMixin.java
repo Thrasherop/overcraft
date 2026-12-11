@@ -38,6 +38,16 @@ public abstract class MouseHandlerMixin {
 		}
 	}
 
+	/** Which buttons are down, for HeroControls: where MouseHandler noted them itself until 26.4. */
+	@Inject(method = "onButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;set(Lcom/mojang/blaze3d/platform/InputConstants$Key;Z)V"))
+	private void overcraft$buttons(long handle, net.minecraft.client.input.MouseButtonInfo button, int action, CallbackInfo ci) {
+		if (button.isLeftMouse()) {
+			dev.overcraft.client.controls.HeroControls.leftPressed = action == 1;
+		} else if (button.isRightMouse()) {
+			dev.overcraft.client.controls.HeroControls.rightPressed = action == 1;
+		}
+	}
+
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
 	private void overcraft$noSlotScroll(long handle, double xoffset, double yoffset, CallbackInfo ci) {
 		if (ClientHero.controls() && Minecraft.getInstance().gui.screen() == null) {

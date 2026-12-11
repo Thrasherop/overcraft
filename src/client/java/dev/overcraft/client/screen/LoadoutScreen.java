@@ -94,7 +94,7 @@ public class LoadoutScreen extends OwScreen {
 				}
 				if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
 					if (tab == 0) {
-						minecraft.getSoundManager().play(SimpleSoundInstance.forUI(
+						minecraft.getSoundManager().play(dev.overcraft.client.UiSound.of(
 							SoundEvent.createVariableRangeEvent(Overcraft.id(hero.id + ".voiceline." + lines.get(i))), 1));
 					}
 				} else {
@@ -131,8 +131,10 @@ public class LoadoutScreen extends OwScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-		super.extractRenderState(g, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		super.extractRenderState(g);
 		begin(g);
 		HudText.draw(g, Face.BODY, Component.translatable("overcraft.menu.title").getString().toUpperCase(Locale.ROOT),
 			LEFT, 150, 15, ORANGE, Align.LEFT);

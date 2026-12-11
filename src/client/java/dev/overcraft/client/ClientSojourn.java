@@ -31,7 +31,7 @@ public final class ClientSojourn {
 		if (!hearing) {
 			hearing = true;
 			net.minecraft.resources.Identifier others = dev.overcraft.Overcraft.id("sojourn.railgun.reload_3p");
-			mc.getSoundManager().addListener((sound, events, range) -> {
+			mc.getSoundManager().addListener((sound, events, range, loaded) -> {
 				if (sound.getIdentifier().equals(others)) {
 					OTHERS_RELOADS.add(sound);
 				}

@@ -310,7 +310,7 @@ public final class HeroHud {
 				perkLevelSeen = 0;
 			}
 			if (perkLevelSeen > 0 && s.perkLevel() > perkLevelSeen) {
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1));
+				Minecraft.getInstance().getSoundManager().play(dev.overcraft.client.UiSound.of(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 1));
 			}
 			perkLevelSeen = s.perkLevel();
 		}
@@ -838,34 +838,25 @@ public final class HeroHud {
 	 */
 	private static final float SCOPE_WASH_R = 0.96f, SCOPE_WASH_G = 0.98f, SCOPE_LIFT_G = 0.02f, SCOPE_LIFT_B = 0.15f;
 	/** Adds the art's own light by its alpha. */
-	private static final com.mojang.blaze3d.pipeline.RenderPipeline SCOPE_ART = net.minecraft.client.renderer.pipeline.RenderPipelines.register(
-		com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.pipeline.RenderPipelines.GUI_TEXTURED_SNIPPET)
-			.withLocation(dev.overcraft.Overcraft.id("pipeline/gui_add_textured"))
-			.withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(com.mojang.renderpearl.api.pipeline.BlendFunction.LIGHTNING))
-			.build());
+	private static final net.minecraft.client.gui.GuiPipeline SCOPE_ART = dev.overcraft.client.effect.FxRender.gui("gui_add_textured", true,
+			com.mojang.renderpearl.api.pipeline.BlendFunction.LIGHTNING);
 	/** A screen blend: 1 - (1 - scene)(1 - colour). */
-	private static final com.mojang.blaze3d.pipeline.RenderPipeline SCREEN_WASH = net.minecraft.client.renderer.pipeline.RenderPipelines.register(
-		com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.pipeline.RenderPipelines.GUI_SNIPPET)
-			.withLocation(dev.overcraft.Overcraft.id("pipeline/gui_screen"))
-			.withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(new com.mojang.renderpearl.api.pipeline.BlendFunction(
+	private static final net.minecraft.client.gui.GuiPipeline SCREEN_WASH = dev.overcraft.client.effect.FxRender.gui("gui_screen", false,
+			new com.mojang.renderpearl.api.pipeline.BlendFunction(
 				com.mojang.renderpearl.api.pipeline.BlendFactor.ONE, com.mojang.renderpearl.api.pipeline.BlendFactor.ONE_MINUS_SRC_COLOR,
 				com.mojang.renderpearl.api.pipeline.BlendOp.ADD, com.mojang.renderpearl.api.pipeline.BlendFactor.ZERO,
-				com.mojang.renderpearl.api.pipeline.BlendFactor.ONE, com.mojang.renderpearl.api.pipeline.BlendOp.ADD)))
-			.build());
+				com.mojang.renderpearl.api.pipeline.BlendFactor.ONE, com.mojang.renderpearl.api.pipeline.BlendOp.ADD));
 	/** A blocked ability's red (measured from the owner's frame 2), and how long her beacon's throw blocks the rest (0C19 #145 v8349 = 0.4 s, H). */
 	private static final int LOCKED_RED = 0xFFF53757, ACTIVE_ORANGE = 0xFFFC805F;
 	private static final float SOMBRA_THROW_LOCK = 0.4f;
 	/** 420C #851 (D): see stealthWash. */
 	private static final float STEALTH_WASH_R = 0.8431f, STEALTH_WASH_G = 0.5451f, STEALTH_WASH_B = 1, STEALTH_WASH_AMOUNT = 0.7f;
 	/** Multiplies what's already on the screen by its colour. */
-	private static final com.mojang.blaze3d.pipeline.RenderPipeline STEALTH_WASH = net.minecraft.client.renderer.pipeline.RenderPipelines.register(
-		com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.pipeline.RenderPipelines.GUI_SNIPPET)
-			.withLocation(dev.overcraft.Overcraft.id("pipeline/gui_multiply"))
-			.withColorTargetState(new com.mojang.renderpearl.api.pipeline.ColorTargetState(new com.mojang.renderpearl.api.pipeline.BlendFunction(
+	private static final net.minecraft.client.gui.GuiPipeline STEALTH_WASH = dev.overcraft.client.effect.FxRender.gui("gui_multiply", false,
+			new com.mojang.renderpearl.api.pipeline.BlendFunction(
 				com.mojang.renderpearl.api.pipeline.BlendFactor.DST_COLOR, com.mojang.renderpearl.api.pipeline.BlendFactor.ZERO,
 				com.mojang.renderpearl.api.pipeline.BlendOp.ADD, com.mojang.renderpearl.api.pipeline.BlendFactor.ZERO,
-				com.mojang.renderpearl.api.pipeline.BlendFactor.ONE, com.mojang.renderpearl.api.pipeline.BlendOp.ADD)))
-			.build());
+				com.mojang.renderpearl.api.pipeline.BlendFactor.ONE, com.mojang.renderpearl.api.pipeline.BlendOp.ADD));
 
 	/** Overwatch's perk menu orange: the brackets round the discs, and the perks' names (the owner's screenshot). */
 	private static final int PERK_ARC = 0xFFF0781E;
@@ -1601,7 +1592,7 @@ public final class HeroHud {
 	/** An ability pressed while too hungry for it: the message flashes, with the "not ready" sound. */
 	public static void tooHungry() {
 		refusedAt = Fx.now();
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(dev.overcraft.registry.OcSounds.KIRIKO_ABILITY_DENIED, 1));
+		Minecraft.getInstance().getSoundManager().play(dev.overcraft.client.UiSound.of(dev.overcraft.registry.OcSounds.KIRIKO_ABILITY_DENIED, 1));
 	}
 
 	/** Why the abilities are crossed out, and what to do, for as long as they are (owner, #191: "a clear message saying why"). Its look is ours. */

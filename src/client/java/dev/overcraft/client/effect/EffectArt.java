@@ -1670,7 +1670,7 @@ public final class EffectArt {
 			return null;
 		}
 		Identifier id = Overcraft.id("effect/" + key);
-		Minecraft.getInstance().getTextureManager().register(id, new HeroTexture(id, out, MipmapStrategy.MEAN));
+		HeroTexture.register(id, out, MipmapStrategy.MEAN);
 		missNanos += System.nanoTime() - t0;
 		missKeys.add(name + "," + palette + (soft ? ",soft" : ""));
 		return id;
@@ -1889,7 +1889,7 @@ public final class EffectArt {
 			if (made.generation() == generation && !CACHE.containsKey(made.key())) {
 				Identifier id = Overcraft.id("effect/" + made.key());
 				madeBytes += made.image().getWidth() * (long) made.image().getHeight() * 4 * 4 / 3;
-				Minecraft.getInstance().getTextureManager().register(id, new HeroTexture(id, made.image(), MipmapStrategy.MEAN));
+				HeroTexture.register(id, made.image(), MipmapStrategy.MEAN);
 				CACHE.put(made.key(), Optional.of(id));
 			} else {
 				made.image().close();

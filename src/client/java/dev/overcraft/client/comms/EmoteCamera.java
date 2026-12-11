@@ -132,7 +132,7 @@ public final class EmoteCamera {
 	/** The mouse while she emotes (MouseHandlerMixin): it turns the orbit, not her. */
 	public static void turn(double dx, double dy) {
 		yaw += (float) dx * TURN;
-		pitch = Mth.clamp(pitch + (float) dy * TURN, MIN_PITCH, MAX_PITCH);
+		pitch = Math.clamp(pitch + (float) dy * TURN, MIN_PITCH, MAX_PITCH);
 	}
 
 	/** How far through the swing out (0 to 1). */

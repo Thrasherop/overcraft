@@ -275,7 +275,7 @@ public final class BrigitteFx {
 			return w.from.add(w.dir.scale(Math.min(WHIP_SPEED * (now - w.since), WHIP_RANGE)));
 		}
 		float u = (now - w.backSince) / w.backTime;
-		return u >= 1 ? null : w.back.lerp(hand, Mth.clamp(u, 0, 1));
+		return u >= 1 ? null : w.back.lerp(hand, Math.clamp(u, 0, 1));
 	}
 
 	/**

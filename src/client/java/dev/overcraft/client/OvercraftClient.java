@@ -28,7 +28,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -44,7 +45,6 @@ public class OvercraftClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		// the client's side of the diagnostics: frame spikes, a heartbeat, /lagmark (dev.overcraft.diag.Diag)
 		dev.overcraft.client.diag.ClientDiag.init();
-		FxRender.init();
 		ClientHero.init();
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(client -> dev.overcraft.client.controls.HeroControls.started());
 		ClientTickEvents.END_CLIENT_TICK.register(client -> dev.overcraft.client.controls.HeroControls.tick());
@@ -201,129 +201,129 @@ public class OvercraftClient implements ClientModInitializer {
 			}
 		});
 
-		EntityRendererRegistry.register(OcEntities.KUNAI, ctx -> new ProjectileModelRenderer<>(ctx, "kunai", 1.0f, false));
-		EntityRendererRegistry.register(OcEntities.OFUDA, ctx -> new ProjectileModelRenderer<>(ctx, "ofuda", 0.75f, false, 2, true));
-		EntityRendererRegistry.register(OcEntities.SUZU, ctx -> new ProjectileModelRenderer<>(ctx, "suzu", 1.0f, false));
-		EntityRendererRegistry.register(OcEntities.KITSUNE, KitsuneRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.KUNAI, ctx -> new ProjectileModelRenderer<>(ctx, "kunai", 1.0f, false));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.OFUDA, ctx -> new ProjectileModelRenderer<>(ctx, "ofuda", 0.75f, false, 2, true));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.SUZU, ctx -> new ProjectileModelRenderer<>(ctx, "suzu", 1.0f, false));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.KITSUNE, KitsuneRenderer::new);
 		// Lúcio's sonic rounds: a bright green orb (our own sprite), full bright
 		// the round has no model: its flight effect is its look (LucioFx), its item only without the local pack
-		EntityRendererRegistry.register(OcEntities.SONIC, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx, "sonic", 0.6f,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.SONIC, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx, "sonic", 0.6f,
 			false, 1, true));
 		// Jetpack Cat's shots: no model in her data (particles only), so drawn by their flight effect
-		EntityRendererRegistry.register(OcEntities.PAW, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx, "paw", 0.4f,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.PAW, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx, "paw", 0.4f,
 			false, 1, true));
 
 		// Mercy's blaster shots: drawn by their flight effect (MercyFx), the item only without the local pack
-		EntityRendererRegistry.register(OcEntities.BLASTER_SHOT, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.BLASTER_SHOT, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"blaster_shot", 0.3f, false, 1, true));
 		// Sojourn's Railgun rounds: no model in her data (2F98 is effects only), drawn by their flight effect (SojournFx)
-		EntityRendererRegistry.register(OcEntities.RAILGUN_SHOT, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.RAILGUN_SHOT, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"railgun_shot", 0.2f, false, 1, true));
 		// Sojourn's Disruptor Shot: drawn by its flight effect (SojournFx), the item only without the local pack
-		EntityRendererRegistry.register(OcEntities.DISRUPTOR_SHOT, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.DISRUPTOR_SHOT, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"disruptor_shot", 0.3f, false, 1, true));
 		// Lifeweaver's: the blossom and the thorns have no model in his data, their flight effects are their look
 		// (LifeweaverFx: the item only without the local pack); the thrown platform and seed are his model 126CC; the
 		// platform, the seed on the ground and the tree their own models with their clips
-		EntityRendererRegistry.register(OcEntities.BLOSSOM, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.BLOSSOM, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"blossom", 0.6f, false, 1, true));
-		EntityRendererRegistry.register(OcEntities.THORN, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.THORN, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"thorn", 0.3f, false, 1, true));
 		// Ana's: all three fell back to Minecraft's items (arrow, splash potion). The shot's model 11741 and the grenade's 11763
 		// (hero_models/projectile_*.glb); the sleep dart's model is 11740, the chambered dart already in the pack as ana_dart (ana-effects H)
-		EntityRendererRegistry.register(OcEntities.ANA_DART, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.ANA_DART, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"ana_dart", 0.3f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.SLEEP_DART, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.SLEEP_DART, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"=ana_dart", 0.3f, false, 1, false));
 		// (the grenade's entity 1426: -720 a second, D, its role M)
-		EntityRendererRegistry.register(OcEntities.BIOTIC_GRENADE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.BIOTIC_GRENADE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"biotic_grenade", 0.4f, false, 1, false).tumbling(-720));
 		// the beacon, model 10518 (hero_models/sombra_beacon.glb, not projectile_*: it drew an ender eye, #87); upright, tumbling as 1575 says
-		EntityRendererRegistry.register(OcEntities.TRANSLOCATOR, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.TRANSLOCATOR, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"=sombra_beacon", 0.4f, false, 1, false).upright().tumbling(-720));
-		EntityRendererRegistry.register(OcEntities.CYBERSPACE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.CYBERSPACE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"sombra_cyberspace", 0.4f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.PETAL_THROW, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.PETAL_THROW, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"lifeweaver_seed", 0.5f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.PETAL_PLATFORM, dev.overcraft.client.model.LifeweaverPropRenderer::platform);
-		EntityRendererRegistry.register(OcEntities.SEED, dev.overcraft.client.model.LifeweaverPropRenderer::seed);
-		EntityRendererRegistry.register(OcEntities.TREE_OF_LIFE, dev.overcraft.client.model.LifeweaverPropRenderer::tree);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.PETAL_PLATFORM, dev.overcraft.client.model.LifeweaverPropRenderer::platform);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.SEED, dev.overcraft.client.model.LifeweaverPropRenderer::seed);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.TREE_OF_LIFE, dev.overcraft.client.model.LifeweaverPropRenderer::tree);
 		// Sigma's: the Hyperspheres have no model in his data (2D35 / 32B4 are effects only): the item stands in until his
 		// effects (step 10); the barrier is his model C015 with its four orbs FC88
-		EntityRendererRegistry.register(OcEntities.HYPERSPHERE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.HYPERSPHERE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"hypersphere", 0.6f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.SIGMA_BARRIER, dev.overcraft.client.model.SigmaBarrierRenderer::new);
-		EntityRendererRegistry.register(OcEntities.DVA_MECH, dev.overcraft.client.model.DvaMechRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.SIGMA_BARRIER, dev.overcraft.client.model.SigmaBarrierRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.DVA_MECH, dev.overcraft.client.model.DvaMechRenderer::new);
 		// D.Va's missiles and Light Gun rounds: stand-in items until her effects (1E8A / 1000, step 11)
-		EntityRendererRegistry.register(OcEntities.DVA_MISSILE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.DVA_MISSILE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"dva_missile", 0.35f, false, 1, false));
 		// Pharah's rockets (12F5B; Barrage's and Rocket Salvo's the same model) and Concussive Blast (stand-in item)
 		// Tracer's Pulse Bomb (model 160BB)
 		// Cassidy's Flashbang (model 118EB on entity 037D)
-		EntityRendererRegistry.register(OcEntities.FLASHBANG, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.FLASHBANG, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"cassidy_flashbang", 0.4f, false, 1, false));
 		// Junkrat's frag and bombs (118EA), mine (10093), trap (100DC; set down 29B2) and tire (118D8)
-		EntityRendererRegistry.register(OcEntities.FRAG, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.FRAG, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"junkrat_frag", 0.35f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.CONCUSSION_MINE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.CONCUSSION_MINE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"junkrat_mine", 0.4f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.STEEL_TRAP, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.STEEL_TRAP, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"junkrat_trap", 0.5f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.RIP_TIRE, dev.overcraft.client.model.LifeweaverPropRenderer::tire);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.RIP_TIRE, dev.overcraft.client.model.LifeweaverPropRenderer::tire);
 		// Torbjörn's rivets, pellets and slag: no models in his data (effects only), the items stand in; his turret (1000C)
-		EntityRendererRegistry.register(OcEntities.RIVET, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.RIVET, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"torbjorn_rivet", 0.25f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.TORBJORN_PELLET, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.TORBJORN_PELLET, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"torbjorn_pellet", 0.12f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.SLAG, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.SLAG, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"torbjorn_slag", 0.4f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.TURRET, dev.overcraft.client.model.LifeweaverPropRenderer::turret);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.TURRET, dev.overcraft.client.model.LifeweaverPropRenderer::turret);
 		// a spray on a wall (#41)
-		EntityRendererRegistry.register(OcEntities.SPRAY, dev.overcraft.client.model.SprayRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.SPRAY, dev.overcraft.client.model.SprayRenderer::new);
 		// Illari's Healing Pylon (134D8) and Captive Sun's ball (10BAE)
-		EntityRendererRegistry.register(OcEntities.HEALING_PYLON, dev.overcraft.client.model.LifeweaverPropRenderer::pylon);
-		EntityRendererRegistry.register(OcEntities.CAPTIVE_SUN, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.HEALING_PYLON, dev.overcraft.client.model.LifeweaverPropRenderer::pylon);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.CAPTIVE_SUN, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"illari_sun", 1f, false, 1, false));
 		// Ashe's Dynamite (107A8) and B.O.B. (10800)
-		EntityRendererRegistry.register(OcEntities.DYNAMITE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.DYNAMITE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"ashe_dynamite", 1f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.BOB, dev.overcraft.client.model.LifeweaverPropRenderer::bob);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.BOB, dev.overcraft.client.model.LifeweaverPropRenderer::bob);
 		// the enemy heroes at night (#46): drawn as their heroes (EnemyHeroRenderer)
-		EntityRendererRegistry.register(OcEntities.ENEMY_TRACER, dev.overcraft.client.model.EnemyHeroRenderer::new);
-		EntityRendererRegistry.register(OcEntities.ENEMY_CASSIDY, dev.overcraft.client.model.EnemyHeroRenderer::new);
-		EntityRendererRegistry.register(OcEntities.ENEMY_JUNKRAT, dev.overcraft.client.model.EnemyHeroRenderer::new);
-		EntityRendererRegistry.register(OcEntities.ENEMY_PHARAH, dev.overcraft.client.model.EnemyHeroRenderer::new);
-		EntityRendererRegistry.register(OcEntities.ENEMY_ASHE, dev.overcraft.client.model.EnemyHeroRenderer::new);
-		EntityRendererRegistry.register(OcEntities.ENEMY_SOJOURN, dev.overcraft.client.model.EnemyHeroRenderer::new);
-		EntityRendererRegistry.register(OcEntities.ENEMY_TORBJORN, dev.overcraft.client.model.EnemyHeroRenderer::new);
-		EntityRendererRegistry.register(OcEntities.ENEMY_WIDOWMAKER, dev.overcraft.client.model.EnemyHeroRenderer::new);
-		EntityRendererRegistry.register(OcEntities.ENEMY_TURRET, dev.overcraft.client.model.LifeweaverPropRenderer::turret);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.ENEMY_TRACER, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.ENEMY_CASSIDY, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.ENEMY_JUNKRAT, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.ENEMY_PHARAH, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.ENEMY_ASHE, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.ENEMY_SOJOURN, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.ENEMY_TORBJORN, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.ENEMY_WIDOWMAKER, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.ENEMY_TURRET, dev.overcraft.client.model.LifeweaverPropRenderer::turret);
 		// Moira's Biotic Orb: no model, its look is MoiraFx.orb's (ProjectileModelRenderer)
-		EntityRendererRegistry.register(OcEntities.BIOTIC_ORB, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.BIOTIC_ORB, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"=moira_orb", 0.3f, false, 1, false));
 		// Widowmaker's Venom Mine (10A75) and grappling claw (0711, its rope drawn by WidowmakerFx.hook)
-		EntityRendererRegistry.register(OcEntities.VENOM_MINE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.VENOM_MINE, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"widowmaker_mine", 0.3f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.GRAPPLE_HOOK, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.GRAPPLE_HOOK, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"=widowmaker_hook", 0.3f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.PULSE_BOMB, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.PULSE_BOMB, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"tracer_bomb", 0.4f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.PHARAH_ROCKET, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.PHARAH_ROCKET, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"pharah_rocket", 0.35f, false, 1, false));
-		EntityRendererRegistry.register(OcEntities.LIGHT_GUN_SHOT, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.LIGHT_GUN_SHOT, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"dva_light_gun_shot", 0.3f, false, 1, false));
 		// his Accretion rock: its model C5CA (hero_models/sigma_rock.glb), the stone item without the pack
-		EntityRendererRegistry.register(OcEntities.ACCRETION, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, OcEntities.ACCRETION, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,
 			"=sigma_rock", 1.2f, false, 1, false));
 
 		// under everything: Sombra's stealth tints the view, not the HUD (#87)
-		HudElementRegistry.addFirst(Overcraft.id("stealth_wash"), HeroHud::stealthWash);
-		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Overcraft.id("hero_hud"), HeroHud::render);
+		HudElementRegistry.addFirst(Overcraft.id("stealth_wash"), g -> HeroHud.stealthWash(g, g.deltaTracker()));
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Overcraft.id("hero_hud"), g -> HeroHud.render(g, g.deltaTracker()));
 		// a Play of the Game's replay: the viewer is a spectator (no hotbar), the HUD is the scorer's (#155)
-		HudElementRegistry.attachElementAfter(VanillaHudElements.SPECTATOR_MENU, Overcraft.id("hero_hud_potg"), HeroHud::renderFollowed);
-		HudElementRegistry.attachElementBefore(VanillaHudElements.HOTBAR, Overcraft.id("rush_view"), HeroHud::rushView);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.SPECTATOR_MENU, Overcraft.id("hero_hud_potg"), g -> HeroHud.renderFollowed(g, g.deltaTracker()));
+		HudElementRegistry.attachElementBefore(VanillaHudElements.HOTBAR, Overcraft.id("rush_view"), g -> HeroHud.rushView(g, g.deltaTracker()));
 		// over everything else, in either mode
-		HudElementRegistry.addLast(Overcraft.id("victory"), VictoryHud::render);
+		HudElementRegistry.addLast(Overcraft.id("victory"), g -> VictoryHud.render(g, g.deltaTracker()));
 		// hero mode replaces Minecraft's hotbar and status bars with the hero's HUD. The info bar's foreground too: the
 		// experience fill, and the locator bar's dot for each other player (a pink square by the ult meter, found
 		// playing on LAN; the hero HUD marks allies itself)
@@ -334,37 +334,37 @@ public class OvercraftClient implements ClientModInitializer {
 		}
 		// the air bubbles join the hero HUD, above the health (HeroHud.airPlace)
 		// Tab in hero mode: Overwatch's scoreboard in place of the player list (ScoreboardHud)
-		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, vanilla -> (graphics, delta) -> {
+		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, vanilla -> graphics -> {
 			if (dev.overcraft.client.hud.ScoreboardHud.showing()) {
-				dev.overcraft.client.hud.ScoreboardHud.render(graphics, delta);
+				dev.overcraft.client.hud.ScoreboardHud.render(graphics, graphics.deltaTracker());
 			} else {
-				vanilla.extractRenderState(graphics, delta);
+				vanilla.extractRenderState(graphics);
 			}
 		});
-		HudElementRegistry.replaceElement(VanillaHudElements.AIR_BAR, vanilla -> (graphics, delta) -> {
+		HudElementRegistry.replaceElement(VanillaHudElements.AIR_BAR, vanilla -> graphics -> {
 			if (!ClientHero.heroView()) {
-				vanilla.extractRenderState(graphics, delta);
+				vanilla.extractRenderState(graphics);
 				return;
 			}
 			graphics.pose().pushMatrix();
 			HeroHud.airPlace(graphics);
-			vanilla.extractRenderState(graphics, delta);
+			vanilla.extractRenderState(graphics);
 			graphics.pose().popMatrix();
 		});
 		// and a ridden animal's hearts with them
-		HudElementRegistry.replaceElement(VanillaHudElements.MOUNT_HEALTH, vanilla -> (graphics, delta) -> {
+		HudElementRegistry.replaceElement(VanillaHudElements.MOUNT_HEALTH, vanilla -> graphics -> {
 			if (!ClientHero.heroView()) {
-				vanilla.extractRenderState(graphics, delta);
+				vanilla.extractRenderState(graphics);
 				return;
 			}
 			graphics.pose().pushMatrix();
 			HeroHud.mountPlace(graphics);
-			vanilla.extractRenderState(graphics, delta);
+			vanilla.extractRenderState(graphics);
 			graphics.pose().popMatrix();
 		});
 		// and the chat moves out of the hero HUD's way: as Overwatch's, small text at the left above the health (while
 		// typing, just lifted, so clicks on its lines still land)
-		HudElementRegistry.replaceElement(VanillaHudElements.CHAT, vanilla -> (graphics, delta) -> {
+		HudElementRegistry.replaceElement(VanillaHudElements.CHAT, vanilla -> graphics -> {
 			boolean lift = ClientHero.heroView();
 			if (lift) {
 				graphics.pose().pushMatrix();
@@ -374,7 +374,7 @@ public class OvercraftClient implements ClientModInitializer {
 					graphics.pose().translate(0, -HeroHud.chatLift(graphics.guiWidth(), graphics.guiHeight()));
 				}
 			}
-			vanilla.extractRenderState(graphics, delta);
+			vanilla.extractRenderState(graphics);
 			if (lift) {
 				graphics.pose().popMatrix();
 			}
@@ -466,9 +466,9 @@ public class OvercraftClient implements ClientModInitializer {
 	}
 
 	private static HudElement hiddenInHeroMode(HudElement vanilla) {
-		return (graphics, delta) -> {
+		return graphics -> {
 			if (!ClientHero.heroView()) {
-				vanilla.extractRenderState(graphics, delta);
+				vanilla.extractRenderState(graphics);
 			}
 		};
 	}

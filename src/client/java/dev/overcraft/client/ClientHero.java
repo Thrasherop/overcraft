@@ -509,8 +509,8 @@ public final class ClientHero {
 		int tier = sync.perkReady();
 		boolean open = tier > 0 && HeroControls.get(Action.PERK_MENU).isDown() && hero() != null;
 		// the physical buttons, or a hero key bound to them being held (what the dev harness presses)
-		boolean left = mc.mouseHandler.isLeftPressed() || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_LEFT);
-		boolean right = mc.mouseHandler.isRightPressed() || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_RIGHT);
+		boolean left = HeroControls.leftPressed || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_LEFT);
+		boolean right = HeroControls.rightPressed || HeroControls.mouseButtonHeld(InputConstants.MOUSE_BUTTON_RIGHT);
 		if (open && perkMenu && mc.level != null && net.minecraft.util.Util.getMillis() - perkPickedAt > 500) {
 			// a press, not a button already held when the menu came up; or a click that came and went between two ticks (a
 			// quick click picked nothing: found playing 2026-11-17, a 20 ms click with the menu up)

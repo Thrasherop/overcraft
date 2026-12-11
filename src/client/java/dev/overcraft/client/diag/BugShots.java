@@ -23,7 +23,6 @@ import javax.imageio.ImageWriter;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -167,7 +166,7 @@ final class BugShots {
 				small.close();
 				return;
 			}
-			mc.getTextureManager().register(shot.thumb, new DynamicTexture(() -> "Bug report screenshot " + nextThumb++, small));
+			dev.overcraft.client.model.HeroTexture.registerSharp(shot.thumb, small);
 			SHOTS.add(shot);
 			SHOTS.sort(Comparator.comparing((Shot s) -> s.file != null).thenComparing(s -> -s.taken));
 			trim(mc);

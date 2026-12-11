@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -83,12 +83,12 @@ public final class BugReportScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			BugShots.Shot shot = shot();
 			if (shot == null) {
 				return;
 			}
-			graphics.blit(RenderPipelines.GUI_TEXTURED, shot.thumb, getX(), getY(), 0, 0, TILE_W, TILE_H, 1, 1, 1, 1);
+			graphics.blit(GuiPipeline.TEXTURED, shot.thumb, getX(), getY(), 0, 0, TILE_W, TILE_H, 1, 1, 1, 1);
 			String when = shot.file == null ? "now" : ago(System.currentTimeMillis() - shot.taken);
 			graphics.fill(getX(), getY() + TILE_H - 10, getX() + font.width(when) + 4, getY() + TILE_H, 0xA0000000);
 			graphics.text(font, when, getX() + 2, getY() + TILE_H - 9, 0xFFFFFFFF);
@@ -97,7 +97,7 @@ public final class BugReportScreen extends Screen {
 				graphics.outline(getX(), getY(), TILE_W, TILE_H, PICKED);
 				graphics.fill(getX() + TILE_W - 11, getY(), getX() + TILE_W, getY() + 11, PICKED);
 				graphics.text(font, String.valueOf(shot.picked), getX() + TILE_W - 8, getY() + 2, BLACK, false);
-			} else if (isHoveredOrFocused()) {
+			} else if (isHighlighted()) {
 				graphics.outline(getX(), getY(), TILE_W, TILE_H, 0xFFFFFFFF);
 			}
 		}
@@ -175,8 +175,8 @@ public final class BugReportScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.text(font, HEADING, left() + 35, 18, BLACK, false);
 		graphics.text(font, "Your game's log is", left() + 35, 144, GREY, false);
 		graphics.text(font, "sent with this.", left() + 35, 153, GREY, false);
@@ -191,8 +191,8 @@ public final class BugReportScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, BookViewScreen.BOOK_LOCATION, left(), 2, 0, 0, PAGE, PAGE, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.blit(GuiPipeline.TEXTURED, BookViewScreen.BOOK_LOCATION, left(), 2, 0, 0, PAGE, PAGE, 256, 256);
 	}
 }

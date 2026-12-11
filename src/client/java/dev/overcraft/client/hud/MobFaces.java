@@ -1,7 +1,7 @@
 package dev.overcraft.client.hud;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -66,7 +66,7 @@ public final class MobFaces {
 		g.pose().pushMatrix();
 		g.pose().translate(x + (w - fw) / 2, y + (h - fh) / 2);
 		g.pose().scale(scale, scale);
-		g.blit(RenderPipelines.GUI_TEXTURED, face.texture(), 0, 0, face.u(), face.v(), face.w(), face.h(), face.w(), face.h(),
+		g.blit(GuiPipeline.TEXTURED, face.texture(), 0, 0, face.u(), face.v(), face.w(), face.h(), face.w(), face.h(),
 			face.texW(), face.texH(), tint);
 		g.pose().popMatrix();
 	}

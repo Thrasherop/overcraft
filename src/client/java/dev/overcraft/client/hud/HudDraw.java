@@ -1,7 +1,7 @@
 package dev.overcraft.client.hud;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -66,12 +66,12 @@ public final class HudDraw {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(w / texW, h / texH);
-		g.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0, 0, 0, texW, solidRows, texW, solidRows, texW, texH, 0xFF000000 | rgb);
+		g.blit(GuiPipeline.TEXTURED, texture, 0, 0, 0, 0, texW, solidRows, texW, solidRows, texW, texH, 0xFF000000 | rgb);
 		for (int i = 0; i < slices; i++) {
 			int top = solidRows + (texH - solidRows) * i / slices;
 			int bottom = solidRows + (texH - solidRows) * (i + 1) / slices;
 			int alpha = Math.round(255 * (1 - (i + 0.5f) / slices));
-			g.blit(RenderPipelines.GUI_TEXTURED, texture, 0, top, 0, top, texW, bottom - top, texW, bottom - top, texW, texH,
+			g.blit(GuiPipeline.TEXTURED, texture, 0, top, 0, top, texW, bottom - top, texW, bottom - top, texW, texH,
 				alpha << 24 | rgb);
 		}
 		g.pose().popMatrix();
@@ -82,7 +82,7 @@ public final class HudDraw {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(w / 256, h / 256);
-		g.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0, 0, 0, 256, 256, 256, 256, color);
+		g.blit(GuiPipeline.TEXTURED, texture, 0, 0, 0, 0, 256, 256, 256, 256, color);
 		g.pose().popMatrix();
 	}
 }

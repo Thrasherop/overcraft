@@ -3,7 +3,7 @@ package dev.overcraft.client.effect;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.overcraft.client.effect.EffectArt.Palette;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -559,7 +559,7 @@ public final class Fx {
 
 	// ---- per frame ----
 
-	public static void render(LevelRenderContext context) {
+	public static void render(LevelSubmitContext context) {
 		Minecraft mc = Minecraft.getInstance();
 		JetpackCatFx.ropes();
 		if (mc.level == null || (PARTICLES.isEmpty() && TRAILS.isEmpty())) {
@@ -632,7 +632,7 @@ public final class Fx {
 	 * the translucent terrain, one behind stained glass, ice or water fails its depth test and vanishes, where drawn
 	 * before it the glass tints it as it should (Brigitte's barrier through a window: found in the 0.3.29 release play).
 	 */
-	private static void afterTerrain(LevelRenderContext context, PoseStack poseStack, RenderType type,
+	private static void afterTerrain(LevelSubmitContext context, PoseStack poseStack, RenderType type,
 									 net.minecraft.client.renderer.SubmitNodeCollector.CustomGeometryRenderer geometry) {
 		if (context.submitNodeCollector() instanceof net.minecraft.client.renderer.SubmitNodeStorage storage) {
 			storage.order(0).afterTerrain.submit(

@@ -32,7 +32,7 @@ public final class PotgMusic {
 			return;
 		}
 		stop();
-		music = SimpleSoundInstance.forUI(event, 1);
+		music = dev.overcraft.client.UiSound.of(event, 1);
 		mc.getSoundManager().play(music);
 	}
 
