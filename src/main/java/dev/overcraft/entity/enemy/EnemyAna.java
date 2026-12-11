@@ -66,6 +66,8 @@ public class EnemyAna extends EnemyHeroEntity {
 	private static final double SLEEP_PLAIN_PLAYER = 2;
 
 	private int ammo = RIFLE_AMMO;
+	/** Whose turn it is: a hurt monster's, or her target's. */
+	private boolean healNext = true;
 	private int reload = -1;
 	private int wait;
 	/** Ticks into her Sleep Dart's cast (-1: none). */
@@ -190,7 +192,8 @@ public class EnemyAna extends EnemyHeroEntity {
 			play(level, "sleep.cast", getEyePosition(), 100);
 			return;
 		}
-		boolean heal = friend != null && getSensing().hasLineOfSight(friend);
+		// (a hurt monster and her target in turn, or with one always hurt she'd never shoot: ours)
+		boolean heal = friend != null && (healNext || !sees || Sleep.asleep(target)) && getSensing().hasLineOfSight(friend);
 		if (heal) {
 			lookAt(friend, 90, 90);
 			getLookControl().setLookAt(friend, 90, 90);
@@ -199,6 +202,7 @@ public class EnemyAna extends EnemyHeroEntity {
 			return;
 		}
 		shoot(level, heal ? friend : target, heal);
+		healNext = !heal;
 		wait = Ow.ticks(RIFLE_RECOVERY) + (heal ? 0 : pause());
 		if (--ammo <= 0) {
 			reload = 0;

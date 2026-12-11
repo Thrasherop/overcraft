@@ -72,6 +72,8 @@ public class EnemyJuno extends EnemyHeroEntity {
 	private static final Blow TORPEDO_BLOW = Blow.ability("pulsar_torpedoes");
 
 	private int ammo = MEDIBLASTER_AMMO;
+	/** Whose turn it is: a hurt monster's, or her target's. */
+	private boolean healNext = true;
 	private int reload = -1;
 	private int shotWait;
 	/** Rounds left in this volley, how many are due (a part of one carried over), and who it's for when it heals (null: her target). */
@@ -190,9 +192,15 @@ public class EnemyJuno extends EnemyHeroEntity {
 			return;
 		}
 		LivingEntity friend = hurtFriend(level, FALLOFF_START);
-		if (friend == null && (!sees || distance > FALLOFF_END)) {
+		boolean mayShoot = sees && distance <= FALLOFF_END;
+		if (friend == null && !mayShoot) {
 			return;
 		}
+		if (!healNext && mayShoot) {
+			// (a hurt monster and her target in turn, or with one always hurt she'd never shoot: ours)
+			friend = null;
+		}
+		healNext = friend == null;
 		volleyFriend = friend;
 		volley = VOLLEY;
 		// the first round at once

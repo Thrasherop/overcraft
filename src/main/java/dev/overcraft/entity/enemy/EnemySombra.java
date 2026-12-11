@@ -1,16 +1,12 @@
 package dev.overcraft.entity.enemy;
 
 import dev.overcraft.Ow;
-import dev.overcraft.hero.Barriers;
 import dev.overcraft.hero.Blow;
 import dev.overcraft.hero.Combat;
 import dev.overcraft.hero.Effects;
 import dev.overcraft.hero.Headshot;
 import dev.overcraft.hero.Hero;
-import dev.overcraft.hero.HeroManager;
 import dev.overcraft.hero.Rays;
-import dev.overcraft.hero.Sleep;
-import dev.overcraft.sombra.Hack;
 import dev.overcraft.sombra.Sombra;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -18,7 +14,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
@@ -28,10 +23,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-import static dev.overcraft.sombra.SombraStats.HACK_SILENCE;
-import static dev.overcraft.sombra.SombraStats.HOTFIX_CAST;
-import static dev.overcraft.sombra.SombraStats.HOTFIX_RANGE;
-import static dev.overcraft.sombra.SombraStats.HOTFIX_RECOVERY;
 import static dev.overcraft.sombra.SombraStats.PISTOL_AMMO;
 import static dev.overcraft.sombra.SombraStats.PISTOL_CRIT;
 import static dev.overcraft.sombra.SombraStats.PISTOL_DAMAGE;
@@ -50,8 +41,9 @@ import static dev.overcraft.sombra.SombraStats.TRANSLOCATOR_COOLDOWN;
 /**
  * Enemy Sombra (#202): Machine Pistol bursts (hitscan, 20 shots a second, 6.5 each with her falloff, x2 on the head, her spread
  * growing over the burst: SombraStats), then a pause. Badly hurt, she gets away once a cooldown with Translocator: gone to a safe
- * spot up to 10 m off, with no beacon to see fly. A hack on a player in hero mode: her 0.5 s channel in sight, then 3 s with no
- * abilities; hitting her during the channel breaks it. No stealth, no EMP. (No Virus: the mod's Sombra hasn't got one.)
+ * spot up to 10 m off, with no beacon to see fly.
+ * No stealth, no EMP. No Virus and no Hack: the
+ * mod's Sombra has neither (hers hacks only with EMP).
  */
 public class EnemySombra extends EnemyHeroEntity {
 	/** What she or he keeps from a target, m (ours). */
@@ -62,11 +54,6 @@ public class EnemySombra extends EnemyHeroEntity {
 	private static final double TRANSLOCATE_BELOW = 1 / 3.0;
 	/** How far Translocator takes her at most, and the least worth going, m (ours: her beacon's is 12.25; under 4 m she hasn't got away). */
 	private static final double TRANSLOCATE_MOST = 10, TRANSLOCATE_LEAST = 4;
-	/**
-	 * Seconds between her hacks, and before the first one of her life (ours: her current kit hacks a hero only with EMP, so there's no
-	 * real cooldown for it; long, so that 3 s without abilities is now and then and never in the fight's first moment).
-	 */
-	private static final double HACK_EVERY = 15, HACK_FIRST = 5;
 
 	private int ammo = PISTOL_AMMO;
 	private int burstLeft;
@@ -75,9 +62,6 @@ public class EnemySombra extends EnemyHeroEntity {
 	private int wait;
 	private int reload = -1;
 	private int translocator;
-	private int hackWait = Ow.ticks(HACK_FIRST);
-	/** Ticks into a hack's channel (-1: none). */
-	private int hacking = -1;
 
 	public EnemySombra(EntityType<? extends EnemySombra> type, Level level) {
 		super(type, level);
@@ -121,39 +105,20 @@ public class EnemySombra extends EnemyHeroEntity {
 		if (translocator > 0) {
 			translocator--;
 		}
-		if (hackWait > 0) {
-			hackWait--;
-		}
 		if (reload >= 0 && ++reload >= Ow.ticks(PISTOL_RELOAD)) {
 			reload = -1;
 			ammo = PISTOL_AMMO;
 		}
-		if (hacking >= 0 && (!isAlive() || Sleep.aiHeld(this) || Hack.silenced(this))) {
-			breakHack();
-		}
 	}
 
-	/** A new target or none: the burst and a hack's channel were the old one's. */
+	/** A new target or none: the burst was the old one's. */
 	@Override
 	protected void targetChanged() {
 		burstLeft = 0;
-		breakHack();
-	}
-
-	/** A channel cut short: the hack is spent (ours). */
-	private void breakHack() {
-		if (hacking >= 0) {
-			hacking = -1;
-			hackWait = Ow.ticks(HACK_EVERY);
-		}
 	}
 
 	@Override
 	protected void fight(ServerLevel level, LivingEntity target, double distance, boolean sees) {
-		if (hacking >= 0) {
-			hack(level, target, distance, sees);
-			return;
-		}
 		if (wait > 0) {
 			wait--;
 			return;
@@ -166,10 +131,6 @@ public class EnemySombra extends EnemyHeroEntity {
 			return;
 		}
 		if (burstLeft <= 0) {
-			if (hackWait <= 0 && distance <= HOTFIX_RANGE && hackable(target) && !Hack.silenced(this)) {
-				startHack(level, target);
-				return;
-			}
 			burstLeft = BURST;
 			burstShots = 0;
 		}
@@ -219,45 +180,11 @@ public class EnemySombra extends EnemyHeroEntity {
 			: 1 - (1 - PISTOL_FALLOFF_MIN) * (metres - PISTOL_FALLOFF_START) / (PISTOL_FALLOFF_END - PISTOL_FALLOFF_START);
 	}
 
-	// ---- the hack ----
-
-	/** Only a player in hero mode has abilities to lose, and one already hacked is left alone (ours). */
-	private static boolean hackable(LivingEntity target) {
-		return target instanceof Player player && HeroManager.inHeroPlay(player) && !Hack.silenced(player);
-	}
-
-	private void startHack(ServerLevel level, LivingEntity target) {
-		hacking = 0;
-		Combat.animate(this, "hotfix");
-		play(level, "hotfix.cast", getEyePosition(), 70);
-		play(level, "hack.channel", getEyePosition(), 50);
-		// the strands from her hand to them over the channel (the variant: her id twice, and 1 for a hack)
-		Effects.play(level, "sombra_strands", position(), Vec3.ZERO, target, getId() * 2 + 1, this);
-	}
-
-	/** A tick of the channel: out of her sight or reach it breaks; at its end they're hacked, unless a barrier stands between. */
-	private void hack(ServerLevel level, LivingEntity target, double distance, boolean sees) {
-		if (!sees || distance > HOTFIX_RANGE + 1 || !hackable(target)) {
-			breakHack();
-			return;
-		}
-		if (++hacking < Ow.ticks(HOTFIX_CAST)) {
-			return;
-		}
-		breakHack();
-		wait = Ow.ticks(HOTFIX_RECOVERY);
-		play(level, "hotfix.end", getEyePosition(), 70);
-		if (Barriers.between(level, getEyePosition(), bodyOf(target), this) == null && !dev.overcraft.brigitte.Barrier.shields(target, this)) {
-			Hack.creature(target, HACK_SILENCE, this);
-		}
-	}
-
 	// ---- Translocator ----
 
-	/** Hit: the channel breaks, and badly hurt she's gone, once a cooldown. */
+	/** Badly hurt she's gone, once a cooldown. */
 	@Override
 	protected void hurtBy(ServerLevel level, LivingEntity attacker) {
-		breakHack();
 		if (getHealth() < getMaxHealth() * TRANSLOCATE_BELOW && translocator <= 0 && !isPassenger()) {
 			translocate(level, attacker);
 		}
