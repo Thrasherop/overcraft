@@ -145,6 +145,7 @@ public final class ClientPotg {
 			ClientPlayNetworking.send(new HighlightsPayload(HighlightsPayload.DONE, ""));
 		}
 		PotgCard.hide();
+		dev.overcraft.client.model.HeroModels.holdFirstPerson(null);
 		PotgMusic.stop();
 		mc.getSoundManager().stop();
 		mc.gui.toastManager().clear();
@@ -187,5 +188,6 @@ public final class ClientPotg {
 		endedAt = 0;
 		PotgMusic.stop();
 		PotgCard.hide();
+		dev.overcraft.client.model.HeroModels.holdFirstPerson(null);
 	}
 }

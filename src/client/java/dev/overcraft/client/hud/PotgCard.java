@@ -137,6 +137,9 @@ public final class PotgCard {
 		if (hideGuiBefore == null) {
 			hideGuiBefore = mc.gui.hud.isHidden();
 		}
+		// the scorer's first-person arms, read while the intro plays: the play opens in their eyes
+		Hero scorer = Hero.byId(str(data, "hero"));
+		dev.overcraft.client.model.HeroModels.holdFirstPerson(scorer);
 		hud(true);
 	}
 

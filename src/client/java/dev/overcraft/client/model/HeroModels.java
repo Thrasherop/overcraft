@@ -131,10 +131,27 @@ public final class HeroModels {
 
 	/** The first-person model for the body this player is in (D.Va's cockpit 10354, or the pilot's arms F32B). */
 	public static @Nullable Loaded firstPerson(Hero hero, net.minecraft.world.entity.@Nullable Entity entity) {
-		if (hero == Hero.DVA && entity instanceof net.minecraft.world.entity.player.Player player && dev.overcraft.dva.Dva.pilotBody(player)) {
-			return firstPersonModel("dva_pilot_1p");
+		if (hero == Hero.DVA && entity instanceof net.minecraft.world.entity.player.Player player) {
+			boolean pilot = dev.overcraft.dva.Dva.pilotBody(player);
+			// the other body's too: she leaves the mech (and calls the next) at a moment's notice
+			firstPersonModel(pilot ? "dva_1p" : "dva_pilot_1p");
+			return firstPersonModel(pilot ? "dva_pilot_1p" : "dva_1p");
 		}
 		return firstPerson(hero);
+	}
+
+	/** The first-person models of the Play of the Game being shown: kept through it, whoever else the replay passes on its way. */
+	private static java.util.Set<String> held = java.util.Set.of();
+
+	/** Reads this hero's first-person model now (D.Va's two), to be ready when it's first drawn, and keeps it till another call; null: none. */
+	public static void holdFirstPerson(@Nullable Hero hero) {
+		held = hero == null ? java.util.Set.of() : hero == Hero.DVA ? java.util.Set.of("dva_1p", "dva_pilot_1p") : java.util.Set.of(hero.id + "_1p");
+		held.forEach(HeroModels::firstPersonModel);
+	}
+
+	/** Whether this hero's first-person model is being read right now (a second or so on a slow disk): nothing to draw yet, but it's coming. */
+	public static boolean firstPersonLoading(Hero hero) {
+		return FIRST_PERSON.pending.contains(hero.id + "_1p") || hero == Hero.DVA && FIRST_PERSON.pending.contains("dva_pilot_1p");
 	}
 
 	/** The hero's weapon when it's a model of its own (hero_models/<hero>_weapon.glb: Lúcio's Sonic Amplifier), or null. */
@@ -493,8 +510,8 @@ public final class HeroModels {
 				pool.missing.add(name);
 				return;
 			}
-			while (pool.loaded.size() >= pool.keep) {
-				release(pool, pool.loaded.keySet().iterator().next());
+			while (pool.loaded.keySet().stream().filter(n -> !held.contains(n)).count() >= pool.keep) {
+				release(pool, pool.loaded.keySet().stream().filter(n -> !held.contains(n)).findFirst().orElseThrow());
 			}
 			List<Identifier> ids = new ArrayList<>();
 			registerOne(Minecraft.getInstance().getTextureManager(), name, p, ids);

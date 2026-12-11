@@ -1165,8 +1165,17 @@ public final class HeroModelRenderer {
 	public static boolean submitFirstPerson(float partialTicks, PoseStack poseStack, SubmitNodeCollector collector, int light,
 											float swayPitch, float swayYaw) {
 		// heroView, not controls: her arms stay while she dies (Minecraft's blocky arm took their place on the death screen)
-		return (dev.overcraft.client.ClientPotg.followed() != null || ClientHero.heroView())
-			&& submitArms(partialTicks, poseStack, collector, light, swayPitch, swayYaw, null, null);
+		if (dev.overcraft.client.ClientPotg.followed() == null && !ClientHero.heroView()) {
+			return false;
+		}
+		if (submitArms(partialTicks, poseStack, collector, light, swayPitch, swayYaw, null, null)) {
+			return true;
+		}
+		// her arms are still being read: an empty view meanwhile, not Minecraft's bare arm (it showed for up to a second as a Play of
+		// the Game's play began)
+		net.minecraft.client.player.AbstractClientPlayer player = viewed();
+		Hero hero = player == null ? null : viewedHero(player);
+		return hero != null && HeroModels.firstPersonLoading(hero);
 	}
 
 	/** Whose first person is drawn: a Play of the Game's scorer while the replay follows them (#155), else this player. */
