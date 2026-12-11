@@ -41,7 +41,9 @@ spread bullets' lines and the projectiles themselves stay the server's.
 - **A held button is the server's to time.** Counting the gun's rate here alone, the two drifted: after a hitch the client ran 0.4 s ahead for the
   rest of the magazine. Now each copy's lateness against the ping (measured on presses) moves the next shot.
 - Fire held through a roll, a grenade, a melee, a reload and an ultimate, six heroes: 7 of 312 shots were shown and never fired.
-- Not here: beams, the mech's cannons, melee weapons. Sojourn's Charged Shot had its own already (`ClientSojourn`).
+- D.Va's Fusion Cannons too since 0.3.152: held 2.5 s, 16 to 17 volleys shown, none refused or missed, 129 ms early at 100 ms of lag. Their sound
+  and tracers (the `dva_fusion` effect) are shown; Precision Fusion's faster rate and narrowing spread stay the server's.
+- Not here: beams, melee weapons. Sojourn's Charged Shot had its own already (`ClientSojourn`).
 
 Not tried: two people over a real network. The added lag holds back only the shooter's own messages, not everyone's places on the way in
 (a ping there adds to the gap the shooter's view covers, up to 6 m).

@@ -67,6 +67,8 @@ public final class ClientShots {
 	private static long nextAt, blockedUntil, roundTrip, lastGap;
 	/** Let go since the last shot: the next is a burst's first (Tracer, Sojourn, Lifeweaver). */
 	private static boolean first = true;
+	/** Which cannon the next volley shown leaves (the server alternates its own: FusionCannons.volley). */
+	private static boolean fusionSide;
 
 	/** For the dev harness: shots shown here, those the server fired, those it didn't, those it fired unshown. */
 	public static int shown, answered, refused, unshown;
@@ -387,7 +389,20 @@ public final class ClientShots {
 					"sound:sojourn.railgun.fire_first", "sound:sojourn.railgun.fire");
 			}
 			case DVA -> {
-				return !left || !loaded || (mode & dev.overcraft.dva.Dva.FORM_BITS) != dev.overcraft.dva.Dva.PILOT ? null
+				int form = mode & dev.overcraft.dva.Dva.FORM_BITS;
+				if (form == dev.overcraft.dva.Dva.MECH) {
+					// the Fusion Cannons (FusionCannons.tick): no ammo; not under Defense Matrix; Precision Fusion's rate and narrowing spread are the server's
+					if (!left || (mode & (dev.overcraft.dva.Dva.MODE_MATRIX | dev.overcraft.dva.Dva.MODE_PRECISION)) != 0) {
+						return null;
+					}
+					fusionSide = !fusionSide;
+					Vec3 eye = me.getEyePosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+					return shot(null, 20 * dev.overcraft.dva.DvaStats.FUSION_INTERVAL, List.of(first ? "dva.fusion.fire_first" : "dva.fusion.fire"), List.of(),
+						List.of(effect("dva_fusion", eye, me.getViewVector(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)), me.getId(),
+							(int) Math.round(dev.overcraft.dva.DvaStats.FUSION_SPREAD * 100) * 2 + (fusionSide ? 1 : 0))),
+						"sound:dva.fusion.fire_first", "sound:dva.fusion.fire");
+				}
+				return !left || !loaded || form != dev.overcraft.dva.Dva.PILOT ? null
 					: shot("fire", 20 / dev.overcraft.dva.DvaStats.LIGHT_GUN_RATE, List.of(), List.of("dva.gun.fire"), List.of());
 			}
 			case KIRIKO -> {
