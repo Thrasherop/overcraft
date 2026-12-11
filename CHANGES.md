@@ -4,14 +4,14 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
-## Not in a build yet
+## 2026-12-11: 0.3.149
 
 - The Highlights list says where a play happened, not where you were when it was scored (a fight in the Overworld, then the End's portal, said THE END; #205).
 - The Highlights key isn't shown on the hero's Controls page until the list opens.
 - Play of the Game and highlights open in the hero's own arms. For up to a second or two the play showed Minecraft's bare arm, while the hero's were still loading;
   they're now loaded during the intro, and no hero's view shows that arm while loading.
-- The first replay of a session opens without stopping the server: its code is read from the disk while the card is up. The dragon's Play of the Game had held
-  everyone on a white screen for up to 4 s longer than it should, on a slow disk.
+- The first replay of a session opens without stopping the server: its code is read from the disk while the card is up. On a slow disk the server had stopped for
+  up to 4 s there, behind a white screen. In a freshly started game the play is now on screen 1.4 s after the cut to white, and 0.8 to 1.0 s after it later on.
 - With Improved Transparency on (Video Settings), heroes' shadows are the same soft grey as without it. They were nearly black.
 
 ## 2026-12-11: 0.3.148

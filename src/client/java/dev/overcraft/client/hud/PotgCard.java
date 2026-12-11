@@ -281,6 +281,8 @@ public final class PotgCard {
 			boolean started = levelChanged > whiteAt - 1000;
 			if (now >= ready && (started || now > whiteAt + WHITE_MAX * 1000)) {
 				fadeFromWhiteAt = now;
+				dev.overcraft.Overcraft.LOG.info("[POTG] the play on screen {} ms after the cut to white (its world came at {} ms, its loading screen left at {} ms)",
+					now - whiteAt, levelChanged - whiteAt, lastLoading - whiteAt);
 			}
 		}
 		float white = 1;
