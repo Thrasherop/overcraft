@@ -827,6 +827,7 @@ public final class HeroManager {
 			HeroKit kit = kit(state.hero);
 			boolean controls = controls(player);
 			HeroHunger.tick(player, state);
+			HeroBoxes.run(player);
 			if (heroMode(player) && !dev.overcraft.diag.ServerDiag.devFloatFixOff) {
 				// a hero hovers, glides, flies, hangs frozen or asleep in open air for longer than Minecraft's 4 s: a server
 				// without allow-flight kicked them for "floating too long" (#188, ten kicks in the 2026-12-01 speedrun).

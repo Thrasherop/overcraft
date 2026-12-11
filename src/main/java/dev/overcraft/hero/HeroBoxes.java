@@ -37,6 +37,7 @@ public final class HeroBoxes {
 
 	/** Ours: faster than this along the ground (m a tick) is the run, as drawn. */
 	private static final double RUNNING = 0.05;
+	private static final int RUN_KEPT = 3;
 
 	/** One stance: the body's boxes and the head's, in the model's frame (metres, feet at 0, x to the hero's left, z ahead). */
 	public record Shape(List<AABB> body, @Nullable AABB head) {
@@ -94,15 +95,40 @@ public final class HeroBoxes {
 			return null;
 		}
 		Shape stand = stances.get("stand");
-		Vec3 moved = living instanceof Player p ? p.getKnownMovement() : living.position().subtract(living.xo, living.yo, living.zo);
-		boolean running = moved.horizontalDistance() > RUNNING;
+		Vec3 moved = run(living);
 		if (pose == Pose.CROUCHING) {
 			return stances.getOrDefault("crouch", stand);
 		}
 		if (!living.onGround() && stances.containsKey("air")) {
 			return stances.get("air");
 		}
-		return running ? stances.getOrDefault("run", stand) : stand;
+		if (moved == null) {
+			return stand;
+		}
+		// the run leans its own way ahead, back and to each side
+		Vec3 way = turn(moved, -living.getYHeadRot());
+		String run = Math.abs(way.z) >= Math.abs(way.x) ? way.z > 0 ? "ahead" : "back" : way.x > 0 ? "left" : "right";
+		return stances.getOrDefault(run, stand);
+	}
+
+	private record Ran(Vec3 step, int tick) {
+	}
+
+	private static final Map<LivingEntity, Ran> RAN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+	/**
+	 * This tick's run, or null: standing. Called each tick for players too (HeroManager.tick). The server knows a player's step by their
+	 * packets, and one that comes a tick late reads as standing still: their body snapped upright and back, Ana's head 0.4 m (found
+	 * 2026-12-11), so a run lasts RUN_KEPT ticks past its last step.
+	 */
+	static @Nullable Vec3 run(LivingEntity e) {
+		Vec3 moved = e instanceof net.minecraft.server.level.ServerPlayer p ? p.getKnownMovement() : e.position().subtract(e.xo, e.yo, e.zo);
+		if (moved.horizontalDistance() > RUNNING) {
+			RAN.put(e, new Ran(moved, e.tickCount));
+			return moved;
+		}
+		Ran last = RAN.get(e);
+		return last != null && e.tickCount - last.tick >= 0 && e.tickCount - last.tick <= RUN_KEPT ? last.step : null;
 	}
 
 	private static @Nullable String model(LivingEntity e) {
@@ -146,7 +172,7 @@ public final class HeroBoxes {
 	}
 
 	/** Ahead (0, 0, 1) goes to (-sin, 0, cos), Minecraft's yaw; the hero's left (1, 0, 0) to (cos, 0, sin). */
-	static Vec3 turn(Vec3 p, float yaw) {
+	public static Vec3 turn(Vec3 p, float yaw) {
 		double r = Math.toRadians(yaw), cos = Math.cos(r), sin = Math.sin(r);
 		return new Vec3(p.x * cos - p.z * sin, p.y, p.x * sin + p.z * cos);
 	}

@@ -55,6 +55,34 @@ final class DevPvp {
 			}
 			case "aim" -> aiming = a[1].equals("on");
 			case "interval" -> dev.overcraft.diag.ServerDiag.devPlayerInterval = Integer.parseInt(a[1]);
+			// "poses start", then "poses <file>": what every hero in view is drawn as, 25 times a second (tools/hero_boxes.py)
+			case "poses" -> {
+				if (a[1].equals("start")) {
+					POSES.clear();
+					LAST_POSE.clear();
+					dev.overcraft.client.model.HeroModelRenderer.DEV_POSES = DevPvp::posed;
+				} else {
+					dev.overcraft.client.model.HeroModelRenderer.DEV_POSES = null;
+					try (var file = new java.io.DataOutputStream(new java.io.BufferedOutputStream(Files.newOutputStream(Path.of(a[1]))))) {
+						for (Posed p : POSES) {
+							file.writeUTF(p.model);
+							file.writeFloat(p.scale);
+							file.writeInt(p.skin.length);
+							for (float f : p.skin) {
+								file.writeFloat(f);
+							}
+						}
+					}
+					out.addProperty("poses", POSES.size());
+					POSES.clear();
+				}
+			}
+			// "all <stand|ahead|back|left|right|crouch|air> [m/s]": every bot named B_... at once, each along its own facing
+			case "all" -> {
+				allSpeed = a.length > 2 ? Double.parseDouble(a[2]) : 5.5;
+				allTick = 0;
+				all = a[1];
+			}
 			case "start" -> {
 				LINES.clear();
 				t0 = System.nanoTime();
@@ -70,6 +98,59 @@ final class DevPvp {
 		out.addProperty("ok", true);
 	}
 
+	private record Posed(String model, float scale, float[] skin) {
+	}
+
+	private static final List<Posed> POSES = new java.util.ArrayList<>();
+	private static final java.util.Map<Integer, Float> LAST_POSE = new java.util.HashMap<>();
+	private static volatile String all = "";
+	private static volatile double allSpeed;
+	private static int allTick;
+
+	private static void posed(dev.overcraft.client.model.HeroModelRenderer.DevPose pose) {
+		if (!(pose.entity() instanceof Player p) || p == Minecraft.getInstance().player || pose.now() - LAST_POSE.getOrDefault(p.getId(), -1F) < 0.04) {
+			return;
+		}
+		LAST_POSE.put(p.getId(), pose.now());
+		String hero = p.getAttached(HeroManager.HERO);
+		float[] skin = new float[pose.skin().length * 16];
+		for (int i = 0; i < pose.skin().length; i++) {
+			pose.skin()[i].get(skin, i * 16);
+		}
+		POSES.add(new Posed(dev.overcraft.dva.Dva.pilotBody(p) ? "dva_pilot" : hero, pose.scale(), skin));
+	}
+
+	private static void moveAll(net.minecraft.server.MinecraftServer server) {
+		if (all.isEmpty()) {
+			return;
+		}
+		allTick++;
+		for (ServerPlayer b : server.getPlayerList().getPlayers()) {
+			if (!b.getGameProfile().name().startsWith("B_")) {
+				continue;
+			}
+			b.setShiftKeyDown(all.equals("crouch"));
+			double yaw = Math.toRadians(b.getYHeadRot() + switch (all) {
+				case "back" -> 180;
+				case "left" -> -90;
+				case "right" -> 90;
+				default -> 0;
+			});
+			boolean moves = List.of("ahead", "back", "left", "right").contains(all);
+			Vec3 step = moves ? new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)).scale(allSpeed / 20) : Vec3.ZERO;
+			double y = b.getY();
+			if (all.equals("air")) {
+				// a jump over and over, a metre off the ground so it never lands
+				double t = (allTick % 16) / 20.0;
+				y = -59 + Math.max(0, 7.0 * t - 8.75 * t * t);
+				b.setDeltaMovement(Vec3.ZERO);
+			}
+			b.snapTo(b.getX() + step.x, y, b.getZ() + step.z, b.getYRot(), b.getXRot());
+			b.setKnownMovement(step);
+			b.setOnGround(!all.equals("air"));
+		}
+	}
+
 	private static void log(String format, Object... args) {
 		if (recording) {
 			LINES.add(String.format(Locale.ROOT, "%.3f ", (System.nanoTime() - t0) / 1e6) + String.format(Locale.ROOT, format, args));
@@ -83,6 +164,7 @@ final class DevPvp {
 		hooked = true;
 		// moved before the level ticks, as a client's move packets are handled
 		ServerTickEvents.START_SERVER_TICK.register(server -> {
+			moveAll(server);
 			ServerPlayer b = server.getPlayerList().getPlayerByName(bot);
 			if (b == null) {
 				return;
@@ -101,6 +183,7 @@ final class DevPvp {
 				dir = Math.signum(homeX - b.getX());
 			}
 			b.snapTo(b.getX() + dir * speed / 20, b.getY(), b.getZ(), b.getYRot(), b.getXRot());
+			b.setKnownMovement(new Vec3(dir * speed / 20, 0, 0));
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			ServerPlayer b = server.getPlayerList().getPlayerByName(bot);

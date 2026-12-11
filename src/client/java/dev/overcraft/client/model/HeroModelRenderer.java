@@ -222,6 +222,9 @@ public final class HeroModelRenderer {
 				previewing ? 0 : DEV_AIM != null && entity == Minecraft.getInstance().player ? DEV_AIM[0] : state.xRot);
 		}
 		Timing.pose += System.nanoTime() - t0;
+		if (DEV_POSES != null && !previewing) {
+			DEV_POSES.accept(new DevPose(entity, skin, state.scale, now));
+		}
 		// her weapons in an emote: as its GeoSetFlags hide them (the data); where the data has none, an emote with props
 		// of its own puts them away (a donut in the hand that held the ofuda)
 		Set<Integer> hidden = hiddenProps(loaded.model(), animator.action());
@@ -1781,6 +1784,12 @@ public final class HeroModelRenderer {
 
 	/** Whether the piece screens drawn now show their other face (Juno's gun: this Juno aims at an enemy). */
 	private static boolean altGlow;
+
+	/** Dev only (DevPvp "poses"): each hero's skin matrices as drawn, in the model's space, for tools/hero_boxes.py. */
+	public record DevPose(LivingEntity entity, Matrix4f[] skin, float scale, float now) {
+	}
+
+	public static java.util.function.@Nullable Consumer<DevPose> DEV_POSES;
 
 	/** Dev only (DevServer "aimpose"): the local player's model aims this pitch and is turned this far, the camera left level. */
 	public static float @Nullable [] DEV_AIM;

@@ -1,32 +1,48 @@
 """Each hero's body as shots see it, from their own model (owner, 2026-12-10: "The hitbox should be based on the actual hero model, right?").
 
-    py tools/hero_boxes.py <hero_models folder> [hero,hero,...]     writes src/main/resources/overcraft/hero_boxes.json
+    py tools/hero_boxes.py <hero_models folder> <poses folder>     writes src/main/resources/overcraft/hero_boxes.json
 
-Poses each model with its own stand, run and crouch clips (the local pack's, never committed: only these measurements are), cuts the
-body into slices SLICE m tall, and keeps for each the box the body fills, seen from the front and from the side: what's there at least
-SHARE of the clip, less the thinnest TRIM at each edge (a strand of hair, a ribbon, a finger). The head is what its head bone carries,
-trimmed the same. Metres, feet at 0, x to the hero's left, z ahead. dev.overcraft.hero.HeroBoxes reads it.
+The poses are the ones the game really draws, recorded in a dev client (DevPvp: "pvp poses start", "pvp poses <stance>.bin", with a bot
+of every hero doing the same thing, "pvp all <stance>"). Not the model's clips on their own: the aim and the hips' turn are laid over
+them, and Ana's plain idle clip stands the other way round from how she's drawn (found 2026-12-11, looking at the boxes with F3+B).
+Cuts the body into slices SLICE m tall, and keeps for each the box the body fills, seen from the front and from the side: what's there at
+least SHARE of the time, less the thinnest TRIM at each edge (a strand of hair, a ribbon, a finger). The head is what its head bone
+carries, trimmed the same. Metres, feet at 0, x to the hero's left, z ahead. dev.overcraft.hero.HeroBoxes reads it. The models and the
+recorded poses are never committed: only these measurements are.
 """
+import struct
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from hero_silhouette import Glb, pose, GRID  # noqa: E402
+from hero_silhouette import Glb, GRID  # noqa: E402
 
 SLICE, SHARE, TRIM = 0.2, 0.3, 0.04
 HEAD_PAD = 0.05  # ours: the head bone carries the face and skull; its hair, ears or hat are other bones
-TIMES = (0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95)
+SAMPLES = 16  # of each recording, evenly apart
 HALF = 60  # cells each way: 1.2 m
 
 
-def skinned(g, world):
-    """Every triangle's corners, and how much of each corner the head bone carries."""
-    skin = g.j["skins"][0]
-    inv = g.acc(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
-    jm = np.stack([world[n] @ inv[k] for k, n in enumerate(skin["joints"])])
+def recorded(path):
+    """{model: [(scale, its joints' matrices)]}, as DevPvp writes them."""
+    b, at, out = path.read_bytes(), 0, {}
+    while at < len(b):
+        n = struct.unpack(">H", b[at:at + 2])[0]
+        name = b[at + 2:at + 2 + n].decode()
+        scale, count = struct.unpack(">fi", b[at + 2 + n:at + 10 + n])
+        at += 10 + n
+        m = np.frombuffer(b, ">f4", count, at).reshape(-1, 4, 4).transpose(0, 2, 1).astype(float)
+        at += 4 * count
+        out.setdefault(name, []).append((scale, m))
+    return out
+
+
+def skinned(g, scale, jm):
+    """Every triangle's corners, and the bone that carries the most of each."""
     out, bones = [], []
     for m in g.j["meshes"]:
         for p in m["primitives"]:
@@ -36,7 +52,7 @@ def skinned(g, world):
             w = w / np.maximum(w.sum(1, keepdims=True), 1e-9)
             at = np.einsum("vk,vkij,vj->vi", w, jm[j], v)[:, :3]
             i = g.acc(p["indices"])[:, 0].astype(int)
-            out.append(at[i].reshape(-1, 3, 3))
+            out.append(at[i].reshape(-1, 3, 3) * scale)
             bones.append(j[np.arange(len(j)), w.argmax(1)][i].reshape(-1, 3)[:, 0])
     return np.concatenate(out), np.concatenate(bones)
 
@@ -73,16 +89,18 @@ def span(part):
     return (lo - HALF) * GRID, (hi + 1 - HALF) * GRID
 
 
-def measure(g, anim, headbones):
-    front, side, hf, hs = [], [], [], []
-    for at in TIMES:
-        tris, bone = skinned(g, pose(g, anim, at))
+def measure(g, poses, headbones):
+    front, side, heads = [], [], []
+    for k in np.unique(np.linspace(0, len(poses) - 1, SAMPLES).astype(int)):
+        tris, bone = skinned(g, *poses[k])
         p = points(tris)
         front.append(picture(p, 0))
         side.append(picture(p, 2))
         h = points(tris[np.isin(bone, headbones)])
-        hf.append(picture(h, 0))
-        hs.append(picture(h, 2))
+        a, b = picture(h, 0), picture(h, 2)
+        up = np.cumsum(a.sum(1)) / max(1, a.sum())
+        if span(a) and span(b):
+            heads.append([span(a)[0], int(np.searchsorted(up, TRIM)) * GRID, span(b)[0], span(a)[1], (int(np.searchsorted(up, 1 - TRIM)) + 1) * GRID, span(b)[1]])
     keep = lambda pics: np.mean(pics, 0) >= SHARE
     f, s = keep(front), keep(side)
     rows = np.where((f.sum(1) >= 3) & (s.sum(1) >= 3))[0]
@@ -93,12 +111,8 @@ def measure(g, anim, headbones):
         x, z = span(f[r:r + cells]), span(s[r:r + cells])
         if x and z:
             boxes.append([x[0], r * GRID, z[0], x[1], min((r + cells) * GRID, top), z[1]])
-    a, b = keep(hf), keep(hs)
-    if not a.any() or not b.any():
-        a, b = hf[0], hs[0]  # a head that never keeps still: the clip's start
-    up = np.cumsum(a.sum(1)) / a.sum()
-    x, z = span(a), span(b)
-    head = [x[0] - HEAD_PAD, int(np.searchsorted(up, TRIM)) * GRID - HEAD_PAD, z[0] - HEAD_PAD, x[1] + HEAD_PAD, (int(np.searchsorted(up, 1 - TRIM)) + 1) * GRID + HEAD_PAD, z[1] + HEAD_PAD]
+    # (the middle of where it was, not the whole of it: a head that travels 40 cm in a jump is still a head's size)
+    head = np.median(heads, 0) + np.array([-1, -1, -1, 1, 1, 1]) * HEAD_PAD
     share = lambda pic, k: sum(pic[round(b[1] / GRID):round(b[4] / GRID), round(b[k] / GRID) + HALF:round(b[k + 3] / GRID) + HALF].sum() for b in boxes)
     area = lambda k: sum((b[4] - b[1]) * (b[k + 3] - b[k]) for b in boxes) / GRID ** 2
     fits = [1 - share(f, 0) / f.sum(), 1 - share(s, 2) / s.sum(), 1 - share(f, 0) / area(0), 1 - share(s, 2) / area(2)]
@@ -106,37 +120,31 @@ def measure(g, anim, headbones):
     return {"body": [r(b) for b in boxes], "head": r(head)}, fits, top
 
 
-# the clips each stance is drawn with (HeroAnimator), the first a model has; a stance with none is the stand's
-STANCES = {
-    "stand": ["idle"],
-    "run": ["run", "skate_forward", "skate", "walk", "fly_forward"],
-    "crouch": ["crouch_idle", "crouch", "crouch_walk", "crouch_tree"],
-    "air": ["fall", "jump_apex", "jump", "jump_forward"],
-}
+STANCES = ("stand", "ahead", "back", "left", "right", "crouch", "air")
+
+
+def one(job):
+    path, hero, stance, frames = job
+    g = Glb(path)
+    head = [k for k, n in enumerate(g.j["skins"][0]["joints"]) if g.j["nodes"][n].get("name") == "Head"]
+    shape, fits, top = measure(g, frames, head)
+    h = shape["head"]
+    if hero == "dva":
+        del shape["head"]  # the pilot's, inside the mech: its crits keep their own rule (Headshot)
+    return hero, stance, shape, (f"{hero:12s} {stance:6s} {len(frames):3d} top {top:.2f}  outside: front {fits[0]:4.0%} side {fits[1]:4.0%}  empty: {fits[2]:4.0%} {fits[3]:4.0%}"
+                                 f"  head {h[3] - h[0]:.2f} x {h[4] - h[1]:.2f} x {h[5] - h[2]:.2f} at {h[1]:.2f} to {h[4]:.2f}, {(h[2] + h[5]) / 2:+.2f} ahead")
 
 
 def main():
-    folder = Path(sys.argv[1])
-    names = sys.argv[2].split(",")
+    folder, poses = Path(sys.argv[1]), Path(sys.argv[2])
     out = Path(__file__).parent.parent / "src/main/resources/overcraft/hero_boxes.json"
-    table = json.loads(out.read_text()) if out.exists() else {}
-    for hero in names:
-        g = Glb(folder / f"{hero}.glb")
-        anims = {a["name"]: a for a in g.j.get("animations", [])}
-        joints = g.j["skins"][0]["joints"]
-        head = [k for k, n in enumerate(joints) if g.j["nodes"][n].get("name") == "Head"]
-        table[hero] = {}
-        for stance, wants in STANCES.items():
-            clip = next((w for w in wants if w in anims), None)
-            if clip is None:
-                continue
-            if hero == "dva" and stance == "crouch":
-                continue  # the mech doesn't crouch (HeroBody)
-            table[hero][stance], fits, top = measure(g, anims[clip], head)
-            h = table[hero][stance]["head"]
-            if hero == "dva":
-                del table[hero][stance]["head"]  # the pilot's, inside the mech: its crits keep their own rule (Headshot)
-            print(f"{hero:12s} {stance:6s} {clip:14s} top {top:.2f}  outside: front {fits[0]:4.0%} side {fits[1]:4.0%}  empty: {fits[2]:4.0%} {fits[3]:4.0%}  head {h[3] - h[0]:.2f} x {h[4] - h[1]:.2f} x {h[5] - h[2]:.2f} at {h[1]:.2f} to {h[4]:.2f}, {(h[2] + h[5]) / 2:+.2f} ahead", flush=True)
+    jobs = [(folder / f"{hero}.glb", hero, stance, frames) for stance in STANCES for hero, frames in sorted(recorded(poses / f"{stance}.bin").items())
+            if hero != "dva" or stance != "crouch"]  # (the mech doesn't crouch: HeroBody)
+    table = {}
+    with ProcessPoolExecutor(8) as pool:
+        for hero, stance, shape, line in pool.map(one, jobs):
+            table.setdefault(hero, {})[stance] = shape
+            print(line, flush=True)
     nl, tab = chr(10), chr(9)
     rows = [f'{tab}"{k}": {{{nl}' + f",{nl}".join(f'{tab}{tab}"{s}": {json.dumps(v)}' for s, v in t.items()) + f"{nl}{tab}}}" for k, t in sorted(table.items())]
     out.write_text("{" + nl + f",{nl}".join(rows) + nl + "}" + nl, newline=nl)
