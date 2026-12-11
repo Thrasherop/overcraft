@@ -394,6 +394,8 @@ public final class DevServer {
 					DevBot.handle(server, arg, out);
 				}
 			}
+			// dev only: how far the screen is behind the server in PvP (DevPvp)
+			case "pvp" -> DevPvp.handle(mc, arg, out);
 			case "presstrace" -> {
 				// dev only (#126): "presstrace start", then a press, then "presstrace": from the press to the shot, its sounds, its
 				// look and clip, each on one clock (hero.PressTrace). "presstrace energy <n>": her energy, as if she'd just earned it; "ammo <n>"

@@ -42,7 +42,8 @@
 		"diag.ServerLevelDiagMixin",
 		"diag.PacketSendDiagMixin",
 		"diag.CommandsDiagMixin",
-		"diag.AllowFlightDevMixin"
+		"diag.AllowFlightDevMixin",
+		"diag.PlayerIntervalDevMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
