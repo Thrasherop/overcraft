@@ -48,7 +48,8 @@
 		"diag.ChunkMapDiagAccessor",
 		"diag.IOWorkerDiagMixin",
 		"RegionFileWaitMixin",
-		"ServerTaskThreadMixin"
+		"ServerTaskThreadMixin",
+		"diag.PlayerIntervalDevMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
