@@ -114,3 +114,8 @@ stops it. A `FLOAT` line in the day log names a hero who stayed up 4 s.
   recorder on or off. Two runs compared on it must start equally rested, or throw the saves away (the bench's `BENCH_NODISK=1`) when
   looking for a leak.
 - `/ocdiagtest slowdisk <ms>`, `diskwait true` (Minecraft's own way), `stoprace`, `stopguard`: dev only, for the stop and the disk.
+- **Played for 0.3.146 (2026-12-10).** Memory after a full collection over a 20-minute soak (four players apart, every hero, 117 fights,
+  recordings on, saves thrown away): 1,638, 1,745, 1,734, 1,737 MB: level, no leak. A stop with 60 ms added to each write: 3 s, and
+  307 s Minecraft's way (`diskwait true`). Play of the Game from a new recording, and a highlight recorded by 0.3.143, both play.
+  The pack found in `mods/` as `mystery-mod-assets.zip` with no `OC_ASSET_PACK`. Survival: pick, fight, die, respawn, G, mine, leave, rejoin.
+  Not tried: a dedicated server (the owner boots those), a second person, the memory report on a really full heap.
