@@ -85,23 +85,48 @@ public final class ClientShown {
 	private record Seen(int id, Vec3 rel, double off) {
 	}
 
-	private static HeroViewPayload view(Minecraft mc, LocalPlayer player, boolean click) {
+	/** What the last frame drew: where each creature was, and the eye. */
+	private static final List<Drawn> FRAME = new ArrayList<>();
+	private static Vec3 frameEye = Vec3.ZERO;
+	private static Object frameLevel;
+
+	private record Drawn(LivingEntity entity, Vec3 at) {
+	}
+
+	/**
+	 * Each frame, as it's drawn: a person aims by the frame they last saw. Worked out when the view was sent instead, in the middle of a
+	 * tick, the places were already the next frame's while the aim was still the last one's: 9 cm off for a runner at 60 frames a second
+	 * (2026-12-11), enough to miss past the edge of a body.
+	 */
+	public static void drawn(Minecraft mc) {
+		FRAME.clear();
+		LocalPlayer player = mc.player;
+		if (player == null || mc.level == null || ClientHero.hero() == null || !ClientHero.controls()) {
+			frameLevel = null;
+			return;
+		}
+		frameLevel = mc.level;
 		float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
-		Vec3 eye = player.getEyePosition(partial), look = player.getViewVector(1);
-		List<Seen> seen = new ArrayList<>();
+		frameEye = player.getEyePosition(partial);
 		for (Entity e : mc.level.entitiesForRendering()) {
-			if (e == player || !(e instanceof LivingEntity living) || !living.isAlive()) {
+			if (e != player && e instanceof LivingEntity living && living.isAlive() && e.distanceToSqr(player) < REACH * REACH) {
+				FRAME.add(new Drawn(living, e.getPosition(partial)));
+			}
+		}
+	}
+
+	private static HeroViewPayload view(Minecraft mc, LocalPlayer player, boolean click) {
+		Vec3 look = player.getViewVector(1);
+		List<Seen> seen = new ArrayList<>();
+		for (Drawn d : frameLevel == mc.level ? FRAME : List.<Drawn>of()) {
+			if (!d.entity.isAlive()) {
 				continue;
 			}
-			Vec3 rel = e.getPosition(partial).subtract(eye);
-			double far = rel.length();
-			if (far > REACH) {
-				continue;
-			}
+			Vec3 rel = d.at.subtract(frameEye);
 			// how far its middle is from the aim, in metres across; behind, as far as it is (an area or a melee takes the near ones)
-			Vec3 middle = rel.add(0, e.getBbHeight() / 2, 0);
+			Vec3 middle = rel.add(0, d.entity.getBbHeight() / 2, 0);
 			double ahead = middle.dot(look);
-			seen.add(new Seen(e.getId(), rel, ahead <= 0 ? far : middle.subtract(look.scale(ahead)).length()));
+			seen.add(new Seen(d.entity.getId(), rel, ahead <= 0 ? rel.length() : middle.subtract(look.scale(ahead)).length()));
 		}
 		seen.sort(Comparator.comparingDouble(Seen::off));
 		int n = Math.min(HeroViewPayload.MOST, seen.size());

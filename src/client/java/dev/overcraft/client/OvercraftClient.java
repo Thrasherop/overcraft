@@ -84,6 +84,7 @@ public class OvercraftClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(OwnSoundPayload.TYPE, (payload, context) -> dev.overcraft.client.dev.DevLag.in(() ->
 			ClientHero.playOwn(Identifier.parse(payload.sound()), payload.volume(), payload.pitch(), payload.seed())));
 		// Mercy's beams follow her staff and their targets frame by frame, before the effects are drawn
+		LevelRenderEvents.COLLECT_SUBMITS.register(context -> ClientShown.drawn(net.minecraft.client.Minecraft.getInstance()));
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> dev.overcraft.client.effect.MercyFx.frame());
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> dev.overcraft.client.effect.DvaFx.frame());
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> dev.overcraft.client.effect.IllariFx.frame());

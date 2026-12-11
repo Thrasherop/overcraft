@@ -31,7 +31,7 @@ final class DevPvp {
 	}
 
 	private static final List<String> LINES = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-	private static volatile boolean recording, aiming;
+	private static volatile boolean recording, aiming, aimHead;
 	private static volatile String bot = "";
 	private static volatile String mode = "stand";
 	private static volatile double speed = 5.5;
@@ -53,7 +53,11 @@ final class DevPvp {
 				speed = Double.parseDouble(a[3]);
 				mode = a[2];
 			}
-			case "aim" -> aiming = a[1].equals("on");
+			// "aim on": her middle; "aim head": her drawn head (HeroBoxes)
+			case "aim" -> {
+				aiming = !a[1].equals("off");
+				aimHead = a[1].equals("head");
+			}
 			case "interval" -> dev.overcraft.diag.ServerDiag.devPlayerInterval = Integer.parseInt(a[1]);
 			// "poses start", then "poses <file>": what every hero in view is drawn as, 25 times a second (tools/hero_boxes.py)
 			case "poses" -> {
@@ -202,6 +206,14 @@ final class DevPvp {
 				lastAmmo = s.primaryAmmo;
 			}
 		});
+		ServerLivingEntityEvents.ALLOW_DEATH.register((e, source, amount) -> {
+			if (!(e instanceof ServerPlayer p) || !p.getGameProfile().name().equals(bot)) {
+				return true;
+			}
+			log("KILL %.2f", amount);
+			p.setHealth(p.getMaxHealth());
+			return false;
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, taken, blocked) -> {
 			if (e instanceof ServerPlayer p && p.getGameProfile().name().equals(bot)) {
 				log("HIT %.2f", taken);
@@ -221,6 +233,11 @@ final class DevPvp {
 				Vec3 at = p.getPosition(partial), eye = mc.player.getEyePosition(partial);
 				if (aiming) {
 					Vec3 to = at.add(0, 1.0, 0).subtract(eye);
+					ServerPlayer real = aimHead ? mc.getSingleplayerServer().getPlayerList().getPlayerByName(bot) : null;
+					dev.overcraft.hero.HeroBoxes.Shape shape = real == null ? null : dev.overcraft.hero.HeroBoxes.of(real);
+					if (shape != null && shape.head() != null) {
+						to = at.add(dev.overcraft.hero.HeroBoxes.turn(shape.head().getCenter(), p.getYHeadRot())).subtract(eye);
+					}
 					mc.player.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
 					mc.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
 				}
