@@ -49,6 +49,15 @@ spread bullets' lines and the projectiles themselves stay the server's.
 - Sigma's Hyperspheres too (0.3.153): a volley each 1.5 s, its clip (`spheres_0/1/2`) taken from the server's own as they come. The
   spheres stay the server's entities; the throw, its sound and the hand's re-forming spheres show early. A tap up to 0.15 s before
   the volley is ready is held by the server (`sigmaBuffer`) and fired, not by the client: that volley comes unshown, heard once.
+- A weapon that charges by itself (Illari's rifle) is judged by its charge when the server will judge the press: the synced value is a
+  trip old and the press arrives a trip after that. While the sync says 0 (the 0.25 s wait after a shot) the charge is counted from
+  when that shot's copy came. Less a tick, and the smaller of the average trip and the last one (a ping that just fell): a refused
+  shot is a sound with no shot, an unshown one is only late. Taps 0.6 s apart at 100 ms: 2 of 8 shown before, 8 of 8 after.
+  Taps 0.5 s apart land the server at 40 to 43 %, right at the line: those stay the server's.
+- Found by a review (0.3.154): a weapon's other possible sound or clip (fire_first or fire) must go once one comes, or it swallows
+  the next shot's copy; anything that alternates (a forehand, a cannon side, a volley clip) follows the server's count, plus the
+  shots shown since (at 0.15 s a shot, one or two are always on their way); and a button that blocks the weapon on the server
+  (Sigma's barrier held out, D.Va's matrix for its least 0.5 s) blocks it here too.
 - Not here: the beams (Mercy's staff, Moira's Biotic Grasp: the server picks what they lock onto). Every other hero's main weapon
   is covered. Sojourn's Charged Shot had its own already (`ClientSojourn`).
 

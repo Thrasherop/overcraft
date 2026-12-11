@@ -77,6 +77,10 @@ public final class ClientShots {
 	private static boolean flailBack;
 	/** When D.Va's right button last went down with Defense Matrix ready (nanoTime; 0 none). */
 	private static long dvaMatrixAt;
+	/** When Illari's last shot's copy came here (nanoTime; 0 none): her rifle's charge starts from it. */
+	private static long illariShotSeen;
+	/** The last press's trip (nanoseconds; 0 none): a ping that has just fallen shows here before roundTrip follows it. */
+	private static long lastTrip;
 	private static boolean dvaRight;
 
 	/** Kitsune Rush's attack speed, as fire() paces shots by it (Combat.attackRate's rush part: the client isn't told the rest). */
@@ -99,7 +103,7 @@ public final class ClientShots {
 		first = true;
 		flailBack = fusionSide = false;
 		sigmaVolley = 0;
-		dvaMatrixAt = 0;
+		dvaMatrixAt = illariShotSeen = lastTrip = 0;
 	}
 
 	/** The harness's "pvp ownshots trace": each shot, copy and refusal in the log. */
@@ -244,6 +248,9 @@ public final class ClientShots {
 			return false;
 		}
 		boolean echoed = echo("clip:" + clip);
+		if (hero == Hero.ILLARI && clip.equals("fire")) {
+			illariShotSeen = System.nanoTime();
+		}
 		// the alternations follow the server's own, counting the shots shown since this one
 		if (hero == Hero.BRIGITTE && (clip.equals("swing") || clip.equals("swing_2"))) {
 			flailBack = clip.equals("swing") ^ (pending() % 2 == 1);
@@ -326,6 +333,7 @@ public final class ClientShots {
 	private static void answered(long trip, boolean press) {
 		lead += trip;
 		if (press) {
+			lastTrip = trip;
 			roundTrip = roundTrip == 0 ? Math.min(trip, LONGEST_TRIP_NANOS) : roundTrip + (Math.min(trip, roundTrip + 2 * TICK_NANOS) - roundTrip) / 4;
 			return;
 		}
@@ -428,6 +436,18 @@ public final class ClientShots {
 			case ILLARI -> {
 				// (one at a time: the charge it fires is the server's)
 				float charge = s.secondaryReload();
+				// it charges by itself (Illari.rifle): the server judges this press a round trip after the charge seen here was sent, so it's
+				// judged by what it will be then, less a tick to be sure
+				double rate = rushRate(s), wait = dev.overcraft.illari.IllariStats.RECOVERY / rate;
+				long now = System.nanoTime(), trip = lastTrip > 0 ? Math.min(roundTrip, lastTrip) : roundTrip;
+				if (charge > 0 && charge < 1) {
+					charge = (float) Math.min(1, charge + rate * Math.max(0, trip - TICK_NANOS) / 1e9 / dev.overcraft.illari.IllariStats.CHARGE_TIME);
+				} else if (charge <= 0 && illariShotSeen != 0 && now - illariShotSeen < (long) (wait * 1e9) + 2 * TICK_NANOS) {
+					// 0 as it's still in its 0.25 s wait after the last shot: from that shot's copy here to the server judging this press is a round
+					// trip more than it's been here (Illari.rifle: the wait, then 0 to full in 0.575 s, both hurried by the attack rate)
+					double since = (now - illariShotSeen + trip - TICK_NANOS) / 1e9;
+					charge = (float) Math.max(0, Math.min(1, (rate * since - dev.overcraft.illari.IllariStats.RECOVERY) / dev.overcraft.illari.IllariStats.CHARGE_TIME));
+				}
 				if (!left || right || !loaded || waiting > 0 || s.ultActive() || (mode & (dev.overcraft.illari.Illari.MODE_BEAM | dev.overcraft.illari.Illari.MODE_FLIGHT)) != 0
 					|| !dev.overcraft.illari.Illari.fires(press, true, charge)) {
 					return null;

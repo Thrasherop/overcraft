@@ -6,6 +6,11 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-11: 0.3.154
+
+- **Illari's taps show as you click** (#194): her rifle's charge was judged by what the client last heard, a ping old, so with
+  any lag most taps waited for the server. Now it's judged by what the charge will be when the press arrives.
+
 - **Fewer phantom shots** (#194, found by a review): Sigma holding both buttons (sending his barrier) showed a volley every 1.4 s
   that never came; D.Va tapping Defense Matrix while firing showed volleys under it; Brigitte under Kitsune Rush swung faster than
   the server (9 swing sounds in 4 s where it swings 7). A shot's other possible sound or clip no longer swallows the next one's.
