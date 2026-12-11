@@ -35,7 +35,14 @@ public class LightGunShotEntity extends OwProjectile {
 
 	public LightGunShotEntity(LivingEntity owner, Level level) {
 		super(OcEntities.LIGHT_GUN_SHOT, owner, level, new ItemStack(Items.SNOWBALL));
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemyDvaPilot mob ? mob : null;
 	}
+
+	/**
+	 * The enemy D.Va's pilot who shot it (#202), kept as FragEntity's: once removed, getOwner() no longer finds them and what they had in the air
+	 * vanished without hitting.
+	 */
+	private dev.overcraft.entity.enemy.@org.jspecify.annotations.Nullable EnemyDvaPilot enemyShooter;
 
 	@Override
 	public float hitRadius() {
@@ -60,11 +67,17 @@ public class LightGunShotEntity extends OwProjectile {
 	@Override
 	protected boolean canHitEntity(Entity entity) {
 		return super.canHitEntity(entity) && entity != getOwner()
-			&& !(getOwner() instanceof LivingEntity owner && entity instanceof LivingEntity living && !Allies.canHurt(owner, living));
+			&& !((enemyShooter != null ? enemyShooter : getOwner()) instanceof LivingEntity owner && entity instanceof LivingEntity living
+				&& !Allies.canHurt(owner, living));
 	}
 
 	@Override
 	protected void onHitEntity(EntityHitResult hit) {
+		if (enemyShooter != null && level() instanceof ServerLevel) {
+			enemyShooter.roundHit(this, hit.getEntity(), hit.getLocation());
+			discard();
+			return;
+		}
 		if (!(level() instanceof ServerLevel level) || !(getOwner() instanceof LivingEntity owner)) {
 			discard();
 			return;

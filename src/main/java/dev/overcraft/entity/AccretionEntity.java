@@ -36,7 +36,14 @@ public class AccretionEntity extends OwProjectile {
 
 	public AccretionEntity(LivingEntity owner, Level level) {
 		super(OcEntities.ACCRETION, owner, level, new ItemStack(Items.COBBLESTONE));
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemySigma mob ? mob : null;
 	}
+
+	/**
+	 * The enemy Sigma who shot it (#202), kept as FragEntity's: once removed, getOwner() no longer finds them and what they had in the air
+	 * vanished without hitting.
+	 */
+	private dev.overcraft.entity.enemy.@org.jspecify.annotations.Nullable EnemySigma enemyShooter;
 
 	@Override
 	public float hitRadius() {
@@ -61,7 +68,8 @@ public class AccretionEntity extends OwProjectile {
 	@Override
 	protected boolean canHitEntity(Entity entity) {
 		return super.canHitEntity(entity) && entity != getOwner()
-			&& !(getOwner() instanceof LivingEntity owner && entity instanceof LivingEntity living && !Allies.canHurt(owner, living));
+			&& !((enemyShooter != null ? enemyShooter : getOwner()) instanceof LivingEntity owner && entity instanceof LivingEntity living
+				&& !Allies.canHurt(owner, living));
 	}
 
 	@Override
@@ -95,6 +103,8 @@ public class AccretionEntity extends OwProjectile {
 		}
 		if (getOwner() instanceof ServerPlayer owner) {
 			Accretion.impact(owner, this, at, direct, face);
+		} else if (enemyShooter != null) {
+			enemyShooter.rockImpact(this, at, direct, face);
 		}
 		discard();
 	}

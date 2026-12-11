@@ -97,10 +97,14 @@ public final class DvaFx {
 			field(f.getKey(), mech.getPosition(partial).add(0, mech.getBbHeight() * 0.6, 0), t, f.getValue());
 			return false;
 		});
-		for (Player p : mc.level.players()) {
+		for (Entity e : mc.level.entitiesForRendering()) {
+			// (a player's or an enemy D.Va's, #202: her matrix is only a player's)
+			if (!(e instanceof net.minecraft.world.entity.LivingEntity p)) {
+				continue;
+			}
 			Integer state = p.getAttached(dev.overcraft.hero.HeroManager.DVA_STATE);
-			if (state != null && (state & dev.overcraft.dva.Dva.MODE_MATRIX) != 0 && p.isAlive()) {
-				matrix(p, partial, KirikoFx.enemyOf(p));
+			if (state != null && (state & dev.overcraft.dva.Dva.MODE_MATRIX) != 0 && p.isAlive() && p instanceof Player dva) {
+				matrix(dva, partial, KirikoFx.enemyOf(p));
 			}
 			if (state != null && (state & dev.overcraft.dva.Dva.MODE_BOOSTING) != 0 && p.isAlive()) {
 				boosters(p, partial, KirikoFx.enemyOf(p));
@@ -377,7 +381,7 @@ public final class DvaFx {
 	 * the flame burst 4C26 about 1 m, 20 a second, 0.2 s, drifting back at 1 m/s; behind her two trails 0.5 m wide (797 from 0078
 	 * / 007A), living 0.25 s. Not within 3 m of the camera in her own first person (the flames would fill her view).
 	 */
-	private static void boosters(Player p, float partial, boolean enemy) {
+	private static void boosters(net.minecraft.world.entity.LivingEntity p, float partial, boolean enemy) {
 		Minecraft mc = Minecraft.getInstance();
 		boolean own = p == mc.player && mc.options.getCameraType().isFirstPerson();
 		Palette colour = enemy ? Palette.DVA_BOOST_ENEMY : Palette.DVA_BOOST;
