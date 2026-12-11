@@ -152,6 +152,7 @@ public final class DevServer {
 					out.addProperty("hero", s.heroId());
 					out.addProperty("ult", s.ultCharge());
 					out.addProperty("ultCost", s.ultCost());
+					out.addProperty("rushed", s.rushed());
 					out.addProperty("shield", s.shield());
 					// the hero's state bits (Jetpack Cat: the ult phase in the low 3, 8 towing, 16 Lifeline on)
 					out.addProperty("mode", s.mode());

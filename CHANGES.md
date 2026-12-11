@@ -6,6 +6,10 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+- **Fewer phantom shots** (#194, found by a review): Sigma holding both buttons (sending his barrier) showed a volley every 1.4 s
+  that never came; D.Va tapping Defense Matrix while firing showed volleys under it; Brigitte under Kitsune Rush swung faster than
+  the server (9 swing sounds in 4 s where it swings 7). A shot's other possible sound or clip no longer swallows the next one's.
+
 ## 2026-12-11: 0.3.153
 
 - **Sigma's Hyperspheres throw as you click** (#194): the throw and its sound come about a ping sooner. Now every hero's main weapon
