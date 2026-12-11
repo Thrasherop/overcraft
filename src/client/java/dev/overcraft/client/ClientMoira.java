@@ -2,6 +2,7 @@ package dev.overcraft.client;
 
 import dev.overcraft.client.effect.MoiraFx;
 import dev.overcraft.entity.BioticOrbEntity;
+import dev.overcraft.entity.enemy.EnemyMoira;
 import dev.overcraft.hero.HeroManager;
 import dev.overcraft.moira.Moira;
 import dev.overcraft.moira.MoiraStats;
@@ -22,15 +23,22 @@ public final class ClientMoira {
 		if (mc.level == null) {
 			return;
 		}
-		for (Player p : mc.level.players()) {
-			Integer look = "moira".equals(p.getAttached(HeroManager.HERO)) ? p.getAttached(HeroManager.MOIRA_LOOK) : null;
-			int l = look == null || !p.isAlive() ? 0 : look;
-			MoiraFx.spray(p, (l & Moira.LOOK_SPRAY) != 0);
-			MoiraFx.coalescence(p, (l & Moira.LOOK_ULT) != 0);
-			int target = (l >>> Moira.LOOK_TARGET_SHIFT) - 1;
-			Entity e = target >= 0 ? mc.level.getEntity(target) : null;
-			MoiraFx.beam(p, e);
+		for (Entity e : mc.level.entitiesForRendering()) {
+			// every player, and the enemy Moiras (#202): the mob carries the same look
+			if (e instanceof Player || e instanceof EnemyMoira) {
+				show(mc, (LivingEntity) e);
+			}
 		}
+	}
+
+	private static void show(Minecraft mc, LivingEntity p) {
+		Integer look = "moira".equals(p.getAttached(HeroManager.HERO)) ? p.getAttached(HeroManager.MOIRA_LOOK) : null;
+		int l = look == null || !p.isAlive() ? 0 : look;
+		MoiraFx.spray(p, (l & Moira.LOOK_SPRAY) != 0);
+		MoiraFx.coalescence(p, (l & Moira.LOOK_ULT) != 0);
+		int target = (l >>> Moira.LOOK_TARGET_SHIFT) - 1;
+		Entity e = target >= 0 ? mc.level.getEntity(target) : null;
+		MoiraFx.beam(p, e);
 	}
 
 	/**
