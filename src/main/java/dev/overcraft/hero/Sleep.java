@@ -303,6 +303,10 @@ public final class Sleep {
 			}
 			Vec3 v = e.getDeltaMovement();
 			e.setDeltaMovement(0, Math.min(v.y, 0), 0);
+			if (e instanceof Mob mob && !flies(mob) && !Allies.isBoss(mob) && !Combat.devFixOff) {
+				// straight down, as Overwatch's sleeper drops (a slept Pharah lay on the air 5 m up, a zombie hit in a jump hung there)
+				slide(mob, 1);
+			}
 		}
 	}
 

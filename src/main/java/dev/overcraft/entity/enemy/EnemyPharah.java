@@ -94,10 +94,13 @@ public class EnemyPharah extends EnemyHeroEntity {
 		return flight != GROUND;
 	}
 
+	/** Dropped out of the air by a sleep or a knock-down, until she lands: that fall doesn't hurt (Overwatch has no fall damage). */
+	private boolean dropped;
+
 	/** Her jets set her down softly (ours): no fall damage from a landing she flew. */
 	@Override
 	public boolean causeFallDamage(double fallDistance, float damageModifier, DamageSource damageSource) {
-		return flight == GROUND && super.causeFallDamage(fallDistance, damageModifier, damageSource);
+		return flight == GROUND && !dropped && super.causeFallDamage(fallDistance, damageModifier, damageSource);
 	}
 
 	@Override
@@ -112,6 +115,16 @@ public class EnemyPharah extends EnemyHeroEntity {
 		if (reload >= 0 && ++reload >= Ow.ticks(RELOAD)) {
 			reload = -1;
 			ammo = AMMO;
+		}
+		if (dropped && onGround()) {
+			dropped = false;
+		}
+		if (flight != GROUND && dev.overcraft.hero.Sleep.aiHeld(this)) {
+			// asleep or knocked down her jets are off: she drops (Sleep.tick)
+			flight = GROUND;
+			groundTicks = 0;
+			setNoGravity(false);
+			dropped = true;
 		}
 		LivingEntity target = getTarget();
 		boolean fighting = target != null && target.isAlive();
