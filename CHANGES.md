@@ -10,6 +10,8 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 - The Highlights key isn't shown on the hero's Controls page until the list opens.
 - Play of the Game and highlights open in the hero's own arms. For up to a second or two the play showed Minecraft's bare arm, while the hero's were still loading;
   they're now loaded during the intro, and no hero's view shows that arm while loading.
+- The first replay of a session opens without stopping the server: its code is read from the disk while the card is up. The dragon's Play of the Game had held
+  everyone on a white screen for up to 4 s longer than it should, on a slow disk.
 - With Improved Transparency on (Video Settings), heroes' shadows are the same soft grey as without it. They were nearly black.
 
 ## 2026-12-11: 0.3.148

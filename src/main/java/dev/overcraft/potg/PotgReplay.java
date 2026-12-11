@@ -460,7 +460,59 @@ public final class PotgReplay {
 		return "Watching " + h;
 	}
 
+	private static boolean warmed;
+
+	/**
+	 * Reads the replay's code from the disk while the card is up, off the server's thread. The first replay of a session did it as
+	 * it opened, with the server stopped and the screen white: 0.9 to 4.1 s on a slow disk, and the dragon's is nearly always the first.
+	 * Only loads the classes; one that can't be here (a client's, on a server) is passed over, and opening says so if it was needed.
+	 */
+	private static void warm() {
+		if (warmed) {
+			return;
+		}
+		warmed = true;
+		Thread thread = new Thread(() -> {
+			long from = System.nanoTime();
+			int loaded = 0;
+			String root = "dev/overcraft/vendor/arcade";
+			var mod = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(Overcraft.MOD_ID);
+			// (one root in a jar; in development the Kotlin classes have their own)
+			for (Path top : mod.isEmpty() ? List.<Path>of() : mod.get().getRootPaths()) {
+				Path dir = top.resolve(root);
+				if (!Files.isDirectory(dir)) {
+					continue;
+				}
+				try (var files = Files.walk(dir)) {
+					for (Path file : (Iterable<Path>) files::iterator) {
+						String name = dir.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
+						// (a mixin's class can't be loaded by name)
+						if (name.endsWith(".class") && !name.contains("mixins/")) {
+							try {
+								Class.forName((root + "/" + name.substring(0, name.length() - 6)).replace('/', '.'), false, PotgReplay.class.getClassLoader());
+								loaded++;
+							} catch (ClassNotFoundException | LinkageError | RuntimeException e) {
+								Overcraft.LOG.debug("[POTG] not read ahead: {}", e.toString());
+							}
+						}
+					}
+				} catch (java.io.IOException | java.io.UncheckedIOException e) {
+					Overcraft.LOG.warn("[POTG] couldn't read the replay's code ahead: {}", e.toString());
+				}
+			}
+			try {
+				ReplayViewers.warm();
+			} catch (LinkageError | RuntimeException e) {
+				Overcraft.LOG.warn("[POTG] couldn't start the replay's coroutines ahead: {}", e.toString());
+			}
+			Overcraft.LOG.info("[POTG] the replay's code read ahead: {} classes in {} ms", loaded, (System.nanoTime() - from) / 1_000_000);
+		}, "Overcraft replay code");
+		thread.setDaemon(true);
+		thread.start();
+	}
+
 	private static void begin(MinecraftServer server, List<ServerPlayer> viewers, boolean holdWorld, int leadMs) {
+		warm();
 		generation++;
 		active = true;
 		holdsWorld = holdWorld;
