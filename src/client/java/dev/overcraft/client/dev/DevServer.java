@@ -1080,6 +1080,10 @@ public final class DevServer {
 				// dev only: a window size for screenshots (a 1920x1080 window matches the HUD reference)
 				String[] a = arg.split(" ");
 				mc.getWindow().setWindowed(Integer.parseInt(a[0]), Integer.parseInt(a[1]));
+				if (a.length > 3) {
+					// and where: "window 854 480 1010 100", clear of other windows for play with the real mouse
+					org.lwjgl.sdl.SDLVideo.SDL_SetWindowPosition(mc.getWindow().handle(), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+				}
 				out.addProperty("ok", true);
 			}
 			case "tutorial" -> {

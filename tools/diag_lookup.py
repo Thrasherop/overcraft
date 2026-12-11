@@ -4,10 +4,12 @@ logs and you can narrow it down").
     py tools/diag_lookup.py <folder or .zip> "2026-12-01 20:47"      (or "20:47:18" when the logs hold one day)
     py tools/diag_lookup.py <folder or .zip> "2026-12-01 20:47" --window 10   (minutes either side; default 5)
     py tools/diag_lookup.py <folder or .zip> --spikes                 (every spike, hang, crash and mark, biggest first)
+    py tools/diag_lookup.py <folder or .zip> --bugs                   (every /bugreport, newest first, with what was written)
 
 It reads, anywhere under the folder (or inside the zip):
   logs/overcraft/diag-*.log[.gz]   the mod's day logs: heartbeats (HB), spikes, joins, heroes, deaths, warnings
   logs/overcraft/{spike,hang,crash,mark}-*.txt   the mod's reports, with stack samples and the minute before
+  logs/overcraft/bugreports/<time>-<player>/   a player's /bugreport: report.txt, server.txt, client.txt
   logs/latest.log, logs/<date>-N.log.gz   Minecraft's own log (warnings, chat, joins)
   crash-reports/crash-*.txt                Minecraft's crash reports
 How the mod writes them: techniques/testing/diagnostics.md.
@@ -25,6 +27,7 @@ STAMP = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\.\d{3} ")
 VANILLA = re.compile(r"^\[(\d{2}:\d{2}:\d{2})\] \[([^\]]*)/(\w+)\]: (.*)")
 REPORT = re.compile(r"(spike|hang|crash|mark)-(\d{4}-\d{2}-\d{2})_(\d{2})\.(\d{2})\.(\d{2})-(server|client)\.txt$")
 VCRASH = re.compile(r"crash-(\d{4}-\d{2}-\d{2})_(\d{2})\.(\d{2})\.(\d{2})-(server|client)\.txt$")
+BUG = re.compile(r"((?:.*/)?bugreports/(\d{4}-\d{2}-\d{2}_\d{2}\.\d{2}\.\d{2})-[^/]+)/report\.txt$")
 DAYLOG = re.compile(r"(\d{4}-\d{2}-\d{2})-\d+\.log(\.gz)?$")
 
 
@@ -127,6 +130,14 @@ def reports(files):
             yield t, "minecraft-crash", m.group(5), n
 
 
+def bugs(files):
+    """(time, folder, report.txt's text) for every /bugreport."""
+    for n in files.names:
+        m = BUG.search(n)
+        if m:
+            yield dt.datetime.strptime(m.group(2), "%Y-%m-%d_%H.%M.%S"), m.group(1), files.text(n)
+
+
 def report_gist(text, kind):
     """The few lines of a report that say the most: its title, where the time went, the hottest frames."""
     out = []
@@ -163,9 +174,16 @@ def main():
     ap.add_argument("time", nargs="?")
     ap.add_argument("--window", type=float, default=5, help="minutes either side (default 5)")
     ap.add_argument("--spikes", action="store_true", help="list every spike, hang, crash and mark")
+    ap.add_argument("--bugs", action="store_true", help="list every /bugreport")
     ap.add_argument("--all", action="store_true", help="every Minecraft log line in the window, not just the notable ones")
+    sys.stdout.reconfigure(encoding="utf-8")  # heroes' names (Lúcio, Torbjörn)
     a = ap.parse_args()
     files = Files(a.logs)
+
+    if a.bugs:
+        for t, folder, text in sorted(bugs(files), reverse=True):
+            print(f"{folder}\n" + "".join(f"    {l}\n" for l in text.splitlines()[1:] if l.strip()))
+        return
 
     found = sorted(reports(files))
     if a.spikes:
@@ -198,6 +216,11 @@ def main():
     for t, n, l in diag:
         if "] HB " not in l:
             print(("  >> " if abs((t - at).total_seconds()) <= 30 else "     ") + l)
+
+    said = [b for b in sorted(bugs(files)) if lo <= b[0] <= hi]
+    print(f"\n-- players' bug reports ({len(said)}) --")
+    for t, folder, text in said:
+        print(f"\n  ## {folder}\n" + "".join(f"     {l}\n" for l in text.splitlines()[1:] if l.strip()), end="")
 
     near = [r for r in found if lo - w <= r[0] <= hi + w]
     print(f"\n-- reports near it ({len(near)}) --")

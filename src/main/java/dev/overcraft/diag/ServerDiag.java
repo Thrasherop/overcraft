@@ -359,6 +359,32 @@ public final class ServerDiag {
 		Thread.onSpinWait();
 	}
 
+	/** The server as it is now: the last minute's ticks, the state, and the last {@code ms} of events. */
+	static String snapshot(String title, long ms) {
+		StringBuilder sb = new StringBuilder(64 * 1024);
+		Diag.header(sb, title);
+		sb.append("\n-- the last minute's ticks --\n  ").append("(ms, oldest first)\n");
+		TICK.recentTo(sb, 1200);
+		sb.append("\n-- state --\n");
+		describe(sb);
+		Diag.system(sb);
+		Diag.recentEvents(sb, ms, 6000);
+		return sb.toString();
+	}
+
+	/** Who sends a bug report, and what's around them: report.txt's first lines. */
+	static void reporter(StringBuilder sb, ServerPlayer p) {
+		sb.append("player  ").append(player(p)).append('\n');
+		sb.append(String.format(Locale.ROOT, "at      %.2f %.2f %.2f, looking yaw %.0f pitch %.0f, %s, %s%s\n", p.getX(), p.getY(), p.getZ(),
+			p.getYRot(), p.getXRot(), p.gameMode().getName(), p.onGround() ? "on the ground" : "in the air", p.isPassenger() ? ", riding" : ""));
+		sb.append("holding ").append(p.getMainHandItem().isEmpty() ? "nothing" : p.getMainHandItem().getHoverName().getString()).append('\n');
+		Map<String, Integer> near = new HashMap<>();
+		for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(24))) {
+			near.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(), 1, Integer::sum);
+		}
+		sb.append("near    ").append(near.isEmpty() ? "nothing" : top(near, 15)).append(" (within 24 blocks)\n");
+	}
+
 	private static int mark(CommandSourceStack source, String note) {
 		ServerPlayer p = source.getPlayer();
 		long now = System.currentTimeMillis();
@@ -371,15 +397,7 @@ public final class ServerDiag {
 			LAST_MARK.put(p.getUUID(), now);
 		}
 		String who = p == null ? source.getTextName() : p.getGameProfile().name();
-		StringBuilder sb = new StringBuilder(64 * 1024);
-		Diag.header(sb, "S MARK by " + who + (note.isEmpty() ? "" : ": " + note));
-		sb.append("\n-- the last minute's ticks --\n  ").append("(ms, oldest first)\n");
-		TICK.recentTo(sb, 1200);
-		sb.append("\n-- state --\n");
-		describe(sb);
-		Diag.system(sb);
-		Diag.recentEvents(sb, 120_000, 6000);
-		String file = Diag.report("mark", "S", sb.toString());
+		String file = Diag.report("mark", "S", snapshot("S MARK by " + who + (note.isEmpty() ? "" : ": " + note), 120_000));
 		Diag.line("S", "MARK by " + who + (note.isEmpty() ? "" : ": " + note));
 		if (p != null) {
 			// the player's own game writes its side of the same moment

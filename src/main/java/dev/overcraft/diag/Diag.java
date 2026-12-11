@@ -149,6 +149,82 @@ public final class Diag {
 		}
 	}
 
+	public static String fileStamp(long millis) {
+		return FILE.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
+	}
+
+	/** A whole file in the diagnostics folder (a path in it), queued for the writer; written over if it's there. */
+	static void file(String path, String text) {
+		DiagWriter w = writer;
+		if (w != null) {
+			w.report(path, text);
+		}
+	}
+
+	/** Work for the writer's own thread. */
+	static void task(Runnable work) {
+		DiagWriter w = writer;
+		if (w != null) {
+			w.task(work);
+		}
+	}
+
+	/**
+	 * Today's log's last {@code ms} and this side's newest spike, hang and crash reports from them, read from the disk (never on
+	 * a game thread): unlike the recorder it outlives a crash, so a report made after restarting still shows it.
+	 */
+	public static String fromDisk(long ms, String side) {
+		Path dir = dir();
+		StringBuilder sb = new StringBuilder();
+		if (dir == null) {
+			return "";
+		}
+		long from = System.currentTimeMillis() - ms;
+		sb.append("\n-- the log's last ").append(ms / 60_000).append(" min --\n");
+		try {
+			Path log = dir.resolve("diag-" + java.time.LocalDate.now() + ".log");
+			if (java.nio.file.Files.exists(log)) {
+				String since = stamp(from);
+				try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(log.toFile(), "r")) {
+					int size = (int) Math.min(512 * 1024, f.length());
+					byte[] tail = new byte[size];
+					f.seek(f.length() - size);
+					f.readFully(tail);
+					for (String line : new String(tail, java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
+						if (line.compareTo(since) >= 0 && line.startsWith("20")) {
+							sb.append("  ").append(line).append('\n');
+						}
+					}
+				}
+			}
+			String end = side.equals("S") ? "-server.txt" : "-client.txt";
+			java.util.List<Path> found = new java.util.ArrayList<>();
+			try (java.util.stream.Stream<Path> files = java.nio.file.Files.list(dir)) {
+				for (Path p : files.toList()) {
+					String n = p.getFileName().toString();
+					if (n.endsWith(end) && (n.startsWith("spike-") || n.startsWith("hang-") || n.startsWith("crash-"))
+						&& java.nio.file.Files.getLastModifiedTime(p).toMillis() >= from) {
+						found.add(p);
+					}
+				}
+			}
+			// crashes first, then hangs, then spikes; the newest of each
+			found.sort(java.util.Comparator.comparingInt((Path p) -> switch (p.getFileName().toString().charAt(0)) {
+				case 'c' -> 0;
+				case 'h' -> 1;
+				default -> 2;
+			}).thenComparing(p -> p.getFileName().toString(), java.util.Comparator.reverseOrder()));
+			for (Path p : found.subList(0, Math.min(3, found.size()))) {
+				String text = java.nio.file.Files.readString(p);
+				sb.append("\n\n######## ").append(p.getFileName()).append(" ########\n");
+				sb.append(text, 0, Math.min(400_000, text.length())).append('\n');
+			}
+		} catch (java.io.IOException | RuntimeException e) {
+			sb.append("  (couldn't read it: ").append(e).append(")\n");
+		}
+		return sb.toString();
+	}
+
 	private static boolean mayReport() {
 		int day = java.time.LocalDate.now().getDayOfYear();
 		if (day != reportDay) {

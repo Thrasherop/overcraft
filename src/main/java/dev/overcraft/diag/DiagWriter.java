@@ -75,6 +75,13 @@ public final class DiagWriter {
 		}
 	}
 
+	/** Work for the writer's thread (unpacking a player's log, clearing old bug reports). Never blocks. */
+	void task(Runnable work) {
+		if (!queue.offer(work)) {
+			dropped.incrementAndGet();
+		}
+	}
+
 	/**
 	 * A report written now, on the calling thread, with every line still queued: for a crash, where the game may be gone a
 	 * moment later. Returns the file's path, or null if it couldn't be written.
@@ -132,9 +139,14 @@ public final class DiagWriter {
 	}
 
 	private void write(Object o) throws IOException {
+		if (o instanceof Runnable work) {
+			work.run();
+			return;
+		}
 		if (o instanceof Report r) {
-			Files.createDirectories(dir);
-			Files.writeString(dir.resolve(r.name()), r.text(), StandardCharsets.UTF_8);
+			Path file = dir.resolve(r.name());
+			Files.createDirectories(file.getParent());
+			Files.writeString(file, r.text(), StandardCharsets.UTF_8);
 			return;
 		}
 		BufferedWriter w = today();

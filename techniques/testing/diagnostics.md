@@ -38,11 +38,27 @@ never blocks the game (a full queue drops and counts). A tested session with for
 Any player, no permission needed, 15 s apart: writes a server `mark-*.txt` (the last minute's ticks, the state, two minutes
 of events) and has their own game write its `mark-*.txt` too. Tell players: "when it lags, type /lagmark".
 
+## `/bugreport [what happened]` (owner, 2026-12-10)
+
+`logs/overcraft/bugreports/<time>-<player>/` on the server: `report.txt`, `server.txt`, `client.txt`. Code: `BugReports`
+(server), `ClientBugReport` and `BugReportScreen` (client), `BugLog` (what travels).
+
+- Both logs are taken as the command lands, not at Send: minutes of typing would push the bug out of the recorder.
+- `client.txt` is the client's snapshot (5 min of events) plus what's on its disk: the day log's last 30 min and its three
+  newest crash, hang and spike reports from them. The disk outlives a crash, so "my game crashed, I'm back, /bugreport" works.
+- It leaves the player's computer, so `BugLog.redact` takes out the account name in paths and network addresses; the book says
+  the log is sent. `server.txt` is the server's own log, unredacted: keep it private.
+- Sent gzipped, 16 KB a tick (about 30 KB in all, seen), at most 1 MB; the server takes pieces only for that player's latest
+  report, in order, and unpacks at most 8 MB, on the writer's thread. One new report per player per 30 s; an unsent one is
+  resumed for 5 min. Past 256 MB the oldest reports lose their logs, never `report.txt`.
+- The text box is Minecraft's `MultiLineEditBox`: a height of 9 x lines + 5 is what leaves the top line whole when scrolled.
+
 ## Reading them
 
 ```
 py tools/diag_lookup.py <logs folder or zip> "2026-12-01 20:47"     # +/- 5 min: heartbeats, the mod's lines, reports, Minecraft's log
 py tools/diag_lookup.py <logs folder or zip> --spikes               # every report, biggest first
+py tools/diag_lookup.py <logs folder or zip> --bugs                 # every /bugreport and what was written
 ```
 
 The server's folder (`logs/`, `crash-reports/`) and each player's `.minecraft/logs/` can all go in one zip.

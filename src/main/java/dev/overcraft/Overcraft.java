@@ -124,6 +124,9 @@ public class Overcraft implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(PingPayload.TYPE, PingPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PingPayload.TYPE, PingPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(dev.overcraft.diag.MarkPayload.TYPE, dev.overcraft.diag.MarkPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(dev.overcraft.diag.BugReportOpenPayload.TYPE, dev.overcraft.diag.BugReportOpenPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(dev.overcraft.diag.BugReportTextPayload.TYPE, dev.overcraft.diag.BugReportTextPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(dev.overcraft.diag.BugReportLogPayload.TYPE, dev.overcraft.diag.BugReportLogPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(dev.overcraft.net.StatsPayload.TYPE, dev.overcraft.net.StatsPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HeroSyncPayload.TYPE, HeroSyncPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HeroActionPayload.TYPE, HeroActionPayload.CODEC);
@@ -174,6 +177,10 @@ public class Overcraft implements ModInitializer {
 				Comms.callout(context.player(), callout);
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(dev.overcraft.diag.BugReportTextPayload.TYPE,
+			(payload, context) -> dev.overcraft.diag.BugReports.text(context.player(), payload));
+		ServerPlayNetworking.registerGlobalReceiver(dev.overcraft.diag.BugReportLogPayload.TYPE,
+			(payload, context) -> dev.overcraft.diag.BugReports.log(context.player(), payload));
 		ServerPlayNetworking.registerGlobalReceiver(PingPayload.TYPE,
 			(payload, context) -> dev.overcraft.comms.Pings.ping(context.player(), payload));
 		ServerPlayNetworking.registerGlobalReceiver(EmotePayload.TYPE,
@@ -329,6 +336,7 @@ public class Overcraft implements ModInitializer {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> {
 			OvercraftCommand.register(dispatcher);
 			dev.overcraft.diag.ServerDiag.register(dispatcher);
+			dev.overcraft.diag.BugReports.register(dispatcher);
 			dev.overcraft.lifeweaver.Freaks.register(dispatcher);
 		});
 		// a hero who dies leaves play at once (#100: HeroKit.leavePlay): Brigitte's barrier goes down (it stood on over her body,

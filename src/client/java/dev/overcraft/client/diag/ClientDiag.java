@@ -32,6 +32,7 @@ public final class ClientDiag {
 			+ (client.isLocalServer() ? "this game's own world" : "a server") + " as " + client.getUser().getName()));
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> Diag.line("C", "DISCONNECTED"));
 		ClientPlayNetworking.registerGlobalReceiver(MarkPayload.TYPE, (payload, context) -> mark(payload.note()));
+		ClientBugReport.init();
 	}
 
 	/**
@@ -92,14 +93,19 @@ public final class ClientDiag {
 
 	/** The server's /lagmark reached this player: their game writes its side of the same moment. */
 	private static void mark(String note) {
+		Diag.report("mark", "C", snapshot("C MARK" + (note.isEmpty() ? "" : ": " + note), 120_000));
+	}
+
+	/** This game as it is now: recent frames, the state, and the last {@code ms} of events. */
+	static String snapshot(String title, long ms) {
 		StringBuilder sb = new StringBuilder(64 * 1024);
-		Diag.headerFor(sb, "C MARK" + (note.isEmpty() ? "" : ": " + note));
+		Diag.headerFor(sb, title);
 		sb.append("\n-- recent frames (ms, oldest first) --\n");
 		FRAME.recentFrames(sb, 600);
 		sb.append("\n-- state --\n");
 		describe(sb);
 		Diag.systemBlock(sb);
-		Diag.recentBlock(sb, 120_000, 6000);
-		Diag.report("mark", "C", sb.toString());
+		Diag.recentBlock(sb, ms, 6000);
+		return sb.toString();
 	}
 }

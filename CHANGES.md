@@ -4,6 +4,23 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## 2026-12-10: 0.3.142
+
+- **`/bugreport` (owner: "creates a client and server side log, and then presents a book UI to type an explanation"; "low
+  friction"; #189).** Both logs are taken the moment the command runs, then a book opens to write in. The player's game sends
+  its side by itself. Each report is a folder on the server, `logs/overcraft/bugreports/<time>-<player>/`: `report.txt` (who,
+  as which hero, where, what they wrote), `server.txt`, `client.txt`. `/bugreport <what happened>` skips the book. Escape, a
+  death or a disconnect keeps the draft for the next `/bugreport`, and the logs are kept even if nothing is ever written. The
+  server's console shows each one as it comes in; `py tools/diag_lookup.py <logs> --bugs` lists them. Before it's sent, the
+  player's log loses their computer's account name and any network address. How it works: `techniques/testing/diagnostics.md`.
+- Played on the dev client (its own server), real keyboard: Enter, `/bugreport`, both logs on the server within a second; a
+  long text scrolls; Enter makes a new line; Escape, then `/bugreport`: the draft is back, the same report; Tab, Tab, Enter
+  sends; the one-line form; a second report within 30 s refused; killed while typing, respawned, `/bugreport`: the draft is
+  back; Cancel; a report after a restart holds the earlier session's log. Found and fixed: the scrolled top line was cut, the
+  scroll bar sat on the page's edge, the Java version was taken for a network address. Send and Cancel were pressed by key and
+  by the harness: the simulated mouse's clicks didn't register in the game (nor on Minecraft's own book's Done). Not tried: a
+  real mouse, a dedicated server, two players, a slow connection.
+
 ## 2026-12-05: 0.3.141
 
 - **Kicked for "floating too long" on a server (#188).** A hero who stays in open air without falling for over 4 s (Illari's
