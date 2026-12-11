@@ -66,6 +66,15 @@ final class DevPvp {
 			// "lead <m/s>": the aim leads by what's on screen, for a projectile this fast; 0: on it
 			case "lead" -> lead = Double.parseDouble(a[1]);
 			// "dodge on": the shooter strafes too, 0.7 s each way
+			case "ownshots" -> {
+				if (a[1].equals("stats")) {
+					dev.overcraft.Overcraft.LOG.info("OWNSHOTS {}", dev.overcraft.client.ClientShots.stats());
+					break;
+				}
+				dev.overcraft.client.ClientShots.on = !a[1].equals("off");
+				dev.overcraft.client.ClientShots.trace = a[1].equals("trace");
+				dev.overcraft.client.ClientShots.clearStats();
+			}
 			case "dodge" -> {
 				dodging = a[1].equals("on");
 				strafe(false, false);

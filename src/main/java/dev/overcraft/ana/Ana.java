@@ -508,7 +508,7 @@ public final class Ana implements HeroKit {
 	 * Where the dart leaves, from her eyes in her look's frame (right, up, ahead, m): her rifle's muzzle (its hardpoint
 	 * 0006, 0.9 m ahead of her hands) is out in front; ours a point by the crosshair until measured on her model.
 	 */
-	private static final double MUZZLE_RIGHT = 0.18, MUZZLE_UP = -0.12, MUZZLE_AHEAD = 0.6;
+	public static final double MUZZLE_RIGHT = 0.18, MUZZLE_UP = -0.12, MUZZLE_AHEAD = 0.6;
 
 	static Vec3 fromEyes(ServerPlayer player, double right, double up, double ahead) {
 		Vec3 eye = player.getEyePosition();

@@ -226,6 +226,11 @@ public final class ClientSojourn {
 		return net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(dev.overcraft.client.controls.HeroControls.get(action));
 	}
 
+	/** Its recovery, or Overclock's cast: her rounds wait too (ClientShots). */
+	static boolean locked() {
+		return System.nanoTime() < lockedUntil;
+	}
+
 	/** She can't fire it for this long from now (s). A shot from the server has arrived: nothing more is on its way. */
 	public static void locked(double seconds) {
 		lockedUntil = System.nanoTime() + (long) (seconds * 1.0e9);

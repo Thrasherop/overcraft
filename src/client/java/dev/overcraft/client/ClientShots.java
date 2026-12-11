@@ -1,0 +1,487 @@
+package dev.overcraft.client;
+
+import dev.overcraft.Overcraft;
+import dev.overcraft.client.effect.KirikoFx;
+import dev.overcraft.hero.Hero;
+import dev.overcraft.net.EffectPayload;
+import dev.overcraft.net.HeroInputPayload;
+import dev.overcraft.net.HeroSyncPayload;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Your own shot, seen and heard as you click (#194, its idea 3): the weapon's clip, its sound, its muzzle and, where the bullet goes
+ * exactly where you aim, its line. The server still decides what a shot does: the hit marker, the damage and the other players' copies
+ * are its own, a ping later.
+ *
+ * <p>The server doesn't know any of this. It sends its copy of the shot as it always did, and this drops it once, for a shot already
+ * shown ({@link #echo}). A shot it fires that wasn't called here plays as it arrives; one called here that it never fires (a stun on
+ * its way) is a shot without an effect, and nothing is called again until the server fires or a second passes.
+ *
+ * <p>Not here: Sojourn's Charged Shot (ClientSojourn has its own), the beams and the mech's cannons (held streams), melee weapons.
+ */
+public final class ClientShots {
+	/** Off: every shot waits for the server's copy (the dev harness's "pvp ownshots off"). */
+	public static boolean on = true;
+
+	/** Ours: after an ability, the ultimate or a melee, its cast holds the gun back for a time the client isn't told. */
+	private static final long CAST_NANOS = 1_000_000_000L;
+	/** Ours: beyond the ping, how late the server's copy may be: its tick, ours, a slow frame. */
+	private static final long LATE_NANOS = 250_000_000L;
+	private static final long TICK_NANOS = 50_000_000L;
+
+	/** One weapon's shot as the server would announce it: {@code drops} every name its copy may come under. */
+	private record Shot(String clip, double ticks, List<String> own, List<String> world, List<EffectPayload> effects, Set<String> drops) {
+	}
+
+	/** A shot shown here whose copy hasn't come yet. */
+	private static final class Shown {
+		final long at = System.nanoTime();
+		final double ticks;
+		final Set<String> left;
+		boolean answered;
+
+		final boolean press;
+
+		Shown(Shot shot, boolean press) {
+			this.press = press;
+			ticks = shot.ticks;
+			left = new HashSet<>(shot.drops);
+		}
+	}
+
+	private static final List<Shown> SHOWN = new ArrayList<>();
+	private static Hero hero;
+	private static long nextAt, blockedUntil, roundTrip, lastGap;
+	/** Let go since the last shot: the next is a burst's first (Tracer, Sojourn, Lifeweaver). */
+	private static boolean first = true;
+
+	/** For the dev harness: shots shown here, those the server fired, those it didn't, those it fired unshown. */
+	public static int shown, answered, refused, unshown;
+	private static long lead;
+
+	private ClientShots() {
+	}
+
+	public static void reset() {
+		SHOWN.clear();
+		nextAt = blockedUntil = roundTrip = lastGap = 0;
+		first = true;
+	}
+
+	/** The harness's "pvp ownshots trace": each shot, copy and refusal in the log. */
+	public static boolean trace;
+	private static long traceFrom;
+
+	private static void trace(String what) {
+		if (trace) {
+			long now = System.nanoTime();
+			traceFrom = traceFrom == 0 || now - traceFrom > 60_000_000_000L ? now : traceFrom;
+			HeroSyncPayload s = ClientHero.sync();
+			dev.overcraft.Overcraft.LOG.info("SHOT {} {} (ammo {} reload {} waiting {} mode {})", String.format(java.util.Locale.ROOT, "%.0f", (now - traceFrom) / 1e6), what,
+				s.primaryAmmo(), s.primaryReload(), SHOWN.size(), s.mode());
+		}
+	}
+
+	public static String stats() {
+		return String.format(java.util.Locale.ROOT, "shown %d answered %d refused %d unshown %d, %d ms ahead, round trip %d ms", shown, answered, refused, unshown, answered == 0 ? 0 : lead / answered / 1_000_000, roundTrip / 1_000_000);
+	}
+
+	public static void clearStats() {
+		shown = answered = refused = unshown = 0;
+		lead = 0;
+	}
+
+	/** A fire button went down ({@code held}: the buttons as they are now). */
+	static void pressed(int held) {
+		fire(held, true);
+	}
+
+	/** Each tick of the hero's controls: the shots of a held button, at the weapon's rate. */
+	static void tick(int held, int pressed) {
+		long now = System.nanoTime();
+		if (ClientHero.hero() != hero) {
+			hero = ClientHero.hero();
+			long ping = roundTrip;
+			reset();
+			roundTrip = ping;
+		}
+		expire(now);
+		HeroSyncPayload s = ClientHero.sync();
+		if ((pressed & HeroInputPayload.PRESS_ABILITY_1) != 0 && s.ability1Cooldown() <= 0.1
+			|| (pressed & HeroInputPayload.PRESS_ABILITY_2) != 0 && s.ability2Cooldown() <= 0.1
+			|| (pressed & HeroInputPayload.PRESS_ULTIMATE) != 0 && s.ultCharge() >= s.ultCost()
+			|| (pressed & HeroInputPayload.PRESS_MELEE) != 0) {
+			blockedUntil = now + CAST_NANOS + roundTrip;
+		}
+		if ((pressed & HeroInputPayload.PRESS_RELOAD) != 0) {
+			// until the server says it's reloading
+			blockedUntil = Math.max(blockedUntil, now + LATE_NANOS + roundTrip);
+		}
+		if ((held & (HeroInputPayload.HELD_PRIMARY | HeroInputPayload.HELD_SECONDARY)) == 0) {
+			if (!first && hero == Hero.TRACER) {
+				// 0.2 s from a burst's end to the next (Tracer.REFIRE_LOCK)
+				nextAt = Math.max(nextAt, now + (long) (dev.overcraft.tracer.TracerStats.REFIRE_LOCK * 1e9));
+			}
+			first = true;
+			return;
+		}
+		fire(held, false);
+	}
+
+	private static void fire(int held, boolean press) {
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = mc.player;
+		long now = System.nanoTime();
+		// (a tick early is the same tick for the server's clock)
+		if (!on || player == null || mc.level == null || ClientHero.hero() != hero || now < blockedUntil || now + TICK_NANOS / 5 < nextAt || !player.isAlive()
+			|| ClientPotg.active()) {
+			return;
+		}
+		HeroSyncPayload s = ClientHero.sync();
+		int waiting = 0;
+		for (Shown w : SHOWN) {
+			waiting += w.answered ? 0 : 1;
+		}
+		Shot shot = shot(mc, player, s, held, press, waiting);
+		if (shot == null) {
+			return;
+		}
+		if (waiting > 0 && waiting * shot.ticks * TICK_NANOS > roundTrip + LATE_NANOS + shot.ticks * TICK_NANOS) {
+			// the server fires more slowly than this thinks: its copies set the pace
+			return;
+		}
+		double rate = s.rushed() ? 1 + dev.overcraft.kiriko.KirikoStats.RUSH_ATTACK_SPEED : 1;
+		long gap = (long) (shot.ticks / rate * TICK_NANOS);
+		lastGap = gap;
+		nextAt = press || now - nextAt > TICK_NANOS ? now + gap : nextAt + gap;
+		boolean begins = press || first;
+		first = false;
+		shown++;
+		trace("shown " + shot.clip);
+		SHOWN.add(new Shown(shot, begins));
+		play(mc, player, shot);
+	}
+
+	private static void play(Minecraft mc, LocalPlayer player, Shot shot) {
+		if (shot.clip != null) {
+			OvercraftClient.action(player.getId(), shot.clip, (mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)) / 20f);
+		}
+		for (String sound : shot.own) {
+			ClientHero.playOwn(Overcraft.id(sound), 1, 1, player.getRandom().nextLong());
+		}
+		Vec3 eye = player.getEyePosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		for (String sound : shot.world) {
+			SoundEvent event = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(Overcraft.id(sound));
+			if (event != null) {
+				mc.level.playLocalSound(eye.x, eye.y, eye.z, event, SoundSource.PLAYERS, 1, 1, false);
+			}
+		}
+		for (EffectPayload effect : shot.effects) {
+			KirikoFx.play(effect);
+		}
+	}
+
+	private static void expire(long now) {
+		for (Iterator<Shown> it = SHOWN.iterator(); it.hasNext(); ) {
+			Shown w = it.next();
+			long wait = roundTrip == 0 ? 1_000_000_000L : roundTrip * 3 / 2 + LATE_NANOS;
+			if (now - w.at > wait) {
+				it.remove();
+				if (!w.answered) {
+					refused++;
+					trace("refused");
+					blockedUntil = Math.max(blockedUntil, now + CAST_NANOS);
+				}
+			}
+		}
+	}
+
+	// ---- the server's copy ----
+
+	/** A clip the server plays on this player: true when it was already shown. */
+	public static boolean echoClip(int entityId, String clip) {
+		LocalPlayer me = Minecraft.getInstance().player;
+		if (me == null || entityId != me.getId()) {
+			return false;
+		}
+		if (echo("clip:" + clip)) {
+			return true;
+		}
+		if (clip.equals("fire") || clip.equals("ads_fire") || clip.startsWith("throw_kunai") || clip.startsWith("throw_ofuda") || clip.equals("fire_blaster") || clip.equals("fire_thorn")) {
+			// it fires, and this hadn't seen it coming: whatever held the gun is over
+			unshown++;
+			trace("unshown " + clip);
+			blockedUntil = 0;
+			nextAt = Math.max(nextAt, System.nanoTime() + lastGap - roundTrip);
+		}
+		return false;
+	}
+
+	public static boolean echoOwnSound(Identifier sound) {
+		return echo("sound:" + sound.getPath());
+	}
+
+	/** A sound in the world: this player's own when it's at them. */
+	public static boolean echoSound(Identifier sound, double x, double y, double z) {
+		return !SHOWN.isEmpty() && sound.getNamespace().equals(Overcraft.MOD_ID) && near(x, y, z) && echo("sound:" + sound.getPath());
+	}
+
+	public static boolean echoEffect(EffectPayload e) {
+		LocalPlayer me = Minecraft.getInstance().player;
+		return !SHOWN.isEmpty() && me != null && (e.entity() == me.getId() || e.entity() < 0) && (e.entity() >= 0 || near(e.x(), e.y(), e.z())) && echo("fx:" + e.effect());
+	}
+
+	private static boolean near(double x, double y, double z) {
+		LocalPlayer me = Minecraft.getInstance().player;
+		return me != null && me.getEyePosition().distanceToSqr(x, y, z) < 4 * 4;
+	}
+
+	private static boolean echo(String name) {
+		for (Shown w : SHOWN) {
+			if (w.left.remove(name)) {
+				if (!w.answered) {
+					w.answered = true;
+					answered++;
+					trace("answered " + name);
+					answered(System.nanoTime() - w.at, w.press);
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * A shot's copy came {@code trip} after it was shown. For a press that's the ping (and the server's tick). Later shots of a held button are the server's to
+	 * time: shown right, each is that same ping ahead of its copy, so one further ahead holds the next back and one less far ahead brings it on.
+	 */
+	private static void answered(long trip, boolean press) {
+		lead += trip;
+		if (press) {
+			roundTrip = roundTrip == 0 ? Math.min(trip, LONGEST_TRIP_NANOS) : roundTrip + (Math.min(trip, roundTrip + 2 * TICK_NANOS) - roundTrip) / 4;
+			return;
+		}
+		long off = trip - roundTrip;
+		if (Math.abs(off) > TICK_NANOS / 2) {
+			nextAt += Math.clamp(off / 4, -lastGap / 4, lastGap / 2);
+		}
+	}
+
+	/** Ours: the first shot's copy can wait a second while its art loads, and that isn't the ping. */
+	private static final long LONGEST_TRIP_NANOS = 300_000_000L;
+
+	// ---- the weapons ----
+
+	private static final int P = HeroInputPayload.HELD_PRIMARY, S = HeroInputPayload.HELD_SECONDARY;
+
+	private static Shot shot(String clip, double ticks, List<String> own, List<String> world, List<EffectPayload> effects, String... also) {
+		Set<String> drops = new HashSet<>(Set.of(also));
+		if (clip != null) {
+			drops.add("clip:" + clip);
+		}
+		own.forEach(n -> drops.add("sound:" + n));
+		world.forEach(n -> drops.add("sound:" + n));
+		effects.forEach(e -> drops.add("fx:" + e.effect()));
+		return new Shot(clip, ticks, own, world, effects, drops);
+	}
+
+	/**
+	 * What this hero's gun does now with these buttons, or null when it wouldn't fire, or might not. The rates and rounds are the kits' own
+	 * constants; {@code waiting}: shots shown that the synced rounds don't know of yet.
+	 */
+	private static Shot shot(Minecraft mc, LocalPlayer me, HeroSyncPayload s, int held, boolean press, int waiting) {
+		if (hero == null) {
+			return null;
+		}
+		boolean left = (held & P) != 0, right = (held & S) != 0;
+		int mode = s.mode();
+		int ammo = s.primaryAmmo() - waiting;
+		boolean loaded = ammo > 0 && s.primaryReload() < 0;
+		switch (hero) {
+			case CASSIDY -> {
+				int no = dev.overcraft.cassidy.Cassidy.MODE_DEADEYE | dev.overcraft.cassidy.Cassidy.MODE_ROLL | dev.overcraft.cassidy.Cassidy.MODE_FIRING
+					| dev.overcraft.cassidy.Cassidy.MODE_CASTING | dev.overcraft.cassidy.Cassidy.MODE_SILVER;
+				// (the right button fans, or aims Silver Bullet: the server's)
+				return !left || right || !loaded || (mode & no) != 0 ? null : shot("fire", 20 * dev.overcraft.cassidy.CassidyStats.PEACEKEEPER_INTERVAL,
+					List.of("cassidy.peacekeeper.fire"), List.of(), List.of(line(mc, me, "cassidy_shot", dev.overcraft.cassidy.CassidyStats.MUZZLE_RIGHT,
+						dev.overcraft.cassidy.CassidyStats.MUZZLE_UP, dev.overcraft.cassidy.CassidyStats.MUZZLE_AHEAD, 0)));
+			}
+			case ASHE -> {
+				if (!left || !loaded || (mode & (dev.overcraft.ashe.Ashe.MODE_RELOAD | dev.overcraft.ashe.Ashe.MODE_CASTING)) != 0) {
+					return null;
+				}
+				if (s.meter() >= 1 && right) {
+					return shot("ads_fire", 20 * dev.overcraft.ashe.AsheStats.ADS_INTERVAL, List.of("ashe.viper.fire_ads"), List.of(),
+						List.of(line(mc, me, "ashe_shot", dev.overcraft.ashe.AsheStats.MUZZLE_RIGHT, dev.overcraft.ashe.AsheStats.MUZZLE_UP, dev.overcraft.ashe.AsheStats.MUZZLE_AHEAD,
+							dev.overcraft.ashe.Ashe.SHOT_SCOPED)));
+				}
+				// from the hip the bullet spreads: its line is the server's
+				return s.meter() > 0 || right ? null : shot("fire", 20 * dev.overcraft.ashe.AsheStats.HIP_INTERVAL, List.of("ashe.viper.fire"), List.of(), List.of());
+			}
+			case WIDOWMAKER -> {
+				if (!left || !loaded || (mode & (dev.overcraft.widowmaker.Widowmaker.MODE_RELOAD | dev.overcraft.widowmaker.Widowmaker.MODE_HOOK
+					| dev.overcraft.widowmaker.Widowmaker.MODE_CASTING)) != 0) {
+					return null;
+				}
+				if (s.meter() >= 1 && right) {
+					float charge = s.secondaryReload();
+					int variant = charge >= 1 ? dev.overcraft.widowmaker.Widowmaker.SHOT_FULL
+						: charge >= dev.overcraft.widowmaker.WidowmakerStats.CHARGE_SOFT ? dev.overcraft.widowmaker.Widowmaker.SHOT_MID : dev.overcraft.widowmaker.Widowmaker.SHOT_SOFT;
+					return shot("ads_fire", 20 * dev.overcraft.widowmaker.WidowmakerStats.SCOPED_RECOVERY,
+						List.of(variant == dev.overcraft.widowmaker.Widowmaker.SHOT_FULL ? "widowmaker.kiss.fire_ads"
+							: variant == dev.overcraft.widowmaker.Widowmaker.SHOT_MID ? "widowmaker.kiss.fire_ads_mid" : "widowmaker.kiss.fire_ads_low"), List.of(),
+						List.of(line(mc, me, "widow_shot", dev.overcraft.widowmaker.WidowmakerStats.MUZZLE_RIGHT, dev.overcraft.widowmaker.WidowmakerStats.MUZZLE_UP,
+							dev.overcraft.widowmaker.WidowmakerStats.MUZZLE_AHEAD, variant)),
+						"sound:widowmaker.kiss.fire_ads", "sound:widowmaker.kiss.fire_ads_mid", "sound:widowmaker.kiss.fire_ads_low");
+				}
+				return s.meter() > 0 || right ? null : shot("fire", 20.0 / dev.overcraft.widowmaker.WidowmakerStats.HIP_RATE, List.of("widowmaker.kiss.fire"), List.of(), List.of());
+			}
+			case ANA -> {
+				if (!left || !loaded || s.meter() > 0 && s.meter() < 1) {
+					return null;
+				}
+				boolean scoped = s.meter() >= 1;
+				EffectPayload muzzle = muzzle(mc, me, "ana_fire", dev.overcraft.ana.Ana.MUZZLE_RIGHT, dev.overcraft.ana.Ana.MUZZLE_UP, dev.overcraft.ana.Ana.MUZZLE_AHEAD);
+				double ticks = 20 * dev.overcraft.ana.AnaStats.RIFLE_RECOVERY;
+				return scoped ? shot("fire", ticks, List.of("ana.rifle.bolt", "ana.rifle.scoped.fire"), List.of("ana.rifle.scoped.shot"),
+					List.of(muzzle, line(mc, me, "ana_tracer", dev.overcraft.ana.Ana.MUZZLE_RIGHT, dev.overcraft.ana.Ana.MUZZLE_UP, dev.overcraft.ana.Ana.MUZZLE_AHEAD, 0)))
+					: shot("fire", ticks, List.of("ana.rifle.bolt", "ana.rifle.fire"), List.of("ana.rifle.dart.shot"), List.of(muzzle));
+			}
+			case TRACER -> {
+				int rounds = s.primaryAmmo() - waiting * dev.overcraft.tracer.TracerStats.AMMO_PER_SHOT;
+				return !left || rounds < dev.overcraft.tracer.TracerStats.AMMO_PER_SHOT || s.primaryReload() >= 0 || (mode & dev.overcraft.tracer.Tracer.MODE_RECALL) != 0 ? null
+					: shot("fire", 20 / dev.overcraft.tracer.TracerStats.RATE, List.of(first ? "tracer.pistol.fire_first" : "tracer.pistol.fire"), List.of(), List.of(),
+					"sound:tracer.pistol.fire_first", "sound:tracer.pistol.fire");
+			}
+			case SOMBRA -> {
+				return !left || !loaded ? null : shot("fire", 20 / dev.overcraft.sombra.SombraStats.PISTOL_RATE, List.of("sombra.pistol.fire"), List.of("sombra.pistol.shot"),
+					List.of(muzzle(mc, me, "sombra_fire", dev.overcraft.sombra.Sombra.MUZZLE_RIGHT, dev.overcraft.sombra.Sombra.MUZZLE_UP, dev.overcraft.sombra.Sombra.MUZZLE_AHEAD)));
+			}
+			case ILLARI -> {
+				// (one at a time: the charge it fires is the server's)
+				float charge = s.secondaryReload();
+				if (!left || right || !loaded || waiting > 0 || s.ultActive() || (mode & (dev.overcraft.illari.Illari.MODE_BEAM | dev.overcraft.illari.Illari.MODE_FLIGHT)) != 0
+					|| !dev.overcraft.illari.Illari.fires(press, true, charge)) {
+					return null;
+				}
+				EffectPayload line = line(mc, me, "illari_shot", dev.overcraft.illari.IllariStats.MUZZLE_RIGHT, dev.overcraft.illari.IllariStats.MUZZLE_UP, dev.overcraft.illari.IllariStats.MUZZLE_AHEAD, 0);
+				return shot("fire", 20 * dev.overcraft.illari.IllariStats.RECOVERY, List.of(charge >= 1 ? "illari.rifle.fire" : "illari.rifle.fire_uncharged"), List.of(), List.of(line),
+					"sound:illari.rifle.fire", "sound:illari.rifle.fire_uncharged");
+			}
+			case SOJOURN -> {
+				return !left || right || !loaded || ClientSojourn.locked() ? null : shot("fire", 20 / dev.overcraft.sojourn.SojournStats.RAILGUN_RATE,
+					List.of(first ? "sojourn.railgun.fire_first" : "sojourn.railgun.fire"), List.of("sojourn.railgun.projectile"), List.of(),
+					"sound:sojourn.railgun.fire_first", "sound:sojourn.railgun.fire");
+			}
+			case DVA -> {
+				return !left || !loaded || (mode & dev.overcraft.dva.Dva.FORM_BITS) != dev.overcraft.dva.Dva.PILOT ? null
+					: shot("fire", 20 / dev.overcraft.dva.DvaStats.LIGHT_GUN_RATE, List.of(), List.of("dva.gun.fire"), List.of());
+			}
+			case KIRIKO -> {
+				if (left && loaded) {
+					return shot("throw_kunai", 20 * dev.overcraft.kiriko.KirikoStats.KUNAI_RECOVERY, List.of("kiriko.kunai.throw"), List.of(), List.of());
+				}
+				int each = dev.overcraft.kiriko.KirikoStats.OFUDA_PER_THROW;
+				return !right || s.primaryReload() >= 0 || s.secondaryAmmo() - waiting * each < each ? null
+					: shot("throw_ofuda", 20.0 / dev.overcraft.kiriko.KirikoStats.OFUDA_THROWS_PER_SECOND, List.of("kiriko.ofuda.throw"), List.of(), List.of());
+			}
+			case PHARAH -> {
+				return !left || !loaded || (mode & dev.overcraft.pharah.Pharah.MODE_BARRAGE) != 0 ? null
+					: shot("fire", 20 * dev.overcraft.pharah.PharahStats.RECOVERY, List.of("pharah.rocket.fire"), List.of(),
+					List.of(muzzle(mc, me, "pharah_launch", dev.overcraft.pharah.PharahStats.MUZZLE_RIGHT, dev.overcraft.pharah.PharahStats.MUZZLE_UP, dev.overcraft.pharah.PharahStats.MUZZLE_AHEAD)));
+			}
+			case JUNKRAT -> {
+				return !left || !loaded || (mode & dev.overcraft.junkrat.Junkrat.MODE_TIRE) != 0 ? null
+					: shot("fire", 20 * dev.overcraft.junkrat.JunkratStats.FRAG_INTERVAL, List.of("junkrat.frag.fire"), List.of(),
+					List.of(muzzle(mc, me, "jr_frag_launch", dev.overcraft.junkrat.JunkratStats.MUZZLE_RIGHT, dev.overcraft.junkrat.JunkratStats.MUZZLE_UP, dev.overcraft.junkrat.JunkratStats.MUZZLE_AHEAD)));
+			}
+			case TORBJORN -> {
+				if (s.primaryReload() >= 0 || (mode & (dev.overcraft.torbjorn.Torbjorn.MODE_HAMMER | dev.overcraft.torbjorn.Torbjorn.MODE_MOLTEN)) != 0) {
+					return null;
+				}
+				double r = dev.overcraft.torbjorn.TorbjornStats.MUZZLE_RIGHT, u = dev.overcraft.torbjorn.TorbjornStats.MUZZLE_UP, a = dev.overcraft.torbjorn.TorbjornStats.MUZZLE_AHEAD;
+				if (left && ammo > 0) {
+					return shot("fire", 20 * dev.overcraft.torbjorn.TorbjornStats.RIVET_INTERVAL, List.of("torbjorn.rivet.fire"), List.of(), List.of(muzzle(mc, me, "torb_muzzle", r, u, a)));
+				}
+				int each = dev.overcraft.torbjorn.TorbjornStats.ALT_AMMO;
+				return !right || s.primaryAmmo() - waiting * each < each ? null
+					: shot("fire", 20 * dev.overcraft.torbjorn.TorbjornStats.ALT_INTERVAL, List.of("torbjorn.rivet.alt_fire"), List.of(), List.of(muzzle(mc, me, "torb_alt_muzzle", r, u, a)));
+			}
+			case JUNO -> {
+				int each = dev.overcraft.juno.JunoStats.VOLLEY;
+				return !left || s.primaryAmmo() - waiting * each <= 0 || s.primaryReload() >= 0 || (mode & dev.overcraft.juno.Juno.MODE_GLIDE) != 0 ? null
+					: shot("fire", 20 * (each / dev.overcraft.juno.JunoStats.VOLLEY_RATE + dev.overcraft.juno.JunoStats.VOLLEY_RECOVERY), List.of("juno.mediblaster.volley"),
+					List.of("juno.mediblaster.projectile"), List.of());
+			}
+			case LUCIO -> {
+				int each = dev.overcraft.lucio.LucioStats.AMP_PER_VOLLEY;
+				return !left || s.primaryAmmo() - waiting * each <= 0 || s.primaryReload() >= 0 ? null
+					: shot("fire", 20 * dev.overcraft.lucio.LucioStats.AMP_VOLLEY_TIME, List.of("lucio.amp.fire"), List.of(), List.of());
+			}
+			case MERCY -> {
+				int no = dev.overcraft.mercy.Mercy.FLAG_SWAP | dev.overcraft.mercy.Mercy.FLAG_RESURRECT | dev.overcraft.mercy.Mercy.FLAG_VALKYRIE_CAST;
+				boolean rounds = ammo > 0 || (mode & dev.overcraft.mercy.Mercy.FLAG_VALKYRIE) != 0;
+				return !left || !rounds || s.primaryReload() >= 0 || (mode & dev.overcraft.mercy.Mercy.FLAG_BLASTER) == 0 || (mode & no) != 0 ? null
+					: shot("fire_blaster", 20 / dev.overcraft.mercy.MercyStats.BLASTER_RATE, List.of(), List.of("mercy.blaster.fire"), List.of());
+			}
+			case LIFEWEAVER -> {
+				int each = dev.overcraft.lifeweaver.LifeweaverStats.THORN_AMMO_PER_VOLLEY;
+				return !right || s.secondaryAmmo() - waiting * each < each || s.primaryReload() >= 0 || s.secondaryReload() >= 0
+					|| (mode & dev.overcraft.lifeweaver.Lifeweaver.FLAG_THORNS) == 0 || (mode & dev.overcraft.lifeweaver.Lifeweaver.FLAG_SWAP) != 0 ? null
+					: shot("fire_thorn", 20 / dev.overcraft.lifeweaver.LifeweaverStats.VOLLEYS_PER_SECOND,
+					first ? List.of("lifeweaver.thorn.fire_start", "lifeweaver.thorn.fire") : List.of("lifeweaver.thorn.fire"), List.of("lifeweaver.thorn.shot"), List.of());
+			}
+			case JETPACK_CAT -> {
+				return !left || !loaded || s.ultActive() ? null
+					: shot("fire", 20 * dev.overcraft.jetpackcat.JetpackCatStats.VOLLEY_TIME, List.of("jetpack_cat.paw.fire"), List.of(), List.of());
+			}
+			default -> {
+				return null;
+			}
+		}
+	}
+
+	// ---- where it leaves and where it ends ----
+
+	/** The gun's muzzle, as the kits place it (fromEyes): from the eyes, right, up and ahead along the aim. */
+	private static Vec3 from(Minecraft mc, LocalPlayer me, Vec3 eye, Vec3 look, double right, double up, double ahead) {
+		Vec3 side = look.cross(new Vec3(0, 1, 0));
+		side = side.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : side.normalize();
+		Vec3 at = eye.add(side.scale(right)).add(side.cross(look).normalize().scale(up)).add(look.scale(ahead));
+		return mc.level.clip(new ClipContext(eye, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, me)).getType() == HitResult.Type.MISS ? at : eye;
+	}
+
+	private static EffectPayload muzzle(Minecraft mc, LocalPlayer me, String effect, double right, double up, double ahead) {
+		Vec3 eye = me.getEyePosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)), look = me.getViewVector(1);
+		return effect(effect, from(mc, me, eye, look, right, up, ahead), look, me.getId(), 0);
+	}
+
+	/** A bullet's line to the first block or creature (not an ally: they let it through) on the aim, as the last frame drew them. */
+	private static EffectPayload line(Minecraft mc, LocalPlayer me, String effect, double right, double up, double ahead, int variant) {
+		Vec3 eye = me.getEyePosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)), look = me.getViewVector(1);
+		Vec3 from = from(mc, me, eye, look, right, up, ahead);
+		Vec3 stop = mc.level.clip(new ClipContext(eye, eye.add(look.scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, me)).getLocation();
+		stop = ClientShown.firstHit(mc, me, eye, stop);
+		return effect(effect, from, stop.subtract(from), me.getId(), variant);
+	}
+
+	/** How far a line is drawn with nothing in its way (the kits' ranges are 70 to 300 m: ours, past what's drawn). */
+	private static final double RANGE = 120;
+
+	private static EffectPayload effect(String effect, Vec3 at, Vec3 dir, int entity, int variant) {
+		return new EffectPayload(effect, at.x, at.y, at.z, (float) dir.x, (float) dir.y, (float) dir.z, entity, variant, false);
+	}
+}

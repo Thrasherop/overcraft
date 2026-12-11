@@ -2,7 +2,7 @@
 
 Up: [map](../README.md). Beside it: [allies](allies.md), [minecraft_26](minecraft_26.md). Asked for by the owner, 2026-12-10: "it just
 feels very latency bound"; "identify what could be sharpened and the performance implications"; "we dont need anticheat";
-"analyze projectile sizes and hitboxes". **Built: 1, 2, 4 and 5, and the bodies (0.3.147). Not built: 3 and 6.**
+"analyze projectile sizes and hitboxes". **Built: 1, 2, 4 and 5, and the bodies (0.3.147); 3 (0.3.148). Not built: 6, and drawing your own projectile before the server makes it.**
 
 ## What was built, and how it measures (2026-12-11)
 
@@ -30,6 +30,18 @@ ahead, as idea 4 below says, but by testing each step against the thrower's view
   runner's body snapped upright. `HeroBoxes.run` keeps a run 3 ticks.
 - A test aim at Minecraft's middle isn't aim at the body: running, Ana's is 30 cm to one side of it.
 - A target the test can kill spoils the rest of the run: the first head shot did. `DevPvp` keeps it alive.
+
+### Your own shot at once (idea 3, `ClientShots`, 0.3.148)
+
+The client works out from the synced state whether its gun fires now, plays the clip, sound and muzzle (and the line, where the bullet goes
+exactly where the aim is), and drops the server's copy of that shot once when it comes. The server needed no change. Hit markers, damage,
+spread bullets' lines and the projectiles themselves stay the server's.
+
+- At 100 ms of ping each shot is shown about 130 ms before its copy (the ping and the server's tick), 20 heroes' guns tried.
+- **A held button is the server's to time.** Counting the gun's rate here alone, the two drifted: after a hitch the client ran 0.4 s ahead for the
+  rest of the magazine. Now each copy's lateness against the ping (measured on presses) moves the next shot.
+- Fire held through a roll, a grenade, a melee, a reload and an ultimate, six heroes: 7 of 312 shots were shown and never fired.
+- Not here: beams, the mech's cannons, melee weapons. Sojourn's Charged Shot had its own already (`ClientSojourn`).
 
 Not tried: two people over a real network. The added lag holds back only the shooter's own messages, not everyone's places on the way in
 (a ping there adds to the gap the shooter's view covers, up to 6 m).

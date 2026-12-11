@@ -575,7 +575,7 @@ public final class Sombra implements HeroKit {
 	}
 
 	/** Her pistol's muzzle (hp 0006) from her eyes in her look's frame: ours until measured on her model (Ana's way). */
-	private static final double MUZZLE_RIGHT = 0.22, MUZZLE_UP = -0.18, MUZZLE_AHEAD = 0.55;
+	public static final double MUZZLE_RIGHT = 0.22, MUZZLE_UP = -0.18, MUZZLE_AHEAD = 0.55;
 
 
 	/** {@code dir} turned by an angle up to {@code degrees}, evenly over the cone's disc. */

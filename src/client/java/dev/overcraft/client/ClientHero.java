@@ -445,6 +445,7 @@ public final class ClientHero {
 			dev.overcraft.client.dev.DevLag.out(new HeroInputPayload(held, pressed, extra, wall));
 		}
 		ClientShown.tick(player, held);
+		ClientShots.tick(held, pressed);
 	}
 
 	private static int lastWall;
@@ -452,6 +453,10 @@ public final class ClientHero {
 	/** Kiriko's left button is a switch, not held (its option): only the tick can read it. */
 	static boolean fireToggles(boolean left) {
 		return left && HeroOptions.get().toggleOfuda && hero() == Hero.KIRIKO;
+	}
+
+	static int held() {
+		return lastHeld;
 	}
 
 	static boolean isHeld(int bit) {

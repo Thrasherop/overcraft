@@ -50,7 +50,11 @@ public class OvercraftClient implements ClientModInitializer {
 		ClientPotg.init();
 
 		ClientPlayNetworking.registerGlobalReceiver(HeroSyncPayload.TYPE, (payload, context) -> dev.overcraft.client.dev.DevLag.in(() -> ClientHero.onSync(payload)));
-		ClientPlayNetworking.registerGlobalReceiver(EffectPayload.TYPE, (payload, context) -> dev.overcraft.client.dev.DevLag.in(() -> KirikoFx.play(payload)));
+		ClientPlayNetworking.registerGlobalReceiver(EffectPayload.TYPE, (payload, context) -> dev.overcraft.client.dev.DevLag.in(() -> {
+			if (!ClientShots.echoEffect(payload)) {
+				KirikoFx.play(payload);
+			}
+		}));
 		ClientPlayNetworking.registerGlobalReceiver(KillFeedPayload.TYPE, (payload, context) -> KillFeedHud.add(payload));
 		ClientPlayNetworking.registerGlobalReceiver(dev.overcraft.net.StatsPayload.TYPE,
 			(payload, context) -> dev.overcraft.client.hud.ScoreboardHud.set(payload));
@@ -82,7 +86,11 @@ public class OvercraftClient implements ClientModInitializer {
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(OwnSoundPayload.TYPE, (payload, context) -> dev.overcraft.client.dev.DevLag.in(() ->
-			ClientHero.playOwn(Identifier.parse(payload.sound()), payload.volume(), payload.pitch(), payload.seed())));
+{
+			if (!ClientShots.echoOwnSound(Identifier.parse(payload.sound()))) {
+				ClientHero.playOwn(Identifier.parse(payload.sound()), payload.volume(), payload.pitch(), payload.seed());
+			}
+		}));
 		// Mercy's beams follow her staff and their targets frame by frame, before the effects are drawn
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> ClientShown.drawn(net.minecraft.client.Minecraft.getInstance()));
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> dev.overcraft.client.effect.MercyFx.frame());
@@ -110,20 +118,8 @@ public class OvercraftClient implements ClientModInitializer {
 					HeroAnimator.emote(payload.entityId(), emote[0], context.client().level.getGameTime() / 20f - ran);
 					return;
 				}
-				HeroAnimator.trigger(payload.entityId(), payload.clip(), context.client().level.getGameTime() / 20f);
-				if (payload.clip().startsWith("throw_ofuda") && context.client().level.getEntity(payload.entityId()) instanceof LivingEntity hero) {
-					if (hero == context.client().player && ClientHero.heroView() && context.client().options.getCameraType().isFirstPerson()
-						&& HeroModelRenderer.viewFingertipFresh()) {
-						// her own view: at the flicking fingertip of her arms, following it (a world point stayed behind when
-						// the hand moved on, the seventh critique)
-						KirikoFx.ofudaHandPuffInView();
-					} else {
-						// the puff at her throwing fingers: a little right of and below the eyes, ahead
-						Vec3 look = hero.getViewVector(1);
-						Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
-						KirikoFx.ofudaHandPuff(hero.getEyePosition().add(look.scale(0.7)).add(right.scale(0.18)).add(0, -0.16, 0),
-							KirikoFx.enemyOf(hero));
-					}
+				if (!ClientShots.echoClip(payload.entityId(), payload.clip())) {
+					action(payload.entityId(), payload.clip(), context.client().level.getGameTime() / 20f);
 				}
 			}
 		}));
@@ -131,6 +127,7 @@ public class OvercraftClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.JOIN.register((listener, sender, client) -> ClientHero.onJoin());
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
 			ClientSojourn.reset();
+			ClientShots.reset();
 			dev.overcraft.client.hud.ScoreboardHud.clear();
 			ClientHero.onDisconnect();
 			ClientPotg.onDisconnect();
@@ -472,5 +469,25 @@ public class OvercraftClient implements ClientModInitializer {
 				vanilla.extractRenderState(graphics, delta);
 			}
 		};
+	}
+
+	/** A hero's clip, as of {@code at} (s), with what comes with it: the server's, or this player's own shot as they click (ClientShots). */
+	static void action(int entityId, String clip, float at) {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		HeroAnimator.trigger(entityId, clip, at);
+		if (clip.startsWith("throw_ofuda") && mc.level.getEntity(entityId) instanceof LivingEntity hero) {
+			if (hero == mc.player && ClientHero.heroView() && mc.options.getCameraType().isFirstPerson()
+				&& HeroModelRenderer.viewFingertipFresh()) {
+				// her own view: at the flicking fingertip of her arms, following it (a world point stayed behind when
+				// the hand moved on, the seventh critique)
+				KirikoFx.ofudaHandPuffInView();
+			} else {
+				// the puff at her throwing fingers: a little right of and below the eyes, ahead
+				Vec3 look = hero.getViewVector(1);
+				Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
+				KirikoFx.ofudaHandPuff(hero.getEyePosition().add(look.scale(0.7)).add(right.scale(0.18)).add(0, -0.16, 0),
+					KirikoFx.enemyOf(hero));
+			}
+		}
 	}
 }

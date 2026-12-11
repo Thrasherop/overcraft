@@ -55,6 +55,7 @@ public final class ClientShown {
 			if (!ClientHero.fireToggles(left) && !ClientHero.isHeld(bit)) {
 				DevLag.out(view);
 				ClientHero.holdNow(bit);
+				ClientShots.pressed(ClientHero.held());
 			}
 		} else {
 			clickView = view;
@@ -68,6 +69,22 @@ public final class ClientShown {
 			DevLag.out(clickView);
 		}
 		clickView = null;
+	}
+
+	/** The first creature the last frame drew on the line {@code from -> to}, by its box (an ally lets a shot through), or {@code to}. */
+	static Vec3 firstHit(Minecraft mc, LocalPlayer player, Vec3 from, Vec3 to) {
+		Vec3 best = to;
+		for (Drawn d : frameLevel == mc.level ? FRAME : List.<Drawn>of()) {
+			if (!d.entity.isAlive() || dev.overcraft.hero.Allies.wasAlly(player, d.entity) || d.entity == player.getVehicle()) {
+				continue;
+			}
+			var box = d.entity.getBoundingBox().move(d.at.subtract(d.entity.position()));
+			Vec3 hit = box.clip(from, best).orElse(null);
+			if (hit != null) {
+				best = hit;
+			}
+		}
+		return best;
 	}
 
 	/** Each tick of the hero's controls. */
