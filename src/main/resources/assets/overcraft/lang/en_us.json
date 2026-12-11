@@ -679,6 +679,7 @@
 	"overcraft.options.section.movement": "Movement",
 	"overcraft.options.section.combat": "Weapons and abilities",
 	"overcraft.options.section.interface": "Interface",
+	"overcraft.options.section.minecraft": "Minecraft keys, in hero mode only",
 	"overcraft.options.defaults": "Restore defaults",
 	"overcraft.options.back": "Back",
 	"overcraft.options.cancel": "Cancel",

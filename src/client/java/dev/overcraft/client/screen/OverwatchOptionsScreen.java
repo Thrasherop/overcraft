@@ -37,7 +37,7 @@ import static dev.overcraft.client.hud.HudDraw.outline;
  * Hero mode's options, Overwatch style: tabs across the top (CONTROLS and HERO here; video, sound and mouse open
  * Minecraft's own screens, which hero mode shares). CONTROLS: the hero's key set by section, each action with the hero's
  * own name for it (PRIMARY FIRE: HEALING OFUDA); click a key box, then press a key or mouse button; Esc cancels, Delete
- * clears. HERO: Overwatch's hero-specific options (HeroOptions); click to switch, or the arrows to change a percentage or the hunger bars.
+ * clears. Under them Minecraft's own keys as they are in hero mode (#197; Minecraft mode's are on Minecraft's Controls screen). HERO: Overwatch's hero-specific options (HeroOptions); click to switch, or the arrows to change a percentage or the hunger bars.
  */
 public class OverwatchOptionsScreen extends OwScreen {
 	private static final float LEFT = 130;
@@ -51,7 +51,22 @@ public class OverwatchOptionsScreen extends OwScreen {
 	private static final float LIST_BOTTOM = 980;
 
 	private final Screen parent;
-	private @Nullable Action listening;
+	private @Nullable Slot listening;
+
+	/** What a row's key box sets: a hero's action, or one of Minecraft's keys as it is in hero mode (HeroControls.shared). */
+	private record Slot(@Nullable Action action, net.minecraft.client.@Nullable KeyMapping shared) {
+		InputConstants.Key key() {
+			return action != null ? action.key() : HeroControls.heroKey(shared);
+		}
+
+		boolean conflicts() {
+			return action != null ? HeroControls.conflicts(action) : HeroControls.conflicts(shared);
+		}
+
+		String label() {
+			return Component.translatable(action != null ? "overcraft.controls." + action.id() : shared.getName()).getString().toUpperCase(Locale.ROOT);
+		}
+	}
 
 	/** A tab: a page of this screen (page >= 0) or another screen to open. */
 	private record Tab(String key, @Nullable Supplier<Screen> open, int page) {
@@ -112,7 +127,7 @@ public class OverwatchOptionsScreen extends OwScreen {
 		return ClientHero.hero() != null ? ClientHero.hero() : Hero.KIRIKO;
 	}
 
-	private record Row(@Nullable Section header, @Nullable Action action, float y) {
+	private record Row(@Nullable Section header, @Nullable Slot slot, float y) {
 	}
 
 	private final List<Tab> tabs;
@@ -144,9 +159,16 @@ public class OverwatchOptionsScreen extends OwScreen {
 				rows.add(new Row(section, null, y));
 				y += ROW_H;
 			}
-			rows.add(new Row(null, action, y));
+			rows.add(new Row(null, new Slot(action, null), y));
 			y += ROW_H;
 		}
+		y += 14;
+		rows.add(new Row(Section.MINECRAFT, null, y));
+		for (net.minecraft.client.KeyMapping key : HeroControls.shared()) {
+			y += ROW_H;
+			rows.add(new Row(null, new Slot(null, key), y));
+		}
+		y += ROW_H;
 		listHeight = y - TOP;
 		scroll = Math.clamp(scroll, 0, maxScroll());
 	}
@@ -182,12 +204,12 @@ public class OverwatchOptionsScreen extends OwScreen {
 
 	// ---- input ----
 
-	private @Nullable Action keyBoxAt(double mouseX, double mouseY) {
+	private @Nullable Slot keyBoxAt(double mouseX, double mouseY) {
 		float x = refX(mouseX);
 		float y = refY(mouseY);
 		for (Row row : rows) {
-			if (row.action() != null && shown(row) && y >= rowY(row) && y < rowY(row) + ROW_H - 4 && x >= LEFT && x <= LEFT + WIDTH) {
-				return row.action();
+			if (row.slot() != null && shown(row) && y >= rowY(row) && y < rowY(row) + ROW_H - 4 && x >= LEFT && x <= LEFT + WIDTH) {
+				return row.slot();
 			}
 		}
 		return null;
@@ -234,9 +256,9 @@ public class OverwatchOptionsScreen extends OwScreen {
 		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
 			return super.mouseClicked(event, doubleClick);
 		}
-		Action action = page == CONTROLS ? keyBoxAt(event.x(), event.y()) : null;
-		if (action != null) {
-			listening = action;
+		Slot slot = page == CONTROLS ? keyBoxAt(event.x(), event.y()) : null;
+		if (slot != null) {
+			listening = slot;
 			return true;
 		}
 		if (page == HERO && clickOption(event.x(), event.y())) {
@@ -279,7 +301,11 @@ public class OverwatchOptionsScreen extends OwScreen {
 
 	private void bind(InputConstants.Key key) {
 		if (listening != null) {
-			HeroControls.set(listening, key);
+			if (listening.action() != null) {
+				HeroControls.set(listening.action(), key);
+			} else {
+				HeroControls.set(listening.shared(), key);
+			}
 			listening = null;
 		}
 	}
@@ -310,7 +336,7 @@ public class OverwatchOptionsScreen extends OwScreen {
 		if (page == HERO) {
 			heroPage(g, mouseX, mouseY);
 		}
-		Action hover = listening == null && page == CONTROLS ? keyBoxAt(mouseX, mouseY) : null;
+		Slot hover = listening == null && page == CONTROLS ? keyBoxAt(mouseX, mouseY) : null;
 		Hero hero = ClientHero.hero();
 		for (Row row : page == CONTROLS ? rows : List.<Row>of()) {
 			if (!shown(row)) {
@@ -323,17 +349,17 @@ public class OverwatchOptionsScreen extends OwScreen {
 				HudText.draw(g, Face.BODY, name, LEFT, rowY + 25, 15, ORANGE, Align.LEFT);
 				continue;
 			}
-			Action action = row.action();
-			boolean live = action == listening;
-			fill(g, LEFT, rowY, WIDTH, ROW_H - 4, live || action == hover ? ROW_HOVER : ROW);
-			String name = Component.translatable("overcraft.controls." + action.id()).getString().toUpperCase(Locale.ROOT);
+			Slot slot = row.slot();
+			boolean live = slot.equals(listening);
+			fill(g, LEFT, rowY, WIDTH, ROW_H - 4, live || slot.equals(hover) ? ROW_HOVER : ROW);
+			String name = slot.label();
 			HudText.draw(g, Face.BODY, name, LEFT + 18, rowY + 21, 15, TEXT, Align.LEFT);
-			String what = heroAbility(hero, action);
+			String what = slot.action() == null ? null : heroAbility(hero, slot.action());
 			if (what != null) {
 				float after = LEFT + 18 + HudText.width(Face.BODY, name, 15) + 16;
 				HudText.draw(g, Face.BODY, what, after, rowY + 21, 13, TEXT_DIM, Align.LEFT);
 			}
-			keyCell(g, action, rowY, live);
+			keyCell(g, slot, rowY, live);
 		}
 		if (page == CONTROLS && maxScroll() > 0) {
 			// the scrollbar, right of the list: a faint track, the thumb the share of the list in view
@@ -436,7 +462,7 @@ public class OverwatchOptionsScreen extends OwScreen {
 	}
 
 	/** The action's key, in a box on the right: orange while waiting for a key, red-tinted when shared with another. */
-	private void keyCell(GuiGraphicsExtractor g, Action action, float y, boolean live) {
+	private void keyCell(GuiGraphicsExtractor g, Slot slot, float y, boolean live) {
 		float w = 220;
 		float x = LEFT + WIDTH - w - 4;
 		float h = ROW_H - 10;
@@ -448,9 +474,8 @@ public class OverwatchOptionsScreen extends OwScreen {
 			label = Component.translatable("overcraft.options.press_key").getString().toUpperCase(Locale.ROOT);
 			color = ORANGE;
 		} else {
-			boolean unbound = action.key().equals(InputConstants.UNKNOWN);
-			label = unbound ? "-" : HeroHud.shortKey(action.mapping);
-			color = HeroControls.conflicts(action) ? 0xFFFF6B6B : WHITE;
+			label = slot.key().equals(InputConstants.UNKNOWN) ? "-" : HeroHud.shortKey(slot.key());
+			color = slot.conflicts() ? 0xFFFF6B6B : WHITE;
 		}
 		HudText.draw(g, Face.BODY, label, x + w / 2, y + 2 + h / 2 + 7, 14, color, Align.CENTER);
 	}

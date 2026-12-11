@@ -284,3 +284,10 @@ Found testing on a local dedicated server for the first time (`gradlew runServer
   one (the dying dragon after a POTG): drop updates for unknown ids (PotgBossBarMixin).
 - **Fields that aren't synced data don't reach clients**: a TurretEntity's owner UUID was server-only, so a client-side
   "is this his turret?" never matched. Sync what the client needs (an owner entity id refreshed each tick: it changes on rejoin).
+
+## One key per mode, without touching Minecraft's setting (#197, 2026-12-11)
+
+`HeroControls.shared()` holds a hero-mode key for each of Minecraft's and other mods' keys that work in both modes. Don't swap `KeyMapping.key` itself on G:
+`options.txt` would save the hero's key, and a crash or taking the mod out would keep it. `KeyMappingMixin` answers instead, in the three places Minecraft asks:
+`forAllKeyMappings` (clicks and held keys), `matches(KeyEvent)` / `matchesMouse` (screens) and `matches(Key)` (screenshot, fullscreen, friends).
+A key held across the switch is let go at it, since its release would reach the other set and leave it down for good.

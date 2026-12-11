@@ -15,13 +15,16 @@ import net.minecraft.client.Options;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Hero mode's own controls: Overwatch's key set, separate from Minecraft's (owner, 2026-10-26: "Hitting G toggles
  * between all keybinds"). In hero mode these keys work and Minecraft's gameplay keys (moving, attacking, using,
- * inventory, dropping, sneaking...) don't; in Minecraft mode it's the other way round. Menus, chat, screenshots and the
- * hotbar's number keys work in both.
+ * inventory, dropping, sneaking...) don't; in Minecraft mode it's the other way round. Minecraft's other keys (camera, chat,
+ * screenshot, player list...) and other mods' work in both, each with a key of its own per mode ({@link #shared}).
  *
  * <p>The mappings aren't in Minecraft's Controls screen: they're set on the Overwatch options screen (Esc in hero mode)
  * and saved in config/overcraft-hero-controls.json. Defaults are Overwatch's, except the fire buttons: the owner chose
@@ -32,7 +35,8 @@ public final class HeroControls {
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("overcraft-hero-controls.json");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-	public enum Section { MOVEMENT, COMBAT, INTERFACE }
+	/** MINECRAFT: Minecraft's own keys as they are in hero mode ({@link #shared}). */
+	public enum Section { MOVEMENT, COMBAT, INTERFACE, MINECRAFT }
 
 	public enum Action {
 		MOVE_FORWARD(Section.MOVEMENT, keyboard(InputConstants.KEY_W)),
@@ -87,7 +91,97 @@ public final class HeroControls {
 		}
 	}
 
+	/**
+	 * Minecraft's and other mods' keys that work in both modes, with the key each has in hero mode (owner, 2026-12-10: "have a seperate set of
+	 * keybinds (like F5) between hero and normal", #197). Minecraft's own setting is never touched, so its Controls screen is Minecraft mode's
+	 * set, and taking the mod out changes nothing: KeyMappingMixin answers with these in hero mode. By name ("key.togglePerspective"), since
+	 * another mod's can be gone the next time.
+	 */
+	private static final Map<String, InputConstants.Key> HERO_KEYS = new LinkedHashMap<>();
+	private static boolean sharedReady, wasHero;
+
 	private HeroControls() {
+	}
+
+	/**
+	 * The keys that work in both modes, in the Controls screen's order. Not debug's (F3 and what's pressed with it) and spectators', which are never a hero's, or
+	 * the creative inventory's, which a hero can't open.
+	 */
+	public static List<KeyMapping> shared() {
+		Options o = Minecraft.getInstance().options;
+		return java.util.Arrays.stream(o.keyMappings).filter(key -> key.getCategory() != KeyMapping.Category.DEBUG
+			&& key.getCategory() != KeyMapping.Category.SPECTATOR && key.getCategory() != KeyMapping.Category.CREATIVE
+			&& key != o.keyChat && !gameplay(o, key)).sorted().toList();
+	}
+
+	/** Once every mod's keys are there (the client has started): each one not seen before starts as the key it has in Minecraft. */
+	public static void started() {
+		boolean added = false;
+		for (KeyMapping key : shared()) {
+			added |= HERO_KEYS.putIfAbsent(key.getName(), start(key, KeyMappingHelper.getBoundKeyOf(key))) == null;
+		}
+		sharedReady = true;
+		if (added) {
+			save();
+		}
+	}
+
+	/** What a key starts as in hero mode: {@code minecraft}, but quick actions are on G out of the box, which is the way back to Minecraft mode: none. */
+	private static InputConstants.Key start(KeyMapping mapping, InputConstants.Key minecraft) {
+		return mapping == Minecraft.getInstance().options.keyQuickActions && minecraft.equals(Action.MINECRAFT_MODE.key()) ? InputConstants.UNKNOWN : minecraft;
+	}
+
+	/** The key that works this mapping in hero mode: its own there, or the one it has. */
+	public static InputConstants.Key heroKey(KeyMapping mapping) {
+		InputConstants.Key own = HERO_KEYS.get(mapping.getName());
+		return own == null ? KeyMappingHelper.getBoundKeyOf(mapping) : own;
+	}
+
+	/** The key that works this mapping now, when it isn't the one Minecraft has for it; null: Minecraft's. */
+	public static InputConstants.@org.jspecify.annotations.Nullable Key now(KeyMapping mapping) {
+		if (!sharedReady || !ClientHero.heroView()) {
+			return null;
+		}
+		InputConstants.Key own = HERO_KEYS.get(mapping.getName());
+		return own == null || own.equals(KeyMappingHelper.getBoundKeyOf(mapping)) ? null : own;
+	}
+
+	/** The mappings a key works now, when that isn't what Minecraft has ({@code its}); null: it is. */
+	public static @org.jspecify.annotations.Nullable List<KeyMapping> on(InputConstants.Key key, @org.jspecify.annotations.Nullable List<KeyMapping> its) {
+		if (!sharedReady || !ClientHero.heroView()) {
+			return null;
+		}
+		List<KeyMapping> all = new java.util.ArrayList<>(its == null ? List.of() : its);
+		boolean changed = all.removeIf(mapping -> now(mapping) != null);
+		for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
+			if (key.equals(now(mapping)) && !key.equals(InputConstants.UNKNOWN)) {
+				all.add(mapping);
+				changed = true;
+			}
+		}
+		return changed ? all : null;
+	}
+
+	/** Every client tick: on a change of mode, the keys that differ between the two are let go, since their release would go to the other set. */
+	public static void tick() {
+		boolean hero = ClientHero.heroView();
+		if (hero == wasHero || !sharedReady) {
+			return;
+		}
+		wasHero = hero;
+		for (KeyMapping mapping : shared()) {
+			if (!heroKey(mapping).equals(KeyMappingHelper.getBoundKeyOf(mapping))) {
+				mapping.setDown(false);
+				while (mapping.consumeClick()) {
+				}
+			}
+		}
+	}
+
+	public static void set(KeyMapping shared, InputConstants.Key key) {
+		shared.setDown(false);
+		HERO_KEYS.put(shared.getName(), key);
+		save();
 	}
 
 	private static InputConstants.Key keyboard(int key) {
@@ -140,6 +234,11 @@ public final class HeroControls {
 						action.mapping.setKey(InputConstants.getKey(saved.get(action.id()).getAsString()));
 					}
 				}
+				if (saved != null && saved.has("minecraft")) {
+					for (var entry : saved.getAsJsonObject("minecraft").entrySet()) {
+						HERO_KEYS.put(entry.getKey(), InputConstants.getKey(entry.getValue().getAsString()));
+					}
+				}
 			} catch (IOException | RuntimeException e) {
 				Overcraft.LOG.warn("Couldn't read {}: {}", FILE, e.toString());
 			}
@@ -152,6 +251,9 @@ public final class HeroControls {
 		for (Action action : Action.values()) {
 			out.addProperty(action.id(), action.key().getName());
 		}
+		JsonObject minecraft = new JsonObject();
+		HERO_KEYS.forEach((name, key) -> minecraft.addProperty(name, key.getName()));
+		out.add("minecraft", minecraft);
 		try {
 			Files.createDirectories(FILE.getParent());
 			Files.writeString(FILE, GSON.toJson(out));
@@ -170,22 +272,26 @@ public final class HeroControls {
 		for (Action action : Action.values()) {
 			action.mapping.setKey(action.defaultKey);
 		}
+		for (KeyMapping key : shared()) {
+			HERO_KEYS.put(key.getName(), start(key, key.getDefaultKey()));
+		}
 		KeyMapping.resetMapping();
 		save();
 	}
 
-	/** Other actions on the same key (both would fire). */
+	/** Something else of hero mode's on the same key (both would fire). */
 	public static boolean conflicts(Action action) {
-		InputConstants.Key key = action.key();
-		if (key.equals(InputConstants.UNKNOWN)) {
-			return false;
-		}
-		for (Action other : Action.values()) {
-			if (other != action && other.key().equals(key)) {
-				return true;
-			}
-		}
-		return false;
+		return uses(action.key()) > 1;
+	}
+
+	public static boolean conflicts(KeyMapping shared) {
+		return uses(heroKey(shared)) > 1;
+	}
+
+	/** How many of hero mode's actions and Minecraft's keys there are on this key. */
+	private static long uses(InputConstants.Key key) {
+		return key.equals(InputConstants.UNKNOWN) ? 0 : java.util.Arrays.stream(Action.values()).filter(a -> a.key().equals(key)).count()
+			+ shared().stream().filter(m -> heroKey(m).equals(key)).count();
 	}
 
 	/** Drops the clicks hero keys collect while Minecraft mode is on, so none fire on entering hero mode. */
@@ -205,12 +311,16 @@ public final class HeroControls {
 		if (o == null) {
 			return false;
 		}
+		return gameplay(o, key)
+			// Minecraft's chat on the wheel's key (T): the wheel has it in hero mode, chat is on the hero's chat key
+			|| key == o.keyChat && KeyMappingHelper.getBoundKeyOf(key).equals(Action.COMMS.key());
+	}
+
+	private static boolean gameplay(Options o, KeyMapping key) {
 		return key == o.keyUp || key == o.keyDown || key == o.keyLeft || key == o.keyRight || key == o.keyJump
 			|| key == o.keyShift || key == o.keySprint || key == o.keyAttack || key == o.keyUse || key == o.keyPickItem
 			|| key == o.keyDrop || key == o.keyInventory || key == o.keySwapOffhand
 			|| key == ClientHero.HERO_MODE || key == ClientHero.HERO_SELECT
-			// Minecraft's chat on the wheel's key (T): the wheel has it in hero mode, chat is on the hero's chat key
-			|| key == o.keyChat && KeyMappingHelper.getBoundKeyOf(key).equals(Action.COMMS.key())
 			// no hotbar in hero mode: its keys don't change the held slot (they used to switch modes, until #26)
 			|| java.util.Arrays.asList(o.keyHotbarSlots).contains(key);
 	}

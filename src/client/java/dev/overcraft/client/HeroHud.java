@@ -2470,7 +2470,10 @@ public final class HeroHud {
 
 	/** A key's name as Overwatch writes it: LSHIFT, E, Q, SPACE, MOUSE4. */
 	public static String shortKey(KeyMapping key) {
-		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
+		return shortKey(KeyMappingHelper.getBoundKeyOf(key));
+	}
+
+	public static String shortKey(InputConstants.Key bound) {
 		String name = bound.getName();
 		if (name.startsWith("key.keyboard.")) {
 			String rest = name.substring("key.keyboard.".length());
@@ -2492,7 +2495,7 @@ public final class HeroHud {
 				default -> "MOUSE" + button;
 			};
 		}
-		String text = key.getTranslatedKeyMessage().getString().trim();
+		String text = bound.getDisplayName().getString().trim();
 		return text.toUpperCase(Locale.ROOT);
 	}
 

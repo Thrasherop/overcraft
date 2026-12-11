@@ -46,6 +46,8 @@ public class OvercraftClient implements ClientModInitializer {
 		dev.overcraft.client.diag.ClientDiag.init();
 		FxRender.init();
 		ClientHero.init();
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(client -> dev.overcraft.client.controls.HeroControls.started());
+		ClientTickEvents.END_CLIENT_TICK.register(client -> dev.overcraft.client.controls.HeroControls.tick());
 		DevServer.startIfEnabled();
 		ClientPotg.init();
 

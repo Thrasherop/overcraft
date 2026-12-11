@@ -330,3 +330,6 @@ Playing Overwatch's sounds the way Overwatch does, and checking what actually pl
   its map until 1 s after its start, so it asks each channel whether it stopped. Poll it with `heard` to time each loop's end.
 - **Testing sounds finds other bugs:** reading health around his dash's heal showed shields that never took healing
   (`Shields`) and a dash that healed 66 of its 55; the kill lines showed Superbloom's 40 counted as a melee blow.
+- **Ult lines reach everyone (#200, 2026-12-11).** `HeroSounds.ultLine` is the only way to play one. The data gives a radius (`m_radius`: 60 m friendly, 80 m enemy) and
+  no loudness past it, nor does a public source. Minecraft fades in a straight line to nothing at the radius, so a listener further than half of it is sent the sound
+  from a point half the radius away, towards the hero: half as loud, right direction, no client code. The caster hears `<hero>.voice.ultimate` (key F1AC).

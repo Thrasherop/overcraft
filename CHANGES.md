@@ -4,6 +4,22 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## 2026-12-11: 0.3.148
+
+Server and players all need this version.
+
+- **Hero mode eats by itself (owner: "have food auto eat once at 3 bars that is configurable"; #196).** Down to 3 hunger bars, one item of food
+  from your inventory is eaten at once, the hotbar's first, without stopping you shooting. Never food with an effect (rotten flesh, raw chicken, golden apples,
+  suspicious stew, chorus fruit). Options, Hero, "Eat automatically": off, or 3 to 9 bars.
+- **Ultimate lines are heard at any distance (owner: "ult lines should be hearable globally"; #200)**, in the same dimension: allies and enemies each get their own,
+  from the hero's direction. Before, nothing past 64 to 80 blocks. How loud far away is ours: half. You also hear your own copy of your line,
+  which nine heroes didn't.
+- **Keys of their own per mode (owner: "have a seperate set of keybinds (like F5) between hero and normal"; #197).** Minecraft's keys that work in both
+  modes (camera, screenshot, player list, hide the HUD, commands...) and other mods' can have another key in hero mode: Options, Controls, at the
+  bottom. Minecraft's own Controls screen is Minecraft mode's set. Both start the same.
+- **Your own shots show at once (#194's third idea)**, not after a trip to the server: the gun's kick, its sound and the muzzle flash, about your ping sooner. The hit
+  itself still comes from the server. Not yet: beams, D.Va's mech, melee weapons, and a thrown weapon in flight.
+
 ## 2026-12-11: 0.3.147
 
 PvP (owner: "it just feels very latency bound"; #194). Server and players all need this version.

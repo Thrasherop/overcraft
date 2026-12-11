@@ -33,6 +33,46 @@ public abstract class KeyMappingMixin {
 		}
 	}
 
+	// ---- Minecraft's other keys have one key per mode (#197, HeroControls.shared) ----
+
+	@Shadow
+	@org.spongepowered.asm.mixin.Final
+	private static java.util.Map<com.mojang.blaze3d.platform.InputConstants.Key, java.util.List<KeyMapping>> MAP;
+
+	@Inject(method = "forAllKeyMappings", at = @At("HEAD"), cancellable = true)
+	private static void overcraft$heroSet(com.mojang.blaze3d.platform.InputConstants.Key key, java.util.function.Consumer<KeyMapping> operation,
+										  org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+		java.util.List<KeyMapping> mappings = HeroControls.on(key, MAP.get(key));
+		if (mappings != null) {
+			mappings.forEach(operation);
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "matches(Lnet/minecraft/client/input/KeyEvent;)Z", at = @At("HEAD"), cancellable = true)
+	private void overcraft$heroMatches(net.minecraft.client.input.KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+		var key = HeroControls.now((KeyMapping) (Object) this);
+		if (key != null) {
+			cir.setReturnValue(key.equals(com.mojang.blaze3d.platform.InputConstants.getKey(event)));
+		}
+	}
+
+	@Inject(method = "matches(Lcom/mojang/blaze3d/platform/InputConstants$Key;)Z", at = @At("HEAD"), cancellable = true)
+	private void overcraft$heroMatches(com.mojang.blaze3d.platform.InputConstants.Key pressed, CallbackInfoReturnable<Boolean> cir) {
+		var key = HeroControls.now((KeyMapping) (Object) this);
+		if (key != null) {
+			cir.setReturnValue(key.equals(pressed) && !key.equals(com.mojang.blaze3d.platform.InputConstants.UNKNOWN));
+		}
+	}
+
+	@Inject(method = "matchesMouse", at = @At("HEAD"), cancellable = true)
+	private void overcraft$heroMatchesMouse(net.minecraft.client.input.MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
+		var key = HeroControls.now((KeyMapping) (Object) this);
+		if (key != null) {
+			cir.setReturnValue(key.getType() == com.mojang.blaze3d.platform.InputConstants.Type.MOUSE && key.getValue() == event.button());
+		}
+	}
+
 	/** A key going down, at the moment it does, not at the next tick (MouseHandler.onButton, KeyboardHandler.keyPress). */
 	@Inject(method = "click", at = @At("TAIL"))
 	private static void overcraft$clicked(com.mojang.blaze3d.platform.InputConstants.Key key, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
