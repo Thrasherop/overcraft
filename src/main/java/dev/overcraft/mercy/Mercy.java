@@ -336,7 +336,7 @@ public final class Mercy implements HeroKit {
 				return;
 			}
 			s.beamSearch = Math.max(1, (int) Math.round(20 / BEAM_SEARCH_PER_SECOND));
-			target = beamTarget(player, s);
+			target = beamTarget(player, beamRange(s));
 			if (target == null) {
 				return;
 			}
@@ -393,9 +393,11 @@ public final class Mercy implements HeroKit {
 		}
 	}
 
-	/** The beam's pick: the ally nearest the crosshair within the cone and range, in sight (her data's weights: M). */
-	private static @Nullable LivingEntity beamTarget(ServerPlayer player, HeroState s) {
-		double range = beamRange(s);
+	/**
+	 * The beam's pick: the ally nearest the crosshair within the cone and range, in sight (her data's weights: M). Her own client makes the
+	 * same pick to show the lock at the press (ClientShots.mercyTick), from where it sees everyone.
+	 */
+	public static @Nullable LivingEntity beamTarget(net.minecraft.world.entity.player.Player player, double range) {
 		LivingEntity best = null;
 		double bestScore = Double.MAX_VALUE;
 		for (LivingEntity other : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range))) {
@@ -417,7 +419,7 @@ public final class Mercy implements HeroKit {
 	}
 
 	/** Degrees between her aim and the point. */
-	private static double angleTo(ServerPlayer player, Vec3 point) {
+	private static double angleTo(net.minecraft.world.entity.player.Player player, Vec3 point) {
 		Vec3 to = point.subtract(player.getEyePosition());
 		if (to.lengthSqr() < 1.0E-6) {
 			return 0;
@@ -427,7 +429,7 @@ public final class Mercy implements HeroKit {
 	}
 
 	/** In her sight: their eyes or their middle seen from hers. */
-	private static boolean sees(ServerPlayer player, LivingEntity other) {
+	private static boolean sees(net.minecraft.world.entity.player.Player player, LivingEntity other) {
 		return player.hasLineOfSight(other) || clear(player, player.getEyePosition(), other.getBoundingBox().getCenter());
 	}
 

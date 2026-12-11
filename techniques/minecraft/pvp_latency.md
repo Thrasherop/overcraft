@@ -62,8 +62,21 @@ spread bullets' lines and the projectiles themselves stay the server's.
   trigger stays down until the next tick's input, so a 0.1 s Tracer click fires 3 where 2 were shown. With the early release Cassidy
   was unchanged, but Sombra's 0.07 to 0.1 s clicks went from 0 refused to 1 to 4 a run, and Tracer's worse at 0 ms. Reverted:
   the client's shows are paced by its ticks, so ending the server's burst between them cuts shots already shown.
-- Not here: the beams (Mercy's staff, Moira's Biotic Grasp: the server picks what they lock onto). Every other hero's main weapon
-  is covered. Sojourn's Charged Shot had its own already (`ClientSojourn`).
+- **The beams (0.3.156).** A beam is held, not fired, so a shot's pacing doesn't fit it; what fits is its start, and its look:
+  - Moira's spray and drain beam: their start (the clip, her own start sound) is a `Shot` at the press. Her spray's look is drawn
+    from the press (`ClientShots.moiraSpray` feeds `ClientMoira`) until her synced look can have come, and off as she lets go.
+    The loops stay the server's: a quick re-press would have the last spray's stop packet end a loop started here (a stop is
+    by sound name), and the server's loop start is then swallowed: silence.
+  - Her drain's lock stays the server's: it locks enemies, whose place differs between her view and the server's (the gap this
+    note is about), so a lock shown here would jump.
+  - Mercy's staff locks allies, which hold still enough: her client runs the server's rules (`Mercy.beamTarget`, now taking any
+    `Player`; which button holds the beam, `Mercy.beam`) and `ClientMercy.state` hands that to everything that draws her (beam,
+    loops, HUD, pose). The lock, unlock, start and end sounds play here, their copies swallowed. A lock the server hasn't taken
+    in a round trip is dropped, and that ally isn't picked again for a second.
+  - Measured at 50 ms each way: Mercy's beam on the villager 80 ms after the press (before: not yet), gone 150 ms after the
+    release (before: still on); heal, boost, heal: the same 10 beam sounds with it on or off, 4 shown 4 answered. At an
+    enemy or nobody: nothing shown. Moira: spray and beam starts answered 130-170 ms behind; sounds identical on or off.
+- Sojourn's Charged Shot had its own already (`ClientSojourn`). Every hero's main weapon is now covered.
 
 Not tried: two people over a real network. The added lag holds back only the shooter's own messages, not everyone's places on the way in
 (a ping there adds to the gap the shooter's view covers, up to 6 m).
