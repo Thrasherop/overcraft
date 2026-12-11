@@ -313,7 +313,7 @@ public final class Kiriko implements HeroKit {
 				for (double clear : new double[] {0.5, 0.2}) {
 					double gap = (target.getBbWidth() + player.getBbWidth()) / 2 + clear;
 					Vec3 spot = at.add(side.scale(gap));
-					if (fits(player, spot)) {
+					if (fits(player, spot) && openBetween(target, spot)) {
 						return spot;
 					}
 				}
@@ -325,6 +325,14 @@ public final class Kiriko implements HeroKit {
 			}
 		}
 		return null;
+	}
+
+	/** Nothing solid between {@code target} and {@code spot} beside them: past a closed door or a pane is in the next room, however near (ours). */
+	public static boolean openBetween(LivingEntity target, Vec3 spot) {
+		double up = target.getBbHeight() / 2;
+		return dev.overcraft.hero.Rays.clip(target.level(), new net.minecraft.world.level.ClipContext(target.position().add(0, up, 0), spot.add(0, up, 0),
+			net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, target)).getType()
+			== net.minecraft.world.phys.HitResult.Type.MISS;
 	}
 
 	/** She can stand at spot: no blocks or solid entities in her box. */

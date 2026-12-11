@@ -48,17 +48,14 @@ public final class MoiraSounds {
 		at(level, name, at, metres);
 	}
 
-	/** Stops "moira." + {@code name} and its _3p copy for everyone in her world (her loops: the spray, the beam, the orb, Coalescence). */
+	/**
+	 * Stops "moira." + {@code name} in her head (the loops she hears of her own). What others hear of a Moira's loops each client keeps
+	 * itself (client.MoiraLoops): a stop goes by the sound's name, so sent to everyone it silenced every other Moira's too.
+	 */
 	public static void stop(ServerPlayer moira, String name) {
-		for (String n : new String[] {name, name + "_3p"}) {
-			SoundEvent sound = of(n);
-			if (sound == null) {
-				continue;
-			}
-			for (ServerPlayer listener : moira.level().players()) {
-				listener.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(sound.location(),
-					net.minecraft.sounds.SoundSource.PLAYERS));
-			}
+		SoundEvent sound = of(name);
+		if (sound != null) {
+			moira.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(sound.location(), net.minecraft.sounds.SoundSource.PLAYERS));
 		}
 	}
 

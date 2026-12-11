@@ -305,7 +305,7 @@ public class EnemyKiriko extends EnemyHeroEntity {
 		double gap = (friend.getBbWidth() + getBbWidth()) / 2 + 0.5;
 		for (Vec3 side : new Vec3[] {right, right.scale(-1), toward.scale(-1)}) {
 			Vec3 spot = standing(level, friend.position().add(side.scale(gap)), 1);
-			if (spot != null) {
+			if (spot != null && dev.overcraft.kiriko.Kiriko.openBetween(friend, spot)) {
 				return spot;
 			}
 		}

@@ -326,8 +326,8 @@ public abstract class EnemyHeroEntity extends Monster {
 			friendAt = tickCount;
 			friend = null;
 			double worst = 0.9;
-			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range), e -> e != this && e.isAlive() && e instanceof Enemy
-				&& !(e instanceof Player) && e.distanceTo(this) <= range)) {
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range), e -> e != this && e.isAlive() && heals(e)
+				&& e.distanceTo(this) <= range)) {
 				double left = e.getHealth() / e.getMaxHealth();
 				if (left < worst && getSensing().hasLineOfSight(e)) {
 					worst = left;
@@ -340,6 +340,11 @@ public abstract class EnemyHeroEntity extends Monster {
 
 	private @Nullable LivingEntity friend;
 	private int friendAt = -1;
+
+	/** A monster her healing is for (ours): never a boss, whose fight a passing Lúcio would drag out (a Wither beside him healed), nor a player. */
+	protected static boolean heals(LivingEntity e) {
+		return e instanceof Enemy && !(e instanceof Player) && !Allies.isBoss(e);
+	}
 
 	/** Heals another monster: {@code owHeal} of the hero's own healing x EnemyHeroStats.HEAL_SHARE. Returns what it did (Overwatch's). */
 	public float mend(LivingEntity friend, double owHeal) {

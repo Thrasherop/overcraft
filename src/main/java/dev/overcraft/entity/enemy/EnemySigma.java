@@ -277,9 +277,10 @@ public class EnemySigma extends EnemyHeroEntity {
 		Vec3 along = new Vec3(flight.x, 0, flight.z);
 		along = along.lengthSqr() < 1.0E-8 ? Vec3.ZERO : along.normalize();
 		if (direct instanceof LivingEntity target && target.isAlive() && Allies.canHurt(this, target)) {
-			deal(target, shotSource(rock), ROCK_IMPACT, ROCK_BLOW);
+			float dealt = deal(target, shotSource(rock), ROCK_IMPACT, ROCK_BLOW);
 			play(level, "accretion.hit_enemy", at, 500);
-			if (target.isAlive()) {
+			// (a player it did nothing to, behind a raised shield or in creative, keeps their feet: as Ana's dart, ours)
+			if (target.isAlive() && (dealt > 0 || !(target instanceof net.minecraft.world.entity.player.Player))) {
 				Combat.push(target, along.scale(Ow.speed(ROCK_KNOCKBACK)).add(0, Ow.speed(ROCK_KNOCKBACK_UP), 0), this, ROCK_BLOW.by(hero()));
 				Sleep.knockdown(target, ROCK_KNOCKDOWN);
 			}

@@ -55,7 +55,7 @@ public final class Moira implements HeroKit {
 	/** The synced mode's bits (her HUD). */
 	public static final int MODE_EMPTIED = 1, MODE_CHOOSING = 2, MODE_ORB_OUT = 4, MODE_FADE = 8, MODE_ULT = 16, MODE_BEAM = 32, MODE_SPRAY = 64;
 	/** Her look's bits (HeroManager.MOIRA_LOOK, every client): spray, Coalescence firing, Fade, Phantom Step; the beam's target + 1 from bit 4 up. */
-	public static final int LOOK_SPRAY = 1, LOOK_ULT = 2, LOOK_FADE = 4, LOOK_PHANTOM = 8, LOOK_TARGET_SHIFT = 4;
+	public static final int LOOK_SPRAY = 1, LOOK_ULT = 2, LOOK_FADE = 4, LOOK_PHANTOM = 8, LOOK_BEAM = 16, LOOK_TARGET_SHIFT = 5;
 
 	static final Blow BEAM_BLOW = Blow.weapon("biotic_grasp", false).by(Hero.MOIRA);
 	static final Blow ORB_BLOW = Blow.ability("biotic_orb").by(Hero.MOIRA);
@@ -123,7 +123,7 @@ public final class Moira implements HeroKit {
 				m.sprayOwed = 0;
 				Combat.animate(player, "spray");
 				MoiraSounds.split(player, "grasp.spray_start", player.getEyePosition(), 30);
-				MoiraSounds.split(player, "grasp.spray_loop", player.getEyePosition(), 30);
+				MoiraSounds.own(player, "grasp.spray_loop");
 			}
 			m.sprayHeld++;
 			m.energy = Math.max(0, m.energy - SPRAY_DRAIN / 20.0);
@@ -261,7 +261,7 @@ public final class Moira implements HeroKit {
 			m.beaming = true;
 			Combat.animate(player, "beam");
 			MoiraSounds.split(player, "beam.start", player.getEyePosition(), 30);
-			MoiraSounds.split(player, "beam.loop", player.getEyePosition(), 30);
+			MoiraSounds.own(player, "beam.loop");
 		}
 		LivingEntity target = beamTarget(player, m);
 		int id = target == null ? -1 : target.getId();
@@ -653,7 +653,7 @@ public final class Moira implements HeroKit {
 		Combat.buff(player, Attributes.MOVEMENT_SPEED, ULT_SPEED_ID, ULT_SPEED, 0.15);
 		if (t == Ow.ticks(ULT_CAST)) {
 			MoiraSounds.split(player, "ult.start", player.getEyePosition(), 60);
-			MoiraSounds.split(player, "ult.loop", player.getEyePosition(), 60);
+			MoiraSounds.own(player, "ult.loop");
 		}
 		if (ultFiring(m) && m.fade < 0 && player.isAlive()) {
 			beamUlt(player, s);
@@ -815,7 +815,7 @@ public final class Moira implements HeroKit {
 	/** Every client's look of her: the spray, Coalescence firing, Fade (and Phantom Step), the beam's target. */
 	private static void look(ServerPlayer player, HeroState s, MoiraState m) {
 		int look = (m.spraying ? LOOK_SPRAY : 0) | (ultFiring(m) && m.fade < 0 ? LOOK_ULT : 0) | (m.fade >= 0 ? LOOK_FADE : 0)
-			| (s.has(Perk.MOIRA_PHANTOM_STEP) ? LOOK_PHANTOM : 0) | (m.beaming ? (m.beamTarget + 1) << LOOK_TARGET_SHIFT : 0);
+			| (s.has(Perk.MOIRA_PHANTOM_STEP) ? LOOK_PHANTOM : 0) | (m.beaming ? LOOK_BEAM | (m.beamTarget + 1) << LOOK_TARGET_SHIFT : 0);
 		if (!java.util.Objects.equals(player.getAttached(HeroManager.MOIRA_LOOK), look)) {
 			player.setAttached(HeroManager.MOIRA_LOOK, look);
 		}

@@ -19,7 +19,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -424,7 +423,7 @@ public class EnemyJetpackCat extends EnemyHeroEntity {
 	private void pulse(ServerLevel level, int waves) {
 		mend(this, PURR_SELF_HEAL * waves);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(PURR_RADIUS), e -> e != this && e.isAlive()
-			&& e instanceof Enemy && !(e instanceof Player) && e.distanceTo(this) <= PURR_RADIUS)) {
+			&& heals(e) && e.distanceTo(this) <= PURR_RADIUS)) {
 			if (mend(e, PURR_HEAL * waves) > 0) {
 				Effects.play(level, "purr_heal", e.position().add(0, e.getBbHeight() * 0.6, 0), this);
 				play(level, "purr.heal", e.position(), 16);

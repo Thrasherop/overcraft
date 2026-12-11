@@ -21,6 +21,7 @@ public final class ClientMoira {
 
 	public static void tick(Minecraft mc) {
 		if (mc.level == null) {
+			MoiraLoops.clear(mc);
 			return;
 		}
 		for (Entity e : mc.level.entitiesForRendering()) {
@@ -29,6 +30,7 @@ public final class ClientMoira {
 				show(mc, (LivingEntity) e);
 			}
 		}
+		MoiraLoops.sweep(mc);
 	}
 
 	private static void show(Minecraft mc, LivingEntity p) {
@@ -39,6 +41,7 @@ public final class ClientMoira {
 		int target = (l >>> Moira.LOOK_TARGET_SHIFT) - 1;
 		Entity e = target >= 0 ? mc.level.getEntity(target) : null;
 		MoiraFx.beam(p, e);
+		MoiraLoops.follow(mc, p, l);
 	}
 
 	/**
