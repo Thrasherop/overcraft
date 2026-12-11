@@ -405,7 +405,9 @@ public final class ClientShots {
 				int form = mode & dev.overcraft.dva.Dva.FORM_BITS;
 				if (form == dev.overcraft.dva.Dva.MECH) {
 					// the Fusion Cannons (FusionCannons.tick): no ammo; not under Defense Matrix; Precision Fusion's rate and narrowing spread are the server's
-					if (!left || (mode & (dev.overcraft.dva.Dva.MODE_MATRIX | dev.overcraft.dva.Dva.MODE_PRECISION)) != 0) {
+					// nor when the right button is about to raise it: off cooldown with energy left (DefenseMatrix.tick)
+					boolean matrix = right && s.secondaryReload() < 0 && s.meter() > 0;
+					if (!left || matrix || (mode & (dev.overcraft.dva.Dva.MODE_MATRIX | dev.overcraft.dva.Dva.MODE_PRECISION)) != 0) {
 						return null;
 					}
 					fusionSide = !fusionSide;
