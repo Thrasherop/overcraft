@@ -6,6 +6,8 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-11: 0.3.153
+
 - **Sigma's Hyperspheres throw as you click** (#194): the throw and its sound come about a ping sooner. Now every hero's main weapon
   shows as you click but Mercy's and Moira's beams.
 
