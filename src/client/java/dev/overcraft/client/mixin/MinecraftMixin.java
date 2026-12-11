@@ -17,21 +17,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MinecraftMixin {
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void overcraft$noAttack(CallbackInfoReturnable<Boolean> cir) {
-		if (ClientHero.controls()) {
+		if (ClientHero.controls() || dev.overcraft.client.ClientHeld.still()) {
 			cir.setReturnValue(false);
 		}
 	}
 
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void overcraft$noMining(boolean down, CallbackInfo ci) {
-		if (ClientHero.controls()) {
+		if (ClientHero.controls() || dev.overcraft.client.ClientHeld.still()) {
 			ci.cancel();
 		}
 	}
 
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void overcraft$noUse(CallbackInfo ci) {
-		if (ClientHero.controls() && !ClientHero.interacting()) {
+		if (ClientHero.controls() && !ClientHero.interacting() || dev.overcraft.client.ClientHeld.still()) {
 			ci.cancel();
 		}
 	}

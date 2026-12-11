@@ -30,6 +30,13 @@ public abstract class LivingEntityMixin {
 		}
 	}
 
+	/** A hero's hits wear armour at Minecraft's pace, not once for each of a beam's 20 hits a second (ArmorWear). */
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "doHurtEquipment", at = @At("HEAD"), argsOnly = true)
+	private float overcraft$armorWear(float damage, net.minecraft.world.damagesource.DamageSource source) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		return dev.overcraft.hero.Combat.heroHit(self, source) ? dev.overcraft.hero.ArmorWear.due(self, damage) : damage;
+	}
+
 	@Inject(method = "travelInAir", at = @At("HEAD"), cancellable = true)
 	private void overcraft$owTravel(Vec3 input, CallbackInfo ci) {
 		LivingEntity self = (LivingEntity) (Object) this;
