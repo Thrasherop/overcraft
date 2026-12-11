@@ -1339,9 +1339,10 @@ public final class HeroModelRenderer {
 			submitStealth(loaded, skin, poseStack, collector, Set.of(), stealth, now, lit, overlay, true);
 		} else {
 			altGlow = hero == Hero.JUNO && !minecraft && dev.overcraft.client.ClientJuno.faceAngry(player);
-			submitModel(loaded, skin, poseStack, collector, lit, overlay, minecraft ? allProps(loaded.model()) : Set.of(), true);
+			Set<Integer> away = minecraft ? allProps(loaded.model()) : Set.of();
+			submitModel(loaded, skin, poseStack, collector, lit, overlay, away, true);
 			altGlow = false;
-			submitGlow(loaded, skin, poseStack, collector, Set.of(), white, true);
+			submitGlow(loaded, skin, poseStack, collector, away, white, true);
 		}
 		// his weapon in his hand when it's a model of its own (Lúcio's), not in Minecraft mode (Minecraft's items then)
 		EmoteProps.Placed weapon = minecraft ? null : HeroWeapon.place(hero, animator, loaded.model(), true, now);
@@ -1622,10 +1623,31 @@ public final class HeroModelRenderer {
 			for (SkinnedModel.Piece piece : m.pieces) {
 				if (piece.vertexCount() > 0 && PROPS.computeIfAbsent(piece, HeroModelRenderer::isProp)) {
 					joints.add(piece.joint4()[0]);
+				} else if (isBigProp(m, piece)) {
+					joints.add(PIECE + m.pieces.indexOf(piece));
 				}
 			}
 			return joints;
 		});
+	}
+
+	/**
+	 * A weapon too big for isProp that's part of the hero's own model (Illari's rifle, 1.3 m, in her body and her arms: #192): built
+	 * round the model's origin as the small ones are, and on bones of its own, none of them the skeleton's named ones. Of every
+	 * hero's first-person model only her rifle's pieces are (checked over the pack's 22; its furthest piece's centre is 0.30 m out).
+	 */
+	private static boolean isBigProp(SkinnedModel model, SkinnedModel.Piece piece) {
+		return piece.vertexCount() > 0 && boxCentre(piece).length() <= STOWED_RADIUS + 0.05f && model.mostlyOn(piece, "bone_");
+	}
+
+	private static Vector3f boxCentre(SkinnedModel.Piece piece) {
+		float[] pos = piece.pos();
+		Vector3f lo = new Vector3f(Float.MAX_VALUE), hi = new Vector3f(-Float.MAX_VALUE);
+		for (int v = 0; v < piece.vertexCount(); v++) {
+			lo.min(new Vector3f(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]));
+			hi.max(new Vector3f(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]));
+		}
+		return lo.add(hi).mul(0.5f);
 	}
 
 	/**

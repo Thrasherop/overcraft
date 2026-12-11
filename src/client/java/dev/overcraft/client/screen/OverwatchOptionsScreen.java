@@ -432,8 +432,10 @@ public class OverwatchOptionsScreen extends OwScreen {
 		List<Option> options = options();
 		HudText.draw(g, Face.BODY, Component.translatable("overcraft.options.all_heroes").getString().toUpperCase(Locale.ROOT),
 			LEFT, TOP + 25, 15, ORANGE, Align.LEFT);
-		HudText.draw(g, Face.BODY, hero.displayName.toUpperCase(Locale.ROOT), LEFT, optionY(ALL_HEROES) - ROW_H + 25, 15, ORANGE,
-			Align.LEFT);
+		if (options.size() > ALL_HEROES) {
+			HudText.draw(g, Face.BODY, hero.displayName.toUpperCase(Locale.ROOT), LEFT, optionY(ALL_HEROES) - ROW_H + 25, 15, ORANGE,
+				Align.LEFT);
+		}
 		int hover = optionAt(mouseX, mouseY);
 		for (int i = 0; i < options.size(); i++) {
 			Option option = options.get(i);

@@ -4,6 +4,13 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## Not in a build yet
+
+- **The hero's arms in Minecraft mode are off by default (owner; #204).** Options, Hero, "Hero arms in Minecraft mode" turns them back on. It's set to off
+  once for everyone: the old default had been saved with any other option you changed, so it can't be told from a choice.
+- Illari's rifle no longer stays on screen in Minecraft mode with hero arms on (#192).
+- Options: no empty heading for a hero without options of their own; the two weapon keys' names fit their rows.
+
 ## 2026-12-11: 0.3.149
 
 - The Highlights list says where a play happened, not where you were when it was scored (a fight in the Overworld, then the End's portal, said THE END; #205).
