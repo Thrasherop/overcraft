@@ -642,6 +642,14 @@ public final class DevServer {
 				}
 				out.addProperty("key", key.getName());
 			}
+			case "pointer" -> {
+				// dev only: the pointer to GUI coordinates, as a mouse move: "pointer 120 80" (26.4's slots go by what it's over, so
+				// before a "screenclick" on one, with a frame between)
+				String[] a = arg.split(" ");
+				var window = mc.getWindow();
+				mc.mouseHandler.onMove(window.handle(), Double.parseDouble(a[0]) * window.getScreenWidth() / window.getGuiScaledWidth(),
+					Double.parseDouble(a[1]) * window.getScreenHeight() / window.getGuiScaledHeight(), 0, 0);
+			}
 			case "screenclick" -> {
 				// a click on the open screen at GUI coordinates: "screenclick 120 80 [button]"
 				String[] a = arg.split(" ");

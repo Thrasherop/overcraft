@@ -3,7 +3,8 @@
 Read Minecraft's decompiled 26.3 sources for every API (`gradlew genSources`; the sources jar is under
 `.gradle/loom-cache/minecraftMaven/`): names and signatures changed a lot (GuiGraphicsExtractor, RenderPipelines,
 `PoseStack.mulPose` takes a matrix, knockback takes a damage source). Up: [Techniques](../README.md) · drawing:
-[rendering](../rendering/rendering.md) · building: [building](../building/building.md)
+[rendering](../rendering/rendering.md) · building: [building](../building/building.md) ·
+the step to 26.4: [minecraft_26_4](minecraft_26_4.md)
 
 ## Input
 - **26.3's input codes are SDL's, not GLFW's** (A = 4, W = 26, Space = 44, right mouse = 3): always use

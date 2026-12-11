@@ -6,6 +6,8 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+- **Minecraft 26.4 (owner: "create an issue to upgrade it to 26.4"; #199), on its own branch, `feature/mc-26.4`.** Every player and the server must move
+  together: a 26.4 build doesn't load on 26.3. Copy a world before opening it on 26.4; Minecraft doesn't offer to.
 - The Highlights list says where a play happened, not where you were when it was scored (a fight in the Overworld, then the End's portal, said THE END; #205).
 - The Highlights key isn't shown on the hero's Controls page until the list opens.
 - Play of the Game and highlights open in the hero's own arms. For up to a second or two the play showed Minecraft's bare arm, while the hero's were still loading;
