@@ -411,6 +411,9 @@ public final class Combat {
 	 * for their own moves): if the world kills it within CREDIT_TICKS, the kill is that hero's, with that blow.
 	 */
 	public static void pushed(LivingEntity target, @org.jspecify.annotations.Nullable Entity attacker, Blow blow) {
+		if (target instanceof dev.overcraft.entity.enemy.EnemyHeroEntity enemy) {
+			enemy.thrown();
+		}
 		if (attacker instanceof Player hero && hero != target) {
 			lastPushes.put(target.getUUID(), new LastPush(hero.getUUID(), withHero(blow, hero), now(target), target.tickCount));
 		}
