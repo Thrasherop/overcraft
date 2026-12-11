@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(ChatListener.class)
 public abstract class HeroChatFormatMixin {
-	@WrapOperation(method = "handlePlayerChatMessage", at = @At(value = "INVOKE",
+	@WrapOperation(method = "showMessageToPlayer", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/network/chat/ChatType$Bound;decorate(Lnet/minecraft/network/chat/Component;)Lnet/minecraft/network/chat/Component;"))
 	private Component overcraft$matchChat(ChatType.Bound bound, Component content, Operation<Component> original,
 										  @Local(argsOnly = true) GameProfile sender) {

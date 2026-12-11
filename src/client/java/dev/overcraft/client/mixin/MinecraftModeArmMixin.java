@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public abstract class MinecraftModeArmMixin {
-	@ModifyVariable(method = "renderPlayerHand", at = @At("STORE"), ordinal = 0)
+	@ModifyVariable(method = "submitPlayerHand", at = @At("STORE"), ordinal = 0)
 	private Identifier overcraft$heroArm(Identifier skinTexture) {
 		Hero hero = ClientHero.hero();
 		if (hero == null || ClientHero.heroView()) {

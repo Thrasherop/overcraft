@@ -2,7 +2,6 @@ package dev.overcraft.client.mixin;
 
 import dev.overcraft.client.ClientHero;
 import dev.overcraft.client.HeroSelectScreen;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -18,7 +17,7 @@ public abstract class HudMixin {
 	 * hides the HUD the way F1 does while it's open.
 	 */
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-	private void overcraft$hideBehindHeroSelect(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+	private void overcraft$hideBehindHeroSelect(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.gui.screen() instanceof HeroSelectScreen) {
 			mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden = true;
@@ -28,7 +27,7 @@ public abstract class HudMixin {
 
 	/** In hero mode the hero HUD draws Overwatch's crosshair, so Minecraft's (and its attack indicator) steps aside. */
 	@Inject(method = "extractCrosshair", at = @At("HEAD"), cancellable = true)
-	private void overcraft$heroCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+	private void overcraft$heroCrosshair(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		if (ClientHero.heroView()) {
 			ci.cancel();
 		}

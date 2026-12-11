@@ -10,8 +10,6 @@ import net.minecraft.client.gui.font.FontTexture;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-import java.util.function.Supplier;
-
 /**
  * The HUD's fonts (overcraft:hud*, Overwatch's faces from the local pack) sampled smoothly: Minecraft samples every font
  * texture nearest, made for its pixel font drawn at whole multiples; the HUD draws Overwatch's faces shrunk about 2x
@@ -23,7 +21,7 @@ public abstract class HudFontTextureMixin {
 	@WrapOperation(method = "<init>", at = @At(value = "INVOKE",
 		target = "Lcom/mojang/blaze3d/systems/SamplerCache;getRepeat(Lcom/mojang/renderpearl/api/textures/FilterMode;)Lcom/mojang/renderpearl/api/textures/GpuSampler;"))
 	private GpuSampler overcraft$smoothHudFonts(SamplerCache cache, FilterMode mode, Operation<GpuSampler> original,
-												@Local(argsOnly = true) Supplier<String> label) {
-		return original.call(cache, label.get().startsWith("overcraft:hud") ? FilterMode.LINEAR : mode);
+												@Local(argsOnly = true) net.minecraft.resources.Identifier texture) {
+		return original.call(cache, texture.toString().startsWith("overcraft:hud") ? FilterMode.LINEAR : mode);
 	}
 }

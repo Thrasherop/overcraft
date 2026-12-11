@@ -24,8 +24,8 @@ public abstract class EntityMixin {
 	 * In hero mode a fall counts from the highest point reached: going up (her wall climb, a jump's rise) starts it
 	 * again, as a ladder does in Minecraft. Without this, a fall caught by climbing a wall added to the next one (#35).
 	 */
-	@Inject(method = "checkFallDamage", at = @At("HEAD"))
-	private void overcraft$heroFallFromTop(double ya, boolean onGround, BlockState onState, BlockPos pos, CallbackInfo ci) {
+	@Inject(method = "updateFallDistanceAndCheckFallDamage", at = @At("HEAD"))
+	private void overcraft$heroFallFromTop(double ya, boolean onGround, BlockState state, BlockPos pos, CallbackInfo ci) {
 		if (ya > 0 && (Object) this instanceof Player player && HeroManager.controls(player)) {
 			player.resetFallDistance();
 		}

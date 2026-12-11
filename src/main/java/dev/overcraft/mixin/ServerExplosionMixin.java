@@ -1,7 +1,7 @@
 package dev.overcraft.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.overcraft.brigitte.Barrier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -19,7 +19,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.Map;
 
 /**
  * Explosions and Brigitte's barrier (dev.overcraft.brigitte.Barrier). Before the blast hurts anyone, each barrier in
@@ -27,8 +26,7 @@ import java.util.Map;
  * set it off are known to Barrier, so a hit behind a barrier is 0 (a creeper's blast had been judged from the creeper's
  * eyes, #88). Nobody behind a barrier is pushed either, judged by where they are, not by whether they were hurt (a
  * breeze's wind charge hurts no one): Minecraft pushes from an explosion apart from its damage, so a creeper's blast the
- * barrier took whole still threw her 4 m back (found playing). Others' push (pushFromExplosion), and a player's, which
- * their own client applies (hitPlayers).
+ * barrier took whole still threw her 4 m back (found playing).
  */
 @Mixin(ServerExplosion.class)
 public abstract class ServerExplosionMixin {
@@ -87,18 +85,11 @@ public abstract class ServerExplosionMixin {
 		return source;
 	}
 
-	@WrapOperation(method = "hurtEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;pushFromExplosion(Lnet/minecraft/world/phys/Vec3;)V"))
-	private void overcraft$barrierPush(Entity entity, Vec3 impulse, Operation<Void> original) {
+	/** The push each one gets, wherever Minecraft sends it: a mob's own motion, or the client of the player who moves it (since 26.4, a ridden animal's rider's). */
+	@ModifyExpressionValue(method = "hurtEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;scale(D)Lnet/minecraft/world/phys/Vec3;"))
+	private Vec3 overcraft$barrierPush(Vec3 impulse, @Local Entity entity) {
 		// a Stalwart tank (Sigma) is pushed 40% less (dev.overcraft.hero.Tank), half that again flying in his Gravitic Flux
-		original.call(entity, Barrier.blocksBlast(entity, center, overcraft$cause()) ? Vec3.ZERO
-			: impulse.scale(dev.overcraft.hero.Tank.knockbackFactor(entity) * dev.overcraft.sigma.GraviticFlux.knockbackFactor(entity)));
-	}
-
-	@WrapOperation(method = "hurtEntities", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"))
-	private Object overcraft$barrierPlayerPush(Map<Object, Object> map, Object player, Object impulse, Operation<Object> original) {
-		boolean blocked = player instanceof Entity entity && Barrier.blocksBlast(entity, center, overcraft$cause());
-		return original.call(map, player, blocked ? Vec3.ZERO
-			: impulse instanceof Vec3 v && player instanceof Entity entity ? v.scale(dev.overcraft.hero.Tank.knockbackFactor(entity)
-				* dev.overcraft.sigma.GraviticFlux.knockbackFactor(entity)) : impulse);
+		return Barrier.blocksBlast(entity, center, overcraft$cause()) ? Vec3.ZERO
+			: impulse.scale(dev.overcraft.hero.Tank.knockbackFactor(entity) * dev.overcraft.sigma.GraviticFlux.knockbackFactor(entity));
 	}
 }
