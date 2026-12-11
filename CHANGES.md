@@ -6,6 +6,8 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-11: 0.3.157
+
 - **Heroes draw faster:** each of a model's vertices is written in one call. Five enemy heroes close by: 42 to about 51 fps (RTX 3070 laptop).
 - If heroes make your game slow on a laptop, check Minecraft runs on its graphics card: Windows Settings, Display, Graphics, javaw.exe, High performance. Ours had been running on the built-in Intel graphics.
 - **Other players move on your screen 50 ms closer to where they really are** (#194): the server sends each player's place every tick, not every second one as Minecraft does. Measured with a strafing player 15 m away: drawn 105 ms behind the server before, 55 ms now. It costs an estimated 13 KB/s more network for a whole server of ten players.
