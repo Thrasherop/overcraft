@@ -173,7 +173,7 @@ public final class HeroBoxes {
 
 	private static @Nullable String model(LivingEntity e) {
 		if (e instanceof EnemyHeroEntity enemy) {
-			return enemy.hero().id;
+			return dev.overcraft.dva.Dva.pilot(enemy) ? "dva_pilot" : enemy.hero().id;
 		}
 		if (!(e instanceof Player player) || player.isSpectator() || !HeroManager.heroMode(player)) {
 			return null;

@@ -129,6 +129,11 @@ public final class Dva implements HeroKit {
 		return form == PILOT || form == CALLING || form >= 0 && !HeroManager.heroMode(player);
 	}
 
+	/** {@link #pilotBody} of anything drawn as her: a player, or the enemy D.Va out of her MEKA (#202). */
+	public static boolean pilot(net.minecraft.world.entity.@Nullable Entity entity) {
+		return entity instanceof dev.overcraft.entity.enemy.EnemyDvaPilot || entity instanceof Player player && pilotBody(player);
+	}
+
 	/** The mech's body (its box, eye and model): in the mech or its wreck, in hero mode. */
 	public static boolean mechBody(@Nullable Player player) {
 		int form = form(player);

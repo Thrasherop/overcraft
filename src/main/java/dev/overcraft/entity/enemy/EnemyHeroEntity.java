@@ -316,6 +316,32 @@ public abstract class EnemyHeroEntity extends Monster {
 		return others != null ? others : of.apply(name);
 	}
 
+	// ---- the supports' healing (#202) ----
+
+	/** The most hurt monster or enemy hero within {@code range} m and in sight that's missing at least a tenth of its health, or null. Looked for twice a second. */
+	protected @Nullable LivingEntity hurtFriend(ServerLevel level, double range) {
+		if (tickCount % 10 == 0) {
+			friend = null;
+			double worst = 0.9;
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range), e -> e != this && e.isAlive() && e instanceof Enemy
+				&& !(e instanceof Player) && e.distanceTo(this) <= range)) {
+				double left = e.getHealth() / e.getMaxHealth();
+				if (left < worst && getSensing().hasLineOfSight(e)) {
+					worst = left;
+					friend = e;
+				}
+			}
+		}
+		return friend != null && friend.isAlive() ? friend : null;
+	}
+
+	private @Nullable LivingEntity friend;
+
+	/** Heals another monster: {@code owHeal} of the hero's own healing x EnemyHeroStats.HEAL_SHARE. Returns what it did (Overwatch's). */
+	public float mend(LivingEntity friend, double owHeal) {
+		return Combat.heal(friend, owHeal * EnemyHeroStats.HEAL_SHARE);
+	}
+
 	/** Pauses between bursts, 0.5 to 1 s (EnemyHeroStats.pauseTicks). */
 	protected int pause() {
 		return EnemyHeroStats.pauseTicks(random.nextDouble());

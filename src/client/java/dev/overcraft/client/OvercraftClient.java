@@ -297,6 +297,20 @@ public class OvercraftClient implements ClientModInitializer {
 		EntityRendererRegistry.register(OcEntities.ENEMY_SOJOURN, dev.overcraft.client.model.EnemyHeroRenderer::new);
 		EntityRendererRegistry.register(OcEntities.ENEMY_TORBJORN, dev.overcraft.client.model.EnemyHeroRenderer::new);
 		EntityRendererRegistry.register(OcEntities.ENEMY_WIDOWMAKER, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_DVA, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_SIGMA, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_KIRIKO, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_LUCIO, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_JETPACK_CAT, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_MERCY, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_LIFEWEAVER, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_ANA, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_ILLARI, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_SOMBRA, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_BRIGITTE, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_MOIRA, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_JUNO, dev.overcraft.client.model.EnemyHeroRenderer::new);
+		EntityRendererRegistry.register(OcEntities.ENEMY_DVA_PILOT, dev.overcraft.client.model.EnemyHeroRenderer::new);
 		EntityRendererRegistry.register(OcEntities.ENEMY_TURRET, dev.overcraft.client.model.LifeweaverPropRenderer::turret);
 		// Moira's Biotic Orb: no model, its look is MoiraFx.orb's (ProjectileModelRenderer)
 		EntityRendererRegistry.register(OcEntities.BIOTIC_ORB, ctx -> new dev.overcraft.client.model.ProjectileModelRenderer<>(ctx,

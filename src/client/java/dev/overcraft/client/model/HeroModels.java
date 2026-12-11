@@ -123,7 +123,7 @@ public final class HeroModels {
 	 * the pilot (dva_pilot.glb, F2FF); the hero's own for everyone else.
 	 */
 	public static @Nullable Loaded of(Hero hero, net.minecraft.world.entity.@Nullable Entity entity) {
-		if (hero == Hero.DVA && entity instanceof net.minecraft.world.entity.player.Player player && dev.overcraft.dva.Dva.pilotBody(player)) {
+		if (hero == Hero.DVA && dev.overcraft.dva.Dva.pilot(entity)) {
 			return EXTRA_MODELS.get("dva_pilot");
 		}
 		return get(hero);

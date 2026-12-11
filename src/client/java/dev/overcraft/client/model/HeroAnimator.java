@@ -2030,7 +2030,7 @@ public final class HeroAnimator {
 		this.sigma = "sigma".equals(entity.getAttached(dev.overcraft.hero.HeroManager.HERO));
 		String heroId = entity.getAttached(dev.overcraft.hero.HeroManager.HERO);
 		Map<String, String> names = heroId == null ? null : SHEET_NAMES.get("dva".equals(heroId)
-			&& entity instanceof net.minecraft.world.entity.player.Player p && dev.overcraft.dva.Dva.pilotBody(p) ? "dva_pilot" : heroId);
+			&& dev.overcraft.dva.Dva.pilot(entity) ? "dva_pilot" : heroId);
 		if (names != sheetNames) {
 			// another hero (or D.Va's other body): the picks made under the last one's names may have found nothing (Cassidy after Pharah)
 			sheetNames = names;

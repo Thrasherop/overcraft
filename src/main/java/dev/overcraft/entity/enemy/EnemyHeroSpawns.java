@@ -15,7 +15,7 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * Where enemy heroes come from (#46, the plan's "How often", ours): at night in the Overworld, a zombie, skeleton or husk that
- * Minecraft spawns naturally (EntitySpawnReason.NATURAL) is, 1 time in 12, replaced by one of the eight enemy heroes, equally
+ * Minecraft spawns naturally (EntitySpawnReason.NATURAL) is, 1 time in 12, replaced by one of the enemy heroes (every hero: #202), equally
  * likely, never in Peaceful, and never when a player within 128 m of it already has the cap's number (2) within 128 m.
  * <p>
  * Minecraft has no hook for this, so MobMixin marks the mob from Mob.finalizeSpawn's end, and EnemySpawnSwapMixin swaps it as the
@@ -109,16 +109,8 @@ public final class EnemyHeroSpawns {
 			// (a jockey keeps its rider: the swap would leave one of them alone)
 			return false;
 		}
-		EntityType<? extends EnemyHeroEntity> type = switch (level.getRandom().nextInt(8)) {
-			case 0 -> OcEntities.ENEMY_TRACER;
-			case 1 -> OcEntities.ENEMY_CASSIDY;
-			case 2 -> OcEntities.ENEMY_JUNKRAT;
-			case 3 -> OcEntities.ENEMY_PHARAH;
-			case 4 -> OcEntities.ENEMY_ASHE;
-			case 5 -> OcEntities.ENEMY_SOJOURN;
-			case 6 -> OcEntities.ENEMY_TORBJORN;
-			default -> OcEntities.ENEMY_WIDOWMAKER;
-		};
+		var heroes = OcEntities.ENEMY_HEROES;
+		EntityType<? extends EnemyHeroEntity> type = heroes.get(level.getRandom().nextInt(heroes.size()));
 		EnemyHeroEntity hero = type.create(level, EntitySpawnReason.NATURAL);
 		if (hero == null) {
 			return false;

@@ -258,6 +258,54 @@ public final class OcEntities {
 	public static final EntityType<dev.overcraft.entity.enemy.EnemyWidowmaker> ENEMY_WIDOWMAKER = register("enemy_widowmaker",
 		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyWidowmaker>of(dev.overcraft.entity.enemy.EnemyWidowmaker::new, MobCategory.MONSTER)
 			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	/** The rest (#202): every other hero, D.Va's MEKA and Sigma in their own boxes (HeroBody). */
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyDva> ENEMY_DVA = register("enemy_dva",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyDva>of(dev.overcraft.entity.enemy.EnemyDva::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(dev.overcraft.dva.DvaStats.MECH_WIDTH, dev.overcraft.dva.DvaStats.MECH_HEIGHT).eyeHeight(dev.overcraft.dva.DvaStats.MECH_EYE).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemySigma> ENEMY_SIGMA = register("enemy_sigma",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemySigma>of(dev.overcraft.entity.enemy.EnemySigma::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(1.4f, 2.5f).eyeHeight(2.06f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyKiriko> ENEMY_KIRIKO = register("enemy_kiriko",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyKiriko>of(dev.overcraft.entity.enemy.EnemyKiriko::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyLucio> ENEMY_LUCIO = register("enemy_lucio",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyLucio>of(dev.overcraft.entity.enemy.EnemyLucio::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyJetpackCat> ENEMY_JETPACK_CAT = register("enemy_jetpack_cat",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyJetpackCat>of(dev.overcraft.entity.enemy.EnemyJetpackCat::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyMercy> ENEMY_MERCY = register("enemy_mercy",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyMercy>of(dev.overcraft.entity.enemy.EnemyMercy::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyLifeweaver> ENEMY_LIFEWEAVER = register("enemy_lifeweaver",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyLifeweaver>of(dev.overcraft.entity.enemy.EnemyLifeweaver::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyAna> ENEMY_ANA = register("enemy_ana",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyAna>of(dev.overcraft.entity.enemy.EnemyAna::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyIllari> ENEMY_ILLARI = register("enemy_illari",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyIllari>of(dev.overcraft.entity.enemy.EnemyIllari::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemySombra> ENEMY_SOMBRA = register("enemy_sombra",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemySombra>of(dev.overcraft.entity.enemy.EnemySombra::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyBrigitte> ENEMY_BRIGITTE = register("enemy_brigitte",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyBrigitte>of(dev.overcraft.entity.enemy.EnemyBrigitte::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyMoira> ENEMY_MOIRA = register("enemy_moira",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyMoira>of(dev.overcraft.entity.enemy.EnemyMoira::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyJuno> ENEMY_JUNO = register("enemy_juno",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyJuno>of(dev.overcraft.entity.enemy.EnemyJuno::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	public static final EntityType<dev.overcraft.entity.enemy.EnemyDvaPilot> ENEMY_DVA_PILOT = register("enemy_dva_pilot",
+		EntityType.Builder.<dev.overcraft.entity.enemy.EnemyDvaPilot>of(dev.overcraft.entity.enemy.EnemyDvaPilot::new, MobCategory.MONSTER)
+			.noLootTable().notInPeaceful().sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10));
+	/** Every hero who can come at night (EnemyHeroSpawns), equally likely; D.Va comes in her MEKA. */
+	public static final java.util.List<EntityType<? extends dev.overcraft.entity.enemy.EnemyHeroEntity>> ENEMY_HEROES = java.util.List.of(
+		ENEMY_TRACER, ENEMY_CASSIDY, ENEMY_JUNKRAT, ENEMY_PHARAH, ENEMY_ASHE, ENEMY_SOJOURN, ENEMY_TORBJORN, ENEMY_WIDOWMAKER,
+		ENEMY_DVA, ENEMY_SIGMA, ENEMY_KIRIKO, ENEMY_LUCIO, ENEMY_JETPACK_CAT, ENEMY_MERCY, ENEMY_LIFEWEAVER,
+		ENEMY_ANA, ENEMY_ILLARI, ENEMY_SOMBRA, ENEMY_BRIGITTE, ENEMY_MOIRA, ENEMY_JUNO);
 	/** Moira's Biotic Orb (1E60 / 1E61): 0.3 m (ours: no model), not saved (7 s of flight). */
 	public static final EntityType<dev.overcraft.entity.BioticOrbEntity> BIOTIC_ORB = register("biotic_orb",
 		EntityType.Builder.<dev.overcraft.entity.BioticOrbEntity>of(dev.overcraft.entity.BioticOrbEntity::new, MobCategory.MISC)
@@ -292,6 +340,20 @@ public final class OcEntities {
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_SOJOURN, dev.overcraft.entity.enemy.EnemySojourn.createAttributes());
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_TORBJORN, dev.overcraft.entity.enemy.EnemyTorbjorn.createAttributes());
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_WIDOWMAKER, dev.overcraft.entity.enemy.EnemyWidowmaker.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_DVA, dev.overcraft.entity.enemy.EnemyDva.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_SIGMA, dev.overcraft.entity.enemy.EnemySigma.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_KIRIKO, dev.overcraft.entity.enemy.EnemyKiriko.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_LUCIO, dev.overcraft.entity.enemy.EnemyLucio.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_JETPACK_CAT, dev.overcraft.entity.enemy.EnemyJetpackCat.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_MERCY, dev.overcraft.entity.enemy.EnemyMercy.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_LIFEWEAVER, dev.overcraft.entity.enemy.EnemyLifeweaver.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_ANA, dev.overcraft.entity.enemy.EnemyAna.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_ILLARI, dev.overcraft.entity.enemy.EnemyIllari.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_SOMBRA, dev.overcraft.entity.enemy.EnemySombra.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_BRIGITTE, dev.overcraft.entity.enemy.EnemyBrigitte.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_MOIRA, dev.overcraft.entity.enemy.EnemyMoira.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_JUNO, dev.overcraft.entity.enemy.EnemyJuno.createAttributes());
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_DVA_PILOT, dev.overcraft.entity.enemy.EnemyDvaPilot.createAttributes());
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(ENEMY_TURRET, dev.overcraft.entity.TurretEntity.attributes());
 		dev.overcraft.entity.enemy.EnemyHeroSpawns.init();
 	}
