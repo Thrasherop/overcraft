@@ -1,0 +1,110 @@
+# PvP: why hits miss, and what would sharpen it
+
+Up: [map](../README.md). Beside it: [allies](allies.md), [minecraft_26](minecraft_26.md). Asked for by the owner, 2026-12-10: "it just
+feels very latency bound"; "identify what could be sharpened and the performance implications"; "we dont need anticheat";
+"analyze projectile sizes and hitboxes". **An investigation: nothing here is built yet.**
+
+## What's wrong
+
+**The shot is tested against where the server has the enemy now, and the shooter sees where they were.** A perfect aim at a moving
+player misses, even with no ping at all.
+
+Why, with no ping: Minecraft sends a player's position every 2nd tick, the client then glides to it over a few ticks, the click waits
+for the client's next tick (up to 50 ms), and the shot waits for the server's. Measured: the drawn enemy is where the server had them
+**130 ms** earlier. At 5.5 m/s that alone is 0.7 m; the player box is 0.3 m from its middle to its edge. Ping adds to it.
+
+| Widowmaker, crosshair held on the drawn enemy's middle, no ping | Hits |
+|---|---|
+| enemy standing | 24 of 24 |
+| enemy running straight across, 5.5 m/s | 3 of 120 |
+| enemy strafing, 0.3 to 0.7 s each way | 17 of 120 |
+| the same two, players sent every tick (gap 80 ms) | 3 of 90, 10 of 90 |
+
+How far off the aim is, by ping (the recording with the ping added by arithmetic, not played over a network):
+
+| Ping | Running straight | Strafing |
+|---|---|---|
+| 0 | 0.94 m | 0.77 m |
+| 30 to 60 ms | 1.20 m | |
+| 100 ms | 1.46 m | |
+| 150 ms | 1.71 m | 1.17 m |
+| **any, tested where the shooter saw them** | **0.06 m, all hit** | **0.07 m, all hit** |
+
+People lead their targets without thinking, so real hit rates are better than these. But the lead changes with ping, with the enemy's
+direction and with the server's load, so it can't be learned. That is the "latency bound" feeling.
+
+**The second half is the silence after a click.** A shot's trail, sound, hit marker and damage number all come from the server, so they
+wait a ping plus up to two ticks. One weapon doesn't: Sojourn's Charged Shot is sent on the click, drawn and heard at once, and tested from
+where she was when she saw it (`ClientSojourn`, `Railgun.pressedShown`). It's the pattern to copy; it fixes the shooter's side, not the target's.
+
+## Ranked
+
+Costs are estimates unless a line says measured. Ten players, all fighting.
+
+1. **Hit what you saw (do this first).** With each shot the client says what it was drawing: its aim, its own place, and the places of
+   the players near its aim. The server tests the shot against those instead of its own. Fixes the table above at any ping. No anticheat
+   is needed, so the client can be believed; the server still checks walls, range, team and cooldowns.
+   - Network: about 15 bytes per nearby target per shot: about 1 KB/s up from a player holding a fast weapon. Server: the same
+     line-against-box test as now, with other boxes: nothing to notice.
+   - Price: you can be hit up to your enemy's ping after you step behind a wall. Overwatch has this too. Cap it at 250 ms.
+   - Work: medium. The hitscan heroes each have their own shot loop, but nearly all call `Combat.clipEntity`.
+2. **Fire on the click.** Send the shot when the button goes down, not at the next tick, for every weapon, as Sojourn's does.
+   Saves 25 ms on average, 50 at most. Network: none, the same messages sooner. Server: none. Work: small with 1, in the same message.
+3. **Show your own shot at once.** Trail, sound and a hit marker the moment you click; damage numbers still the server's. Hides the
+   whole ping. Network: slightly less (your own effects needn't be sent back). Client: none, it draws them now. Price: now and then a
+   marker for a hit the server refused (a Suzu, a barrier going up). Work: medium, weapon by weapon.
+4. **Thrown and rocket weapons: the same for the target and for the start.** Your own projectile appears a ping late and is tested
+   against the present. Draw it at once on your screen, and start the server's copy ahead by your ping (at most 150 ms). Network and
+   server: none to speak of. Price: the enemy has that much less time to dodge. Work: large; each projectile needs play.
+   Slow ones (Ofuda, 18 m/s) gain little. Do the fast ones first: Kunai, Ana's darts, Railgun, Thorns.
+5. **Melee, beams and lock-ons the same way** (Brigitte's flail, Quick Melee, Moira, Tracer's bomb stick). Cost as 1. Work: medium.
+6. **Players sent every tick instead of every second.** Enemies turn 50 ms sooner on your screen (measured: 130 to 80 ms), so
+   dodging and tracking feel better. **On its own it fixes no hits** (measured, above). Network: about 13 KB/s more for the whole server
+   at ten players. Server: small. Work: tiny. Good with 1, pointless alone.
+7. **A wider body for shots only** (next section). No cost. Work: small. After 1: before it, it hardly helps.
+
+Not worth it: a faster server tick (doubles the cost of every mob and block in the world, and changes Minecraft's own timings).
+A slow server makes all of this worse: every lag spike is added to the gap, so read `tools/diag_lookup.py` for a "PvP felt bad" report first.
+
+## Sizes
+
+**Projectiles and shots carry Overwatch's own sizes** and mostly say where each came from (the `*Stats` files; not every value was
+checked against its source again for this). In metres, radius:
+
+| | |
+|---|---|
+| Hitscan | Widowmaker 0.04, scoped 0. Cassidy, Ashe, Illari, Ana scoped 0.04. Tracer, Sombra, D.Va 0.02 |
+| Fast projectiles | Kunai 0.195, Ana's dart 0.15 (allies 0.3), Railgun 0.175, Rivet 0.175, Thorns 0.2 |
+| Slower | Lúcio 0.22, Mercy's blaster 0.275, Ofuda 0.3, Pharah's rocket 0.32 |
+
+**The target is what's small.** Every hero but Sigma and D.Va's mech is hit on Minecraft's 0.6 x 1.8 box. Overwatch's bodies are
+wider: its movement capsule is 1.0 wide and 2.0 tall (its real hit shapes aren't in the data we can read). So hits that land on the
+drawn body pass through:
+
+| Share of the drawn body outside the box | 0.6 x 1.8 (now) | 0.8 x 1.9 | 1.0 x 2.0 |
+|---|---|---|---|
+| Widowmaker, standing, from the front | 9% | 2% | 1% |
+| Kiriko, running, from the side | 27% | 16% | 8% |
+| Ana, standing, from the front | 39% | 26% | 15% |
+| Tracer, running, from the side | 35% | 21% | 13% |
+
+The other side of it: a wider box also has more empty air that counts as a hit (Widowmaker standing: 55% of the box now, 66%, 73%).
+**0.8 x 1.9 is the one to try**, for shots only: movement, doorways and mobs keep Minecraft's box.
+
+**Alone it barely helps**, because the aim is off by more than any fair box (same recordings, no ping, strafing enemy):
+0.6 wide 14%, 0.8 wide 17%, 1.0 wide 21%. That's why it's last.
+
+## Suggested order
+
+1, 2 and 6 together, for hitscan. Play it with two clients and a real second player. Then 3. Then the 0.8 x 1.9 body, judged on top of
+those. Then projectiles (4) and the rest (5).
+
+## How it was measured, and what wasn't
+
+`DevPvp` (`dev.py "pvp ..."`, dev only) walks a bot and records, on one clock, where the server has it and where the screen draws
+it; `tools/pvp_gap.py` reads that. `tools/hero_silhouette.py` measures the bodies from the models (weapons left out). Recordings:
+`E:\claude\mods\oc_scratch\pvp`.
+
+- The bot is moved by the server. A real player's packets also bunch up on the way, so real gaps are likely a little worse.
+- Not measured: a real network, a second person, a moving shooter (that run didn't move and is thrown out), projectiles in flight,
+  and the network and server costs above, which are worked out from message sizes.

@@ -63,6 +63,7 @@ with [CLAUDE.md](../CLAUDE.md) (the rules) and [HANDOFF.md](../HANDOFF.md) (the 
   fonts.
 - **Sound**: [sounds](sound/sounds.md). Bound and in-the-head sounds, checking what played, voice and music from the
   data.
+- **PvP**: [pvp_latency](minecraft/pvp_latency.md): why perfect aim misses a moving player, ranked fixes with their costs, hit box sizes.
 - **Minecraft**: [minecraft_26](minecraft/minecraft_26.md). Engine facts that cost time: input codes, projectiles,
   the dragon, the HUD bars, cameras. [barriers](minecraft/barriers.md): barriers as entities, what stops Minecraft's
   projectiles, blasts and hits (Sigma's, Brigitte's). [allies](minecraft/allies.md): allies, enemies and bystanders, the one
