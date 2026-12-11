@@ -4,6 +4,12 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## 2026-12-10: 0.3.144
+
+- **`/bugreport` takes screenshots (owner: it "should ask to send a screenshot", "multiple screenshots if they want that"; #193).** Beside the
+  book are small pictures: the game as it looked when you typed the command, and your seven newest screenshots. Click the ones to
+  send, up to six. Nothing is sent unless it's picked. They land in the report's folder as `screenshot-1.jpg` and on (at most 1920x1080).
+
 ## 2026-12-10: 0.3.143
 
 - **Neutral mobs are enemies (owner: "Unless something is explicitly friendly (e.g. a villager, iron golem) then they are

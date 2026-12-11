@@ -128,6 +128,7 @@ public class Overcraft implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(dev.overcraft.diag.BugReportOpenPayload.TYPE, dev.overcraft.diag.BugReportOpenPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(dev.overcraft.diag.BugReportTextPayload.TYPE, dev.overcraft.diag.BugReportTextPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(dev.overcraft.diag.BugReportLogPayload.TYPE, dev.overcraft.diag.BugReportLogPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(dev.overcraft.diag.BugReportShotPayload.TYPE, dev.overcraft.diag.BugReportShotPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(dev.overcraft.net.StatsPayload.TYPE, dev.overcraft.net.StatsPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HeroSyncPayload.TYPE, HeroSyncPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HeroActionPayload.TYPE, HeroActionPayload.CODEC);
@@ -182,6 +183,8 @@ public class Overcraft implements ModInitializer {
 			(payload, context) -> dev.overcraft.diag.BugReports.text(context.player(), payload));
 		ServerPlayNetworking.registerGlobalReceiver(dev.overcraft.diag.BugReportLogPayload.TYPE,
 			(payload, context) -> dev.overcraft.diag.BugReports.log(context.player(), payload));
+		ServerPlayNetworking.registerGlobalReceiver(dev.overcraft.diag.BugReportShotPayload.TYPE,
+			(payload, context) -> dev.overcraft.diag.BugReports.shot(context.player(), payload));
 		ServerPlayNetworking.registerGlobalReceiver(PingPayload.TYPE,
 			(payload, context) -> dev.overcraft.comms.Pings.ping(context.player(), payload));
 		ServerPlayNetworking.registerGlobalReceiver(EmotePayload.TYPE,

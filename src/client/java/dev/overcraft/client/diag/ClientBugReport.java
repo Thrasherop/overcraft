@@ -22,7 +22,7 @@ import net.minecraft.client.Minecraft;
 public final class ClientBugReport {
 	/** The recorder's last minutes, and the disk's (which outlive a crash and a restart). */
 	private static final long EVENTS_MS = 5 * 60_000, DISK_MS = 30 * 60_000;
-	private static final Queue<BugReportLogPayload> SENDING = new ArrayDeque<>();
+	private static final Queue<net.minecraft.network.protocol.common.custom.CustomPacketPayload> SENDING = new ArrayDeque<>();
 	/** Changes on every disconnect: a log still being packed then is for a server that's gone. */
 	private static int session;
 
@@ -52,6 +52,7 @@ public final class ClientBugReport {
 			thread.start();
 		}
 		if (payload.book()) {
+			BugShots.begin(mc, payload.sendLog());
 			mc.gui.setScreen(new BugReportScreen(payload.id()));
 		}
 	}
@@ -81,9 +82,39 @@ public final class ClientBugReport {
 		});
 	}
 
+	/** The book's Send or Cancel, with the screenshots picked: packed off the render thread, then sent after the log, a piece a tick. */
 	static void sendText(int id, boolean cancelled, String text) {
-		if (Minecraft.getInstance().getConnection() != null) {
+		Minecraft mc = Minecraft.getInstance();
+		java.util.List<BugShots.Shot> shots = cancelled ? java.util.List.of() : BugShots.picked();
+		if (mc.getConnection() != null) {
 			ClientPlayNetworking.send(new BugReportTextPayload(id, cancelled, text));
+			if (!shots.isEmpty()) {
+				int from = session;
+				Thread thread = new Thread(() -> packShots(mc, id, shots, from), "Overcraft-Bug-Screenshots");
+				thread.setDaemon(true);
+				thread.setPriority(Thread.MIN_PRIORITY);
+				thread.start();
+			}
+		}
+		BugShots.clear(mc);
+	}
+
+	private static void packShots(Minecraft mc, int id, java.util.List<BugShots.Shot> shots, int from) {
+		for (int n = 0; n < shots.size(); n++) {
+			int shot = n + 1;
+			byte[] all = BugShots.jpeg(shots.get(n));
+			mc.execute(() -> {
+				if (from != session) {
+					return;
+				}
+				int pieces = Math.max(1, Math.ceilDiv(all.length, BugReportLogPayload.PIECE));
+				for (int i = 0; i < pieces; i++) {
+					int at = i * BugReportLogPayload.PIECE;
+					SENDING.add(new dev.overcraft.diag.BugReportShotPayload(id, shot, shots.size(), i, i == pieces - 1,
+						Arrays.copyOfRange(all, at, Math.min(all.length, at + BugReportLogPayload.PIECE))));
+				}
+				Diag.line("C", "BUGREPORT sending screenshot " + shot + ": " + all.length / 1024 + " KB");
+			});
 		}
 	}
 }

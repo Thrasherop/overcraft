@@ -24,17 +24,20 @@ import net.minecraft.server.level.ServerPlayer;
  * <ul>
  *   <li>{@code report.txt}: who, where, as which hero, when, and what they wrote;</li>
  *   <li>{@code server.txt}: the server's side, taken the moment they ran the command (not once they've finished typing);</li>
- *   <li>{@code client.txt}: their game's side, taken then too and sent by itself.</li>
+ *   <li>{@code client.txt}: their game's side, taken then too and sent by itself;</li>
+ *   <li>{@code screenshot-1.jpg} and on: the ones they picked in the book, if any (#193).</li>
  * </ul>
  * The logs are kept whether or not an explanation ever comes. Server thread only; the files go through DiagWriter's thread.
  */
 public final class BugReports {
 	public static final int MAX_TEXT = 2000;
+	/** Screenshots in one report, and one's bytes. */
+	public static final int MAX_SHOTS = 6, MAX_SHOT = 1536 * 1024;
 	/** One player's reports at least this far apart. */
 	private static final long COOLDOWN = 30_000;
 	/** An unfinished report (the book closed by a death, a disconnect or Escape) is picked up again for this long. */
 	private static final long RESUME = 5 * 60_000;
-	/** The folder's ceiling: past it the oldest reports lose their logs, never what the player wrote. */
+	/** The folder's ceiling: past it the oldest reports lose their logs and screenshots, never what the player wrote. */
 	private static final long CAP_BYTES = 256L * 1024 * 1024;
 	private static final String FOLDER = "bugreports/";
 
@@ -52,6 +55,9 @@ public final class BugReports {
 		ByteArrayOutputStream log = new ByteArrayOutputStream();
 		int nextPiece;
 		String logStatus = "on its way (if this still says so, the player left before it arrived)";
+		/** Screenshots coming (-1: none yet), come so far, and the one coming now. */
+		int shots = -1, shotsDone, shotsSaved, shotPiece;
+		ByteArrayOutputStream shot = new ByteArrayOutputStream();
 	}
 
 	private BugReports() {
@@ -92,6 +98,9 @@ public final class BugReports {
 		}
 		if (text != null) {
 			finish(p, r, text);
+			if (modded) {
+				p.sendSystemMessage(Component.literal("To send screenshots too, type /bugreport by itself next time."));
+			}
 		}
 		return 1;
 	}
@@ -143,6 +152,57 @@ public final class BugReports {
 		p.sendSystemMessage(Component.literal("Bug report sent. Thank you!"));
 	}
 
+	/** A piece of a screenshot they picked. Only for their own latest report, once it's sent, in order, and no more than was said. */
+	public static void shot(ServerPlayer p, BugReportShotPayload payload) {
+		Report r = LATEST.get(p.getUUID());
+		if (r == null || r.id != payload.id() || r.text == null) {
+			return;
+		}
+		if (r.shots < 0) {
+			r.shots = Math.clamp(payload.shots(), 0, MAX_SHOTS);
+			write(r);
+		}
+		if (r.shotsDone >= r.shots) {
+			return;
+		}
+		if (payload.shot() != r.shotsDone + 1 || payload.index() != r.shotPiece || r.shot.size() + payload.data().length > MAX_SHOT) {
+			r.shots = r.shotsDone;
+			r.shot.reset();
+			write(r);
+			return;
+		}
+		r.shotPiece++;
+		r.shot.writeBytes(payload.data());
+		if (!payload.last()) {
+			return;
+		}
+		byte[] jpeg = r.shot.toByteArray();
+		r.shot.reset();
+		r.shotPiece = 0;
+		r.shotsDone++;
+		// a JPEG or nothing
+		if (jpeg.length > 3 && (jpeg[0] & 0xFF) == 0xFF && (jpeg[1] & 0xFF) == 0xD8 && (jpeg[2] & 0xFF) == 0xFF) {
+			String path = r.folder + "screenshot-" + ++r.shotsSaved + ".jpg";
+			Diag.task(() -> {
+				Path dir = Diag.dir();
+				if (dir != null) {
+					try {
+						Files.createDirectories(dir.resolve(path).getParent());
+						Files.write(dir.resolve(path), jpeg);
+					} catch (IOException e) {
+						Diag.line("S", "BUGREPORT couldn't save " + path + ": " + e);
+					}
+				}
+			});
+		}
+		write(r);
+		if (r.shotsDone == r.shots) {
+			p.sendSystemMessage(Component.literal(r.shotsSaved == r.shots ? r.shots == 1 ? "Screenshot sent." : "All " + r.shots + " screenshots sent."
+				: r.shotsSaved + " of " + r.shots + " screenshots sent: the others couldn't be read."));
+			Diag.task(BugReports::prune);
+		}
+	}
+
 	/** A piece of the player's log. Only for their own latest report, in order, and no more than the ceiling. */
 	public static void log(ServerPlayer p, BugReportLogPayload payload) {
 		Report r = LATEST.get(p.getUUID());
@@ -179,7 +239,8 @@ public final class BugReports {
 	private static void write(Report r) {
 		String said = r.text == null ? r.cancelled ? "(cancelled: no explanation)" : "(no explanation yet: the book wasn't sent)"
 			: r.text.isEmpty() ? "(sent without an explanation)" : r.text;
-		Diag.file(r.folder + "report.txt", r.about + "server  server.txt\nclient  " + r.logStatus + "\n\n-- what happened --\n" + said + "\n");
+		Diag.file(r.folder + "report.txt", r.about + "server  server.txt\nclient  " + r.logStatus + "\nscreenshots  " + (r.shots <= 0 ? "none" : r.shotsSaved + " of " + r.shots)
+			+ "\n\n-- what happened --\n" + said + "\n");
 	}
 
 	/** On the writer's thread. */
@@ -193,9 +254,8 @@ public final class BugReports {
 			List<Path> logs = new ArrayList<>();
 			long total = 0;
 			for (Path folder : folders.filter(Files::isDirectory).sorted().toList()) {
-				for (String name : new String[] {"server.txt", "client.txt"}) {
-					Path file = folder.resolve(name);
-					if (Files.exists(file)) {
+				try (Stream<Path> files = Files.list(folder)) {
+					for (Path file : files.filter(f -> !f.getFileName().toString().equals("report.txt")).sorted().toList()) {
 						logs.add(file);
 						total += Files.size(file);
 					}

@@ -40,8 +40,8 @@ of events) and has their own game write its `mark-*.txt` too. Tell players: "whe
 
 ## `/bugreport [what happened]` (owner, 2026-12-10)
 
-`logs/overcraft/bugreports/<time>-<player>/` on the server: `report.txt`, `server.txt`, `client.txt`. Code: `BugReports`
-(server), `ClientBugReport` and `BugReportScreen` (client), `BugLog` (what travels).
+`logs/overcraft/bugreports/<time>-<player>/` on the server: `report.txt`, `server.txt`, `client.txt`, and any
+`screenshot-N.jpg`. Code: `BugReports` (server), `ClientBugReport`, `BugReportScreen` and `BugShots` (client), `BugLog` (what travels).
 
 - Both logs are taken as the command lands, not at Send: minutes of typing would push the bug out of the recorder.
 - `client.txt` is the client's snapshot (5 min of events) plus what's on its disk: the day log's last 30 min and its three
@@ -50,7 +50,11 @@ of events) and has their own game write its `mark-*.txt` too. Tell players: "whe
   the log is sent. `server.txt` is the server's own log, unredacted: keep it private.
 - Sent gzipped, 16 KB a tick (about 30 KB in all, seen), at most 1 MB; the server takes pieces only for that player's latest
   report, in order, and unpacks at most 8 MB, on the writer's thread. One new report per player per 30 s; an unsent one is
-  resumed for 5 min. Past 256 MB the oldest reports lose their logs, never `report.txt`.
+  resumed for 5 min. Past 256 MB the oldest reports lose their logs and screenshots, never `report.txt`.
+- Screenshots (owner, #193): the book offers the view as the command landed plus the 7 newest in `.minecraft/screenshots`; only picked
+  ones are sent, at most 6, as JPEGs of at most 1920x1080 and 1.5 MB (4K noise, the worst case, came to 1.1 MB), after the log, a
+  piece a tick. The server keeps a file only if it starts like a JPEG: treat them as a stranger's files. They're a message of
+  their own, so a 0.3.143 game or server still takes the rest of a report.
 - The text box is Minecraft's `MultiLineEditBox`: a height of 9 x lines + 5 is what leaves the top line whole when scrolled.
 
 ## Reading them
