@@ -327,3 +327,16 @@ Then the effects #150 listed as never seen in play, all seen 2026-11-17 on 0.3.7
   copies were only drawn small. **Look at a coarse copy up close at least once.**
 - Arrays the size of the whole mesh for a few thousand used vertices (the shadow's) are most of its cost: index the used ones compactly.
 - Hero shadows now fade as Minecraft's do (`1 - d^2/256`, none from 16 m: `EntityRenderer`): they were drawn at any distance.
+- **Which GPU (2026-12-11): the dev client had run on the laptop's Intel UHD, not its RTX 3070.** The log's `Using graphics backend OpenGL,
+  using drivers:` line says which: `Build 31.0.101.x` is Intel's, `NVIDIA 566.07` the RTX. Every frame-rate number before this date is the
+  iGPU's (where the frame waits on the GPU: `nglClientWaitSync` led the render thread's native samples, and a CPU saving changed nothing).
+  `run/go.sh` now sets `SHIM_MCCOMPAT=0x800000001` (Optimus's per-process switch; no system setting). A player on a hybrid laptop can hit
+  the same: Windows' Graphics settings, javaw.exe, High performance.
+- **One call per vertex (0.3.157):** `VertexConsumer.addVertex(x, y, z, color, u, v, overlay, light, nx, ny, nz)`. BufferBuilder writes
+  the `ENTITY` format straight to memory from it (`entityFormat`); the chained `addVertex().setColor()...setNormal()` looks each element
+  up (`beginElement`). Five enemy heroes 3-5 m off at night, NoAI, `timing bulk off|on` alternated three times in one session: emit 15.4
+  to 11.7 ms a frame, 42 to 50-52 fps on the RTX (on the Intel: emit 16.4 to 12.2, fps unchanged at 30, GPU-bound). The rest of the
+  render thread's Java time there: skinning 20 %, the write itself (memory bound), Minecraft's upload 12 %. Halving the triangles
+  (`timing stride 2`) took three heroes 37 to 59 fps on the Intel: the vertex count is the lever left (GPU skinning, indexed draws).
+- **Measuring enemy heroes:** they leave in daylight even with NoAI (a noon test measures no heroes), and at night more spawn on
+  their own (`/gamerule spawn_mobs false` first). Vsync snaps the rate to 30 once a frame passes 25 ms.
