@@ -6,6 +6,8 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+- **Moira's heal spray shows as you press** (#194): its start, its sound and its look no longer wait a round trip for the server (at 100 ms of added lag her hand hadn't moved 80 ms after the press; now the spray is out). The loop you hear and the healing rounds stay the server's. With her energy out, or her right button held first, nothing is shown early, as the server won't spray. Her drain beam and Mercy's staff still wait: the server picks what they lock onto.
+
 ## 2026-12-11: 0.3.155
 
 - The hero select's top line now says what Esc does, as its footer does: with no hero yet it said "Near your bed ... Esc to keep yours" when H opened it away from a bed, and on rejoining with a hero it said "Esc: play as yourself" while Esc kept the hero (found playing a fresh survival world).

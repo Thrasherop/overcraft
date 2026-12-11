@@ -30,8 +30,8 @@ import java.util.Set;
  * shown ({@link #echo}). A shot it fires that wasn't called here plays as it arrives; one called here that it never fires (a stun on
  * its way) is a shot without an effect, and nothing is called again until the server fires or a second passes.
  *
- * <p>Not here: Sojourn's Charged Shot (ClientSojourn has its own) and the beams (Mercy's staff, Moira's Biotic Grasp: the server picks
- * what they lock onto). A stun shows its round trip's worth of shots refused: at 100 ms of lag, Tracer 8, D.Va 5, the others 1 or 2.
+ * <p>Moira's heal spray shows its start and its look at the press (moiraSpray), its loop and rounds the server's. Not here: Sojourn's Charged
+ * Shot (ClientSojourn has its own) and the beams that lock on (Mercy's staff, Moira's drain: the server picks what they lock onto). A stun shows its round trip's worth of shots refused: at 100 ms of lag, Tracer 8, D.Va 5, the others 1 or 2.
  */
 public final class ClientShots {
 	/** Off: every shot waits for the server's copy (the dev harness's "pvp ownshots off"). */
@@ -82,6 +82,9 @@ public final class ClientShots {
 	/** The last press's trip (nanoseconds; 0 none): a ping that has just fallen shows here before roundTrip follows it. */
 	private static long lastTrip;
 	private static boolean dvaRight;
+	/** When Moira's spray was last shown at a press (nanoTime; 0 none), and the buttons as last held: her own spray's look until the server's comes. */
+	private static long moiraSprayAt;
+	private static int lastHeld;
 
 	/** Kitsune Rush's attack speed, as fire() paces shots by it (Combat.attackRate's rush part: the client isn't told the rest). */
 	private static double rushRate(HeroSyncPayload s) {
@@ -103,7 +106,21 @@ public final class ClientShots {
 		first = true;
 		flailBack = fusionSide = false;
 		sigmaVolley = 0;
-		dvaMatrixAt = illariShotSeen = lastTrip = 0;
+		dvaMatrixAt = illariShotSeen = lastTrip = moiraSprayAt = 0;
+	}
+
+	/**
+	 * Whether her own Biotic Grasp spray is drawn, {@code server} what her synced look says (ClientMoira): from a press it showed until that
+	 * look can have come (a round trip and the copy's slack), and off as she lets go, as the server stops it on the tick the release reaches it.
+	 */
+	public static boolean moiraSpray(boolean server) {
+		if (!on || hero != Hero.MOIRA) {
+			return server;
+		}
+		if ((lastHeld & P) == 0) {
+			return false;
+		}
+		return server || moiraSprayAt != 0 && System.nanoTime() - moiraSprayAt < roundTrip + LATE_NANOS;
 	}
 
 	/** The harness's "pvp ownshots trace": each shot, copy and refusal in the log. */
@@ -137,6 +154,7 @@ public final class ClientShots {
 	/** Each tick of the hero's controls: the shots of a held button, at the weapon's rate. */
 	static void tick(int held, int pressed) {
 		long now = System.nanoTime();
+		lastHeld = held;
 		if (ClientHero.hero() != hero) {
 			hero = ClientHero.hero();
 			long ping = roundTrip;
@@ -203,6 +221,9 @@ public final class ClientShots {
 		trace("shown " + shot.clip);
 		SHOWN.add(new Shown(shot, begins));
 		play(mc, player, shot);
+		if (hero == Hero.MOIRA) {
+			moiraSprayAt = now;
+		}
 	}
 
 	private static void play(Minecraft mc, LocalPlayer player, Shot shot) {
@@ -522,6 +543,16 @@ public final class ClientShots {
 				int each = dev.overcraft.lucio.LucioStats.AMP_PER_VOLLEY;
 				return !left || s.primaryAmmo() - waiting * each <= 0 || s.primaryReload() >= 0 ? null
 					: shot("fire", 20 * dev.overcraft.lucio.LucioStats.AMP_VOLLEY_TIME, List.of("lucio.amp.fire"), List.of(), List.of());
+			}
+			case MOIRA -> {
+				// Biotic Grasp's heal spray (Moira.grasp): it starts as the left button goes down, unless her right was held first (the beam), she's
+				// fading, choosing or throwing an orb (the orb's press holds the gun here), in Coalescence, or her energy is out. Its start (the clip,
+				// her own start sound) and its look show here; the loop she hears and the rounds stay the server's (a quick re-press would have the
+				// last spray's stop end a loop started here).
+				int no = dev.overcraft.moira.Moira.MODE_CHOOSING | dev.overcraft.moira.Moira.MODE_FADE | dev.overcraft.moira.Moira.MODE_ULT
+					| dev.overcraft.moira.Moira.MODE_BEAM | dev.overcraft.moira.Moira.MODE_EMPTIED;
+				return !left || !(press || first) || right || (mode & no) != 0 || s.meter() <= 0 ? null
+					: shot("spray", 1, List.of("moira.grasp.spray_start"), List.of(), List.of());
 			}
 			case MERCY -> {
 				int no = dev.overcraft.mercy.Mercy.FLAG_SWAP | dev.overcraft.mercy.Mercy.FLAG_RESURRECT | dev.overcraft.mercy.Mercy.FLAG_VALKYRIE_CAST;
