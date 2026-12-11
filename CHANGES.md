@@ -4,6 +4,22 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## 2026-12-11: 0.3.147
+
+PvP (owner: "it just feels very latency bound"; #194). Server and players all need this version.
+
+- **A shot hits what you saw.** Minecraft draws other players where they were 130 ms ago, plus your ping, and shots were tested against
+  where they are now. Your game now tells the server what your screen showed, and every shot, beam, melee and lock-on is tested against that.
+  Perfect aim at a moving player, before and now: body shots 17 of 120, now 60 of 60; head shots 10 of 60, now 60 of 60; with both
+  players strafing 4 of 60, now 60 of 60. The same with 80, 150 and 300 ms added to the shooter's messages.
+- **It fires on the click**, not at your game's next tick: 25 ms sooner on average, 50 at most.
+- **Thrown weapons and rockets fly among the players as you see them**: kunai led at a runner, 29 of 61 before, now 59 of 61. Someone who
+  changes direction while it's in the air still dodges it.
+- **Heroes are hit on their own model's body (owner: "The hitbox should be based on the actual hero model, right?")**: their own shape standing,
+  running each way, crouching and in the air, and their own head. It was Minecraft's 0.6 x 1.8 box for nearly all of them: 39% of Ana
+  stuck out of it. F3+B shows the shapes: green the body, red the head. Walking, doors and mobs keep Minecraft's box.
+- The price, as in Overwatch: you can be hit a moment after stepping behind a wall on your own screen.
+
 ## 2026-12-10: 0.3.146
 
 - **The mod is called Overcraft again (owner: "We can also remove the "mystery mod" bit and call it overcraft again").** Bundles are

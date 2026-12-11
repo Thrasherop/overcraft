@@ -2,7 +2,37 @@
 
 Up: [map](../README.md). Beside it: [allies](allies.md), [minecraft_26](minecraft_26.md). Asked for by the owner, 2026-12-10: "it just
 feels very latency bound"; "identify what could be sharpened and the performance implications"; "we dont need anticheat";
-"analyze projectile sizes and hitboxes". **An investigation: nothing here is built yet.**
+"analyze projectile sizes and hitboxes". **Built: 1, 2, 4 and 5, and the bodies (0.3.147). Not built: 3 and 6.**
+
+## What was built, and how it measures (2026-12-11)
+
+`ClientShown` sends what the last frame drew (the aim, the eye, up to 12 creatures near the aim) as a fire key goes down and each tick
+for 3 s after; `Shown` puts those creatures there while that player's hero runs, then puts them back. One place, so hitscan, melee, beams,
+lock-ons and mobs' heads all get it. Projectiles get it by their own tick (`ProjectileShownMixin`, `Shown.flying`): not by starting them
+ahead, as idea 4 below says, but by testing each step against the thrower's view at that moment, which is the same picture without a jump.
+
+| Crosshair on the drawn enemy, DevPvp | Before (Minecraft's box) | Model bodies only | Model bodies and what was shown |
+|---|---|---|---|
+| strafing, body | 17 of 120 | 34 of 61 | 60 of 60 |
+| running straight, body | 3 of 120 | 25 of 60 | 61 of 61 |
+| strafing, head | | 10 of 60 | 60 of 60 |
+| strafing, head, the shooter strafing too | | 4 of 60 | 60 of 60 |
+| kunai led at a runner | | 29 of 61 | 59 of 61 |
+| kunai led at a strafer | | 30 of 61 | 35 of 61 |
+| strafing, head, 80 / 150 / 300 ms added to a round trip | | | 40 of 40 each |
+
+- **Take the places from the frame that was drawn, not when the message goes.** In the middle of a tick the partial tick is already the
+  next frame's: 9 cm off for a runner at 60 fps, and shots past the edge of a body missed (53 of 60; 61 of 61 after).
+- **Measure bodies from the pose the game draws.** `tools/hero_boxes.py` first posed the models by their clips alone. The aim and the hips'
+  turn are laid over them in the game: Ana's boxes came out facing backwards. Now `DevPvp "poses"` records the drawn skin matrices of a bot
+  of every hero, and F3+B shows the result over them. Looking found this; the numbers (95% inside) hadn't.
+- **A late packet reads as standing still.** The server knows a player's step by their packets; a tick without one is a step of zero, and a
+  runner's body snapped upright. `HeroBoxes.run` keeps a run 3 ticks.
+- A test aim at Minecraft's middle isn't aim at the body: running, Ana's is 30 cm to one side of it.
+- A target the test can kill spoils the rest of the run: the first head shot did. `DevPvp` keeps it alive.
+
+Not tried: two people over a real network. The added lag holds back only the shooter's own messages, not everyone's places on the way in
+(a ping there adds to the gap the shooter's view covers, up to 6 m).
 
 ## What's wrong
 

@@ -31,7 +31,7 @@ final class DevPvp {
 	}
 
 	private static final List<String> LINES = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-	private static volatile boolean recording, aiming, aimHead;
+	private static volatile boolean recording, aiming, aimHead, aimMob;
 	private static volatile String bot = "";
 	private static volatile String mode = "stand";
 	private static volatile double speed = 5.5;
@@ -57,10 +57,11 @@ final class DevPvp {
 				speed = Double.parseDouble(a[3]);
 				mode = a[2];
 			}
-			// "aim on": her middle; "aim head": her drawn head (HeroBoxes)
+			// "aim on": her middle; "aim head": her drawn head (HeroBoxes); "aim mob": the nearest mob
 			case "aim" -> {
 				aiming = !a[1].equals("off");
 				aimHead = a[1].equals("head");
+				aimMob = a[1].equals("mob");
 			}
 			// "lead <m/s>": the aim leads by what's on screen, for a projectile this fast; 0: on it
 			case "lead" -> lead = Double.parseDouble(a[1]);
@@ -232,7 +233,7 @@ final class DevPvp {
 			return false;
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, taken, blocked) -> {
-			if (e instanceof ServerPlayer p && p.getGameProfile().name().equals(bot)) {
+			if (e instanceof ServerPlayer p && p.getGameProfile().name().equals(bot) || aimMob && source.getEntity() instanceof ServerPlayer) {
 				log("HIT %.2f", taken);
 			}
 		});
@@ -249,6 +250,20 @@ final class DevPvp {
 				return;
 			}
 			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+			if (aimMob) {
+				net.minecraft.world.entity.Mob near = null;
+				for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+					if (e instanceof net.minecraft.world.entity.Mob m && m.isAlive() && (near == null || m.distanceToSqr(mc.player) < near.distanceToSqr(mc.player))) {
+						near = m;
+					}
+				}
+				if (near != null) {
+					Vec3 to = near.getPosition(partial).add(0, near.getBbHeight() * 0.6, 0).subtract(mc.player.getEyePosition(partial));
+					mc.player.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+					mc.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
+				}
+				return;
+			}
 			for (Player p : mc.level.players()) {
 				if (!p.getGameProfile().name().equals(bot)) {
 					continue;
