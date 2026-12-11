@@ -244,9 +244,11 @@ public final class SigmaFx {
 				p.run.run();
 			}
 		}
-		for (Player p : mc.level.players()) {
-			if (!"sigma".equals(p.getAttached(HeroManager.HERO)) || !p.isAlive() || p.isSpectator()) {
-				HIS.remove(p.getId());
+		for (Entity e : mc.level.entitiesForRendering()) {
+			// (a player's or an enemy Sigma's, #202)
+			if (!(e instanceof net.minecraft.world.entity.LivingEntity p) || !"sigma".equals(p.getAttached(HeroManager.HERO)) || !p.isAlive()
+				|| p.isSpectator()) {
+				HIS.remove(e.getId());
 				continue;
 			}
 			His his = HIS.computeIfAbsent(p.getId(), id -> new His());
@@ -264,7 +266,7 @@ public final class SigmaFx {
 			if ((state & Sigma.MODE_FLUX_FLIGHT) != 0) {
 				fluxBody(p, enemy);
 			}
-			if ((state & Sigma.SYNC_LEVITATE) != 0 || p == mc.player && dev.overcraft.client.ClientSigma.levitating(p)) {
+			if ((state & Sigma.SYNC_LEVITATE) != 0 || p == mc.player && dev.overcraft.client.ClientSigma.levitating(mc.player)) {
 				levitate(p, enemy);
 			}
 			if ((state & Sigma.SYNC_STRIKE) != 0) {
@@ -282,6 +284,7 @@ public final class SigmaFx {
 			reticle(reticle);
 		}
 		POSED.keySet().removeIf(id -> mc.level.getEntity(id) == null);
+		HIS.keySet().removeIf(id -> mc.level.getEntity(id) == null);
 		SEEN.values().removeIf(t -> now - t > 2);
 		MOTES.keySet().removeIf(id -> mc.level.getEntity(id) == null);
 	}
@@ -294,7 +297,7 @@ public final class SigmaFx {
 	 * no effect of their own, H) are drawn as their own meshes in that light (HeroModelRenderer.submitModel: both views); here
 	 * only a faint 0.16 m halo on each, twinkling (ours: the emission's bloom). Not in his own view (the view model covers it).
 	 */
-	private static void handSpheres(Player p, boolean enemy) {
+	private static void handSpheres(Entity p, boolean enemy) {
 		for (int i = CORE_A; i <= CORE_B; i++) {
 			Vec3 at = point(p, i);
 			if (at == null) {
@@ -590,7 +593,7 @@ public final class SigmaFx {
 	 * second at 1.5 m drifting back (SIG_GRASP_SHELL); an orb 0.3 m held before his left palm (SIG_GRASP_ORB) with glows
 	 * 208CC flickering round it (SIG_GRASP_GLOW); a 3 m haze 2 a second (SIG_GRASP_HAZE).
 	 */
-	private static void grasp(Player p, boolean enemy) {
+	private static void grasp(net.minecraft.world.entity.LivingEntity p, boolean enemy) {
 		boolean own = ownFirstPerson(p);
 		Vec3[] f = frame(p);
 		Vec3 eye = p.getEyePosition();
@@ -703,7 +706,7 @@ public final class SigmaFx {
 	 * at 0.5 s dishes of 1.32 / 1.65 m (C943 drawn flat: SIG_ROCK_GATHER_DISC), at 0.83-0.9 s a 3.5 m flash and a 1.96 m star
 	 * for 0.15 s (SIG_ROCK_GATHER_FLASH). Not in his own view (his arms gather there).
 	 */
-	private static void gather(Player p, boolean enemy) {
+	private static void gather(Entity p, boolean enemy) {
 		int id = p.getId();
 		later(0.37f, () -> gatherPart(id, enemy, 0));
 		later(0.5f, () -> gatherPart(id, enemy, 1));
@@ -862,7 +865,7 @@ public final class SigmaFx {
 	 * His glow through the ult (2C68 on hp 0076 Head, each phase): glows 4C09 x 4DB of 0.66-1.33 m 5 a second for 0.65-1 s
 	 * (SIG_FLUX_BODY) and 2 m halos 2006C 5 a second for 1 s (SIG_FLUX_BODY_HALO, HDR 7). Not in his own view.
 	 */
-	private static void fluxBody(Player p, boolean enemy) {
+	private static void fluxBody(net.minecraft.world.entity.LivingEntity p, boolean enemy) {
 		if (ownFirstPerson(p)) {
 			return;
 		}
@@ -1042,7 +1045,7 @@ public final class SigmaFx {
 	// ---- perks ----
 
 	/** Levitation (65BF on hp 0001, 3 a second for 1.1 s): violet streaks rising round him, spinning (SIG_LEVITATE; mesh 963D as quads). */
-	private static void levitate(Player p, boolean enemy) {
+	private static void levitate(net.minecraft.world.entity.LivingEntity p, boolean enemy) {
 		boolean own = ownFirstPerson(p);
 		for (int i = per(own ? 1.5f : 3, 0.05f); i > 0; i--) {
 			Particle streak = make("sigma_levitate", enemy, Palette.SIG_LEVITATE, Palette.SIG_LEVITATE_ENEMY);
@@ -1056,7 +1059,7 @@ public final class SigmaFx {
 	}
 
 	/** Hyper Strike charged (65C7 at his left wrist, hp 0002): glows 4C09 of 0.5-0.94 m 20 a second (SIG_HYPER_STRIKE), sparks. */
-	private static void strikeCharge(Player p, boolean enemy) {
+	private static void strikeCharge(net.minecraft.world.entity.LivingEntity p, boolean enemy) {
 		if (ownFirstPerson(p)) {
 			return;
 		}

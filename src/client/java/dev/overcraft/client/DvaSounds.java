@@ -8,7 +8,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -36,8 +36,9 @@ public final class DvaSounds {
 			return;
 		}
 		Set<Integer> seen = new HashSet<>();
-		for (Player p : mc.level.players()) {
-			if (!"dva".equals(p.getAttached(HeroManager.HERO)) || !p.isAlive() || p.isSpectator()) {
+		for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+			// (a player's or an enemy D.Va's, #202)
+			if (!(e instanceof LivingEntity p) || !"dva".equals(p.getAttached(HeroManager.HERO)) || !p.isAlive() || p.isSpectator()) {
 				continue;
 			}
 			seen.add(p.getId());
@@ -58,7 +59,7 @@ public final class DvaSounds {
 		});
 	}
 
-	private static void hold(Minecraft mc, Map<String, SoundInstance> playing, String key, Player p, boolean own, boolean on,
+	private static void hold(Minecraft mc, Map<String, SoundInstance> playing, String key, LivingEntity p, boolean own, boolean on,
 							 String name, double metres) {
 		SoundInstance sound = playing.get(key);
 		if (!on) {

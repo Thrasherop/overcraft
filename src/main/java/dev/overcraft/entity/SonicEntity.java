@@ -41,7 +41,14 @@ public class SonicEntity extends OwProjectile {
 
 	public SonicEntity(LivingEntity owner, Level level) {
 		super(OcEntities.SONIC, owner, level, new ItemStack(OcItems.SONIC));
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemyLucio mob ? mob : null;
 	}
+
+	/**
+	 * The enemy Lúcio who shot it (#202), kept as FragEntity's: once removed, getOwner() no longer finds them and what they had in the air
+	 * vanished without hitting.
+	 */
+	private dev.overcraft.entity.enemy.@org.jspecify.annotations.Nullable EnemyLucio enemyShooter;
 
 	@Override
 	protected Item getDefaultItem() {
@@ -60,11 +67,17 @@ public class SonicEntity extends OwProjectile {
 		if (!super.canHitEntity(entity)) {
 			return false;
 		}
-		return !(target instanceof LivingEntity) || getOwner() instanceof LivingEntity owner && Allies.canHurt(owner, target);
+		return !(target instanceof LivingEntity)
+			|| (enemyShooter != null ? enemyShooter : getOwner()) instanceof LivingEntity owner && Allies.canHurt(owner, target);
 	}
 
 	@Override
 	protected void onHitEntity(EntityHitResult hit) {
+		if (enemyShooter != null && level() instanceof ServerLevel) {
+			enemyShooter.roundHit(this, hit.getEntity(), hit.getLocation());
+			discard();
+			return;
+		}
 		if (!(level() instanceof ServerLevel level)) {
 			return;
 		}

@@ -36,7 +36,14 @@ public class HypersphereEntity extends OwProjectile {
 
 	public HypersphereEntity(LivingEntity owner, Level level) {
 		super(OcEntities.HYPERSPHERE, owner, level, new ItemStack(Items.ENDER_EYE));
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemySigma mob ? mob : null;
 	}
+
+	/**
+	 * The enemy Sigma who shot it (#202), kept as FragEntity's: once removed, getOwner() no longer finds them and what they had in the air
+	 * vanished without hitting.
+	 */
+	private dev.overcraft.entity.enemy.@org.jspecify.annotations.Nullable EnemySigma enemyShooter;
 
 	@Override
 	public float hitRadius() {
@@ -62,7 +69,8 @@ public class HypersphereEntity extends OwProjectile {
 	@Override
 	protected boolean canHitEntity(Entity entity) {
 		return super.canHitEntity(entity) && entity != getOwner()
-			&& !(getOwner() instanceof LivingEntity owner && entity instanceof LivingEntity living && !Allies.canHurt(owner, living));
+			&& !((enemyShooter != null ? enemyShooter : getOwner()) instanceof LivingEntity owner && entity instanceof LivingEntity living
+				&& !Allies.canHurt(owner, living));
 	}
 
 	/** Its 21.7 m are up: the burst where it was then (part of its last step back). */
@@ -91,6 +99,8 @@ public class HypersphereEntity extends OwProjectile {
 		setDeltaMovement(bounced);
 		if (getOwner() instanceof ServerPlayer owner && level() instanceof ServerLevel) {
 			dev.overcraft.sigma.Hyperspheres.bounced(owner, second, hit.getLocation());
+		} else if (enemyShooter != null) {
+			enemyShooter.sphereBounced(this, hit.getLocation());
 		}
 		// out of the face by its block radius
 		setPos(hit.getLocation().add(face.getStepX() * (SigmaStats.SPHERE_BLOCK_RADIUS + 0.01), face.getStepY() * (SigmaStats.SPHERE_BLOCK_RADIUS + 0.01),
@@ -115,6 +125,8 @@ public class HypersphereEntity extends OwProjectile {
 		}
 		if (getOwner() instanceof ServerPlayer owner) {
 			Hyperspheres.burst(owner, this, at, direct);
+		} else if (enemyShooter != null) {
+			enemyShooter.sphereBurst(this, at, direct);
 		}
 		discard();
 	}
