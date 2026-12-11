@@ -1,8 +1,8 @@
 package dev.overcraft.hero;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -32,9 +32,9 @@ public final class OvercraftCommand {
 		dispatcher.register(Commands.literal("overcraft")
 			.then(Commands.literal("team")
 				.then(Commands.literal("leave").executes(c -> team(c, "")))
-				.then(Commands.literal("join").then(Commands.argument("team", StringArgumentType.word())
-					.suggests((c, b) -> SuggestionContext.suggest(teamNames(c.getSource()), b))
-					.executes(c -> team(c, StringArgumentType.getString(c, "team"))))))
+				.then(Commands.literal("join").then(Commands.argument("team", StringArgument.word())
+					.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) -> SuggestionContext.suggest(teamNames(server), b)))
+					.executes(c -> team(c, StringArgument.getString(c, "team"))))))
 			.then(Commands.literal("reset")
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(c -> reset(c, List.of(c.getSource().getPlayerOrException())))
@@ -45,15 +45,15 @@ public final class OvercraftCommand {
 				.executes(c -> ult(c, List.of(c.getSource().getPlayerOrException()), 100))
 				.then(Commands.argument("players", EntityArgument.players())
 					.executes(c -> ult(c, EntityArgument.getPlayers(c, "players"), 100))
-					.then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
-						.executes(c -> ult(c, EntityArgument.getPlayers(c, "players"), IntegerArgumentType.getInteger(c, "percent"))))))
+					.then(Commands.argument("percent", IntegerArgument.integer(0, 100))
+						.executes(c -> ult(c, EntityArgument.getPlayers(c, "players"), IntegerArgument.getInteger(c, "percent"))))))
 			.then(Commands.literal("perks")
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(c -> perks(c, List.of(c.getSource().getPlayerOrException()), 3))
 				.then(Commands.argument("players", EntityArgument.players())
 					.executes(c -> perks(c, EntityArgument.getPlayers(c, "players"), 3))
-					.then(Commands.argument("level", IntegerArgumentType.integer(1, 3))
-						.executes(c -> perks(c, EntityArgument.getPlayers(c, "players"), IntegerArgumentType.getInteger(c, "level")))))));
+					.then(Commands.argument("level", IntegerArgument.integer(1, 3))
+						.executes(c -> perks(c, EntityArgument.getPlayers(c, "players"), IntegerArgument.getInteger(c, "level")))))));
 		// /giveult [players] [percent]: the same as /overcraft ult, shorter, for testing (the owner, 2026-10-27): yourself,
 		// to full, with no arguments
 		dispatcher.register(Commands.literal("giveult")
@@ -61,19 +61,19 @@ public final class OvercraftCommand {
 			.executes(c -> ult(c, List.of(c.getSource().getPlayerOrException()), 100))
 			.then(Commands.argument("players", EntityArgument.players())
 				.executes(c -> ult(c, EntityArgument.getPlayers(c, "players"), 100))
-				.then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
-					.executes(c -> ult(c, EntityArgument.getPlayers(c, "players"), IntegerArgumentType.getInteger(c, "percent"))))));
+				.then(Commands.argument("percent", IntegerArgument.integer(0, 100))
+					.executes(c -> ult(c, EntityArgument.getPlayers(c, "players"), IntegerArgument.getInteger(c, "percent"))))));
 		// /changehero <hero> [players]: an operator's hero change, anywhere and any time (#156, the owner): a free pick, then
 		// the select's own path (kit, perks, hero mode on), as the select screen does near a bed
 		// /changehero alone opens the select screen, a free pick anywhere (the owner: "/changehero should pull up the UI", #165)
 		dispatcher.register(Commands.literal("changehero")
 			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.executes(c -> openSelect(c, List.of(c.getSource().getPlayerOrException())))
-			.then(Commands.argument("hero", StringArgumentType.word())
-				.suggests((c, b) -> SuggestionContext.suggest(heroIds(), b))
-				.executes(c -> changeHero(c, List.of(c.getSource().getPlayerOrException()), StringArgumentType.getString(c, "hero")))
+			.then(Commands.argument("hero", StringArgument.word())
+				.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) -> SuggestionContext.suggest(heroIds(), b)))
+				.executes(c -> changeHero(c, List.of(c.getSource().getPlayerOrException()), StringArgument.getString(c, "hero")))
 				.then(Commands.argument("players", EntityArgument.players())
-					.executes(c -> changeHero(c, EntityArgument.getPlayers(c, "players"), StringArgumentType.getString(c, "hero"))))));
+					.executes(c -> changeHero(c, EntityArgument.getPlayers(c, "players"), StringArgument.getString(c, "hero"))))));
 		// /perks [players] [level] and /perks reset [players]: /overcraft perks, shorter (#157, the owner): level 3 by default;
 		// reset puts them back to level 1, nothing earned or picked
 		dispatcher.register(Commands.literal("perks")
@@ -85,8 +85,8 @@ public final class OvercraftCommand {
 					.executes(c -> perks(c, EntityArgument.getPlayers(c, "players"), 1))))
 			.then(Commands.argument("players", EntityArgument.players())
 				.executes(c -> perks(c, EntityArgument.getPlayers(c, "players"), 3))
-				.then(Commands.argument("level", IntegerArgumentType.integer(1, 3))
-					.executes(c -> perks(c, EntityArgument.getPlayers(c, "players"), IntegerArgumentType.getInteger(c, "level"))))));
+				.then(Commands.argument("level", IntegerArgument.integer(1, 3))
+					.executes(c -> perks(c, EntityArgument.getPlayers(c, "players"), IntegerArgument.getInteger(c, "level"))))));
 		// /overcraft potg disk|highlights|watch [n]|now: Play of the Game, dev builds only (runClient sets overcraft.dev): the
 		// recorders' disk, the caller's saved highlights, watching one alone (the highlight viewer's code path, until its menu
 		// is built), and the POTG now (the dragon's choice, everyone, the world held), for testing
@@ -97,8 +97,8 @@ public final class OvercraftCommand {
 				.then(Commands.literal("highlights").executes(c -> potg(c, dev.overcraft.potg.Highlights.of(c.getSource().getServer(),
 					c.getSource().getPlayerOrException().getUUID()).toString())))
 				.then(Commands.literal("watch").executes(c -> watch(c, 0))
-					.then(Commands.argument("n", IntegerArgumentType.integer(0, dev.overcraft.potg.Highlights.KEPT - 1))
-						.executes(c -> watch(c, IntegerArgumentType.getInteger(c, "n")))))
+					.then(Commands.argument("n", IntegerArgument.integer(0, dev.overcraft.potg.Highlights.KEPT - 1))
+						.executes(c -> watch(c, IntegerArgument.getInteger(c, "n")))))
 				.then(Commands.literal("now").executes(c -> {
 					var choice = dev.overcraft.potg.PlayScore.choose(c.getSource().getServer(), 0);
 					return potg(c, choice == null ? "No highlights yet" : dev.overcraft.potg.PotgReplay.startPotg(c.getSource().getServer(),
@@ -127,9 +127,9 @@ public final class OvercraftCommand {
 	}
 
 	/** Blue and Red (made when first joined) and every team that exists. */
-	private static java.util.Set<String> teamNames(CommandSourceStack source) {
+	private static java.util.Set<String> teamNames(net.minecraft.server.MinecraftServer server) {
 		java.util.Set<String> names = new java.util.TreeSet<>(List.of(Teams.BLUE, Teams.RED));
-		names.addAll(source.getServer().getScoreboard().getTeamNames());
+		names.addAll(server.getScoreboard().getTeamNames());
 		return names;
 	}
 

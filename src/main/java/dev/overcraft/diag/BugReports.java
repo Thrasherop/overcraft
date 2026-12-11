@@ -1,7 +1,7 @@
 package dev.overcraft.diag;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -66,8 +66,8 @@ public final class BugReports {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("bugreport")
 			.executes(c -> run(c.getSource(), null))
-			.then(Commands.argument("what happened", StringArgumentType.greedyString())
-				.executes(c -> run(c.getSource(), StringArgumentType.getString(c, "what happened")))));
+			.then(Commands.argument("what happened", StringArgument.greedyString())
+				.executes(c -> run(c.getSource(), StringArgument.getString(c, "what happened")))));
 	}
 
 	private static int run(CommandSourceStack source, String text) {

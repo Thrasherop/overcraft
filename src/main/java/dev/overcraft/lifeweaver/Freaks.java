@@ -3,7 +3,7 @@ package dev.overcraft.lifeweaver;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.CommandPermissionLevels;
@@ -77,13 +77,13 @@ public final class Freaks {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("addfreak")
 			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-			.then(Commands.argument("player", StringArgumentType.word())
-				.suggests((c, b) -> SuggestionContext.suggest(java.util.List.of(c.getSource().getServer().getPlayerNames()), b))
+			.then(Commands.argument("player", StringArgument.word())
+				.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) -> SuggestionContext.suggest(java.util.List.of(server.getPlayerNames()), b)))
 				.executes(c -> change(c, true))));
 		dispatcher.register(Commands.literal("removefreak")
 			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-			.then(Commands.argument("player", StringArgumentType.word())
-				.suggests((c, b) -> SuggestionContext.suggest(NAMES, b))
+			.then(Commands.argument("player", StringArgument.word())
+				.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) -> SuggestionContext.suggest(NAMES, b)))
 				.executes(c -> change(c, false))));
 		dispatcher.register(Commands.literal("freaks")
 			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
@@ -95,7 +95,7 @@ public final class Freaks {
 	}
 
 	private static int change(CommandContext<CommandSourceStack> c, boolean add) {
-		String name = StringArgumentType.getString(c, "player");
+		String name = StringArgument.getString(c, "player");
 		String key = name.toLowerCase(Locale.ROOT);
 		boolean changed = add ? NAMES.add(key) : NAMES.remove(key);
 		if (changed) {

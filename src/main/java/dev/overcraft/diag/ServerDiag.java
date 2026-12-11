@@ -1,7 +1,7 @@
 package dev.overcraft.diag;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import dev.overcraft.hero.Hero;
 import dev.overcraft.hero.HeroManager;
 import java.util.ArrayList;
@@ -343,14 +343,14 @@ public final class ServerDiag {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("lagmark")
 			.executes(c -> mark(c.getSource(), ""))
-			.then(Commands.argument("note", StringArgumentType.greedyString())
-				.executes(c -> mark(c.getSource(), StringArgumentType.getString(c, "note")))));
+			.then(Commands.argument("note", StringArgument.greedyString())
+				.executes(c -> mark(c.getSource(), StringArgument.getString(c, "note")))));
 		// dev only (runClient's -Dovercraft.dev): stall or crash the server on purpose, to see the reports they leave
 		if (Boolean.getBoolean("overcraft.dev")) {
 			dispatcher.register(Commands.literal("ocdiagtest")
-				.then(Commands.literal("stall").then(Commands.argument("ms", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 70_000))
+				.then(Commands.literal("stall").then(Commands.argument("ms", net.minecraft.commands.arguments.IntegerArgument.integer(1, 70_000))
 					.executes(c -> {
-						long end = System.nanoTime() + com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "ms") * 1_000_000L;
+						long end = System.nanoTime() + net.minecraft.commands.arguments.IntegerArgument.getInteger(c, "ms") * 1_000_000L;
 						while (System.nanoTime() < end) {
 							stallHere();
 						}
@@ -361,51 +361,51 @@ public final class ServerDiag {
 					crashNextTick = true;
 					return 1;
 				}))
-				.then(Commands.literal("noflight").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+				.then(Commands.literal("noflight").then(Commands.argument("on", net.minecraft.commands.arguments.BooleanArgument.bool())
 					.executes(c -> {
-						devNoFlight = com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						devNoFlight = net.minecraft.commands.arguments.BooleanArgument.getBool(c, "on");
 						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("allow-flight " + (devNoFlight ? "off (as a dedicated server)" : "back on")), false);
 						return 1;
 					})))
-				.then(Commands.literal("shown").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+				.then(Commands.literal("shown").then(Commands.argument("on", net.minecraft.commands.arguments.BooleanArgument.bool())
 					.executes(c -> {
-						dev.overcraft.hero.Shown.devOff = !com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						dev.overcraft.hero.Shown.devOff = !net.minecraft.commands.arguments.BooleanArgument.getBool(c, "on");
 						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("shots tested against what the shooter saw: " + !dev.overcraft.hero.Shown.devOff), false);
 						return 1;
 					})))
-				.then(Commands.literal("heroboxes").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+				.then(Commands.literal("heroboxes").then(Commands.argument("on", net.minecraft.commands.arguments.BooleanArgument.bool())
 					.executes(c -> {
-						dev.overcraft.hero.HeroBoxes.devOff = !com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						dev.overcraft.hero.HeroBoxes.devOff = !net.minecraft.commands.arguments.BooleanArgument.getBool(c, "on");
 						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("shots tested against the heroes' own bodies: " + !dev.overcraft.hero.HeroBoxes.devOff), false);
 						return 1;
 					})))
-				.then(Commands.literal("floatfix").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+				.then(Commands.literal("floatfix").then(Commands.argument("on", net.minecraft.commands.arguments.BooleanArgument.bool())
 					.executes(c -> {
-						devFloatFixOff = !com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						devFloatFixOff = !net.minecraft.commands.arguments.BooleanArgument.getBool(c, "on");
 						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("hero floating fix " + (devFloatFixOff ? "off" : "on")), false);
 						return 1;
 					})))
-				.then(Commands.literal("slowdisk").then(Commands.argument("ms", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 1000))
+				.then(Commands.literal("slowdisk").then(Commands.argument("ms", net.minecraft.commands.arguments.IntegerArgument.integer(0, 1000))
 					.executes(c -> {
-						DiskDiag.devSlowMs = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "ms");
+						DiskDiag.devSlowMs = net.minecraft.commands.arguments.IntegerArgument.getInteger(c, "ms");
 						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("each confirmed disk write takes " + DiskDiag.devSlowMs + " ms longer"), false);
 						return 1;
 					})))
-				.then(Commands.literal("diskwait").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+				.then(Commands.literal("diskwait").then(Commands.argument("on", net.minecraft.commands.arguments.BooleanArgument.bool())
 					.executes(c -> {
-						DiskDiag.devAlwaysWait = com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						DiskDiag.devAlwaysWait = net.minecraft.commands.arguments.BooleanArgument.getBool(c, "on");
 						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("every chunk confirmed on its own: " + DiskDiag.devAlwaysWait), false);
 						return 1;
 					})))
-				.then(Commands.literal("stopguard").then(Commands.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+				.then(Commands.literal("stopguard").then(Commands.argument("on", net.minecraft.commands.arguments.BooleanArgument.bool())
 					.executes(c -> {
-						StopRace.guardOff = !com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "on");
+						StopRace.guardOff = !net.minecraft.commands.arguments.BooleanArgument.getBool(c, "on");
 						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("stop guard " + (StopRace.guardOff ? "off" : "on")), false);
 						return 1;
 					})))
-				.then(Commands.literal("stoprace").then(Commands.argument("threads", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 8))
+				.then(Commands.literal("stoprace").then(Commands.argument("threads", net.minecraft.commands.arguments.IntegerArgument.integer(0, 8))
 					.executes(c -> {
-						StopRace.threads = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "threads");
+						StopRace.threads = net.minecraft.commands.arguments.IntegerArgument.getInteger(c, "threads");
 						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(StopRace.threads + " threads at the next stop"), false);
 						return 1;
 					}))));
