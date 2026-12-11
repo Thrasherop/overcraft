@@ -35,6 +35,22 @@ considered and rejected (player list, sleep count, no pathing, fragile in multip
   refuel. No Concussive Blast, no Barrage.
 Each uses the hero's own projectile entity or hitscan code where it accepts a non-player shooter, and its sounds and effects.
 
+## Every hero (#202, 2026-12-11)
+
+The owner: "Instead, every implemented hero should be be able to spawn. Dva, Sig, Kiri, all of 'em." The 13 missing ones are in
+`entity/enemy/Enemy<Hero>.java`, their cut-down kit and what's ours in each class's comment and the constants at its top;
+`OcEntities.ENEMY_HEROES` is the spawn pool. `EnemyDvaPilot` only comes out of an ejecting D.Va.
+
+Played in `tour263` and `spawn202` (dev harness, not the real mouse and keyboard):
+- Against an iron player standing still at 9 m for 8 s: 4 to 9 health lost (Cassidy: 10). Charging with an iron sword: each dies in 4 to 11 s
+  (Jetpack Cat, who flies, slowest) and costs 1 to 9.5 of 20 health.
+- On an 11 x 11 platform 15 m up, hit six times each beside the edge: none of ten jumped off. (Minecraft's own knockback still throws them off.)
+- A hurt husk beside each support: all heal it. Juno didn't at first (`hurtFriend` looked on every tenth tick only).
+- Sigma's barrier across a corridor: nobody behind it did any damage; they walk through it, as they may.
+- All fourteen at once, leaving the world mid-fight and coming back: they fight on, nothing in the log.
+- A natural night (chance 100, cap 64): 26 heroes of 17 kinds in two minutes; a fight in survival with the cap at 8: 50 to 60 fps.
+- Not tried: a dedicated server, two players, raids and villages, the Nether, water for each of them.
+
 ## Built and played (filled in as it goes)
 
 ### Built (first batch, 2026-11-17, branch feature/enemy-heroes): compiled and unit-tested only, NOT played yet
