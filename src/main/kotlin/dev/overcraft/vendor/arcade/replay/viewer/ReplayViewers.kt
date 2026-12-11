@@ -4,6 +4,8 @@
  */
 package dev.overcraft.vendor.arcade.replay.viewer
 
+import kotlinx.coroutines.*
+import kotlin.time.Duration.Companion.milliseconds
 import dev.overcraft.vendor.arcade.replay.io.ReplayFormat
 import net.minecraft.server.level.ServerPlayer
 import java.nio.file.Path
@@ -25,6 +27,26 @@ public object ReplayViewers {
         val viewer = ReplayViewer(format.reader(path), player.connection)
         this.viewers[player.uuid] = viewer
         return viewer
+    }
+
+    /**
+     * Overcraft (POTG): what a viewer needs of Kotlin's coroutines, used once on the calling thread, so the first replay of a
+     * session doesn't read it from the disk on the server's thread (PotgReplay.warm).
+     */
+    @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
+    @JvmStatic
+    public fun warm() {
+        newSingleThreadContext("replay-warm").use { context ->
+            runBlocking {
+                val scope = CoroutineScope(context + Job())
+                scope.launch {
+                    for (i in sequence { yield(1) }) {
+                        delay(i.milliseconds)
+                    }
+                }.join()
+                scope.coroutineContext.cancelChildren()
+            }
+        }
     }
 
     @JvmStatic
