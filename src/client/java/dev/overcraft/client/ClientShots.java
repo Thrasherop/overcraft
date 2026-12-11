@@ -67,6 +67,10 @@ public final class ClientShots {
 	private static long nextAt, blockedUntil, roundTrip, lastGap;
 	/** Let go since the last shot: the next is a burst's first (Tracer, Sojourn, Lifeweaver). */
 	private static boolean first = true;
+	/** Which cannon the next volley shown leaves (the server alternates its own: FusionCannons.volley). */
+	private static boolean fusionSide;
+	/** Whether Brigitte's next swing shown is a backhand: set from her server's swings as they come (it alternates them: Brigitte.startSwing). */
+	private static boolean flailBack;
 
 	/** For the dev harness: shots shown here, those the server fired, those it didn't, those it fired unshown. */
 	public static int shown, answered, refused, unshown;
@@ -217,10 +221,16 @@ public final class ClientShots {
 		if (me == null || entityId != me.getId()) {
 			return false;
 		}
+		if (hero == Hero.BRIGITTE && (clip.equals("swing") || clip.equals("swing_2"))) {
+			// the next one is the other
+			flailBack = clip.equals("swing");
+		}
 		if (echo("clip:" + clip)) {
 			return true;
 		}
-		if (clip.equals("fire") || clip.equals("ads_fire") || clip.startsWith("throw_kunai") || clip.startsWith("throw_ofuda") || clip.equals("fire_blaster") || clip.equals("fire_thorn")) {
+		trace("copy, not shown: " + clip);
+		if (clip.equals("fire") || clip.equals("ads_fire") || clip.startsWith("throw_kunai") || clip.startsWith("throw_ofuda") || clip.equals("fire_blaster") || clip.equals("fire_thorn")
+			|| hero == Hero.BRIGITTE && clip.startsWith("swing")) {
 			// it fires, and this hadn't seen it coming: whatever held the gun is over
 			unshown++;
 			trace("unshown " + clip);
@@ -387,7 +397,20 @@ public final class ClientShots {
 					"sound:sojourn.railgun.fire_first", "sound:sojourn.railgun.fire");
 			}
 			case DVA -> {
-				return !left || !loaded || (mode & dev.overcraft.dva.Dva.FORM_BITS) != dev.overcraft.dva.Dva.PILOT ? null
+				int form = mode & dev.overcraft.dva.Dva.FORM_BITS;
+				if (form == dev.overcraft.dva.Dva.MECH) {
+					// the Fusion Cannons (FusionCannons.tick): no ammo; not under Defense Matrix; Precision Fusion's rate and narrowing spread are the server's
+					if (!left || (mode & (dev.overcraft.dva.Dva.MODE_MATRIX | dev.overcraft.dva.Dva.MODE_PRECISION)) != 0) {
+						return null;
+					}
+					fusionSide = !fusionSide;
+					Vec3 eye = me.getEyePosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+					return shot(null, 20 * dev.overcraft.dva.DvaStats.FUSION_INTERVAL, List.of(first ? "dva.fusion.fire_first" : "dva.fusion.fire"), List.of(),
+						List.of(effect("dva_fusion", eye, me.getViewVector(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)), me.getId(),
+							(int) Math.round(dev.overcraft.dva.DvaStats.FUSION_SPREAD * 100) * 2 + (fusionSide ? 1 : 0))),
+						"sound:dva.fusion.fire_first", "sound:dva.fusion.fire");
+				}
+				return !left || !loaded || form != dev.overcraft.dva.Dva.PILOT ? null
 					: shot("fire", 20 / dev.overcraft.dva.DvaStats.LIGHT_GUN_RATE, List.of(), List.of("dva.gun.fire"), List.of());
 			}
 			case KIRIKO -> {
@@ -443,6 +466,19 @@ public final class ClientShots {
 					|| (mode & dev.overcraft.lifeweaver.Lifeweaver.FLAG_THORNS) == 0 || (mode & dev.overcraft.lifeweaver.Lifeweaver.FLAG_SWAP) != 0 ? null
 					: shot("fire_thorn", 20 / dev.overcraft.lifeweaver.LifeweaverStats.VOLLEYS_PER_SECOND,
 					first ? List.of("lifeweaver.thorn.fire_start", "lifeweaver.thorn.fire") : List.of("lifeweaver.thorn.fire"), List.of("lifeweaver.thorn.shot"), List.of());
+			}
+			case BRIGITTE -> {
+				// the Rocket Flail, a swing each 0.6 s held (Brigitte.startSwing): not with the barrier up or going up (her left button bashes then)
+				if (!left || right || (mode & dev.overcraft.brigitte.Brigitte.MODE_BARRIER) != 0) {
+					return null;
+				}
+				boolean back = flailBack;
+				flailBack = !flailBack;
+				Vec3 at = me.position(), aim = me.getViewVector(1);
+				Vec3 flat = new Vec3(aim.x, 0, aim.z).lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : new Vec3(aim.x, 0, aim.z).normalize();
+				return shot(back ? "swing_2" : "swing", 20 * (dev.overcraft.brigitte.BrigitteStats.FLAIL_WINDUP + dev.overcraft.brigitte.BrigitteStats.FLAIL_RECOVERY),
+					List.of(back ? "brigitte.flail.backhand" : "brigitte.flail.forehand"), List.of(), List.of(effect("brigitte_swing", at, flat, me.getId(), back ? 1 : 0)),
+					"clip:swing", "clip:swing_2", "sound:brigitte.flail.forehand", "sound:brigitte.flail.backhand");
 			}
 			case JETPACK_CAT -> {
 				return !left || !loaded || s.ultActive() ? null

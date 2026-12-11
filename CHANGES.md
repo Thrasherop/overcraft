@@ -6,6 +6,12 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-11: 0.3.152
+
+- **D.Va's Fusion Cannons show as you click** (#194), as the other guns have since 0.3.148: their sound and tracers come about a ping sooner.
+  Precision Fusion still waits for the server.
+- **Brigitte's Rocket Flail swings as you click** (#194), its sound and swish too.
+
 ## 2026-12-11: 0.3.151
 
 Server and players all need this version (Moira's sounds changed on both sides).
