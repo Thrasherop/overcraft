@@ -89,7 +89,27 @@ public abstract class ServerExplosionMixin {
 	@ModifyExpressionValue(method = "hurtEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;scale(D)Lnet/minecraft/world/phys/Vec3;"))
 	private Vec3 overcraft$barrierPush(Vec3 impulse, @Local Entity entity) {
 		// a Stalwart tank (Sigma) is pushed 40% less (dev.overcraft.hero.Tank), half that again flying in his Gravitic Flux
-		return Barrier.blocksBlast(entity, center, overcraft$cause()) ? Vec3.ZERO
-			: impulse.scale(dev.overcraft.hero.Tank.knockbackFactor(entity) * dev.overcraft.sigma.GraviticFlux.knockbackFactor(entity));
+		if (Barrier.blocksBlast(entity, center, overcraft$cause())) {
+			return Vec3.ZERO;
+		}
+		Vec3 push = impulse.scale(dev.overcraft.hero.Tank.knockbackFactor(entity) * dev.overcraft.sigma.GraviticFlux.knockbackFactor(entity));
+		double kept = overcraft$groundShare(entity);
+		return new Vec3(push.x * kept, push.y, push.z * kept);
+	}
+
+	/**
+	 * A blast that hurt a hero throws them along the ground at the speed Minecraft's own friction leaves after a tick. Through
+	 * 26.3 the server's copy of their speed, a tick of that friction old, came right after the blast's and replaced it; 26.4
+	 * sends it unslowed, and in hero mode, with almost no drag in the air, a creeper threw Cassidy 3.3 blocks, not 1.1 to 2.0
+	 * (measured on both, #199). A blast that hurts no one (a wind charge) never had that second copy: it pushes in full.
+	 */
+	@Unique
+	private static double overcraft$groundShare(Entity entity) {
+		if (!entity.syncVelocity || !(entity instanceof net.minecraft.world.entity.player.Player player)
+			|| !dev.overcraft.hero.HeroManager.controls(player)) {
+			return 1;
+		}
+		// Minecraft's air drag, and a plain block's friction under their feet (LivingEntity.travelInAir)
+		return player.onGround() ? 0.91 * 0.6 : 0.91;
 	}
 }
