@@ -6,8 +6,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,22 +33,22 @@ public final class OvercraftCommand {
 			.then(Commands.literal("team")
 				.then(Commands.literal("leave").executes(c -> team(c, "")))
 				.then(Commands.literal("join").then(Commands.argument("team", StringArgumentType.word())
-					.suggests((c, b) -> SharedSuggestionProvider.suggest(teamNames(c.getSource()), b))
+					.suggests((c, b) -> SuggestionContext.suggest(teamNames(c.getSource()), b))
 					.executes(c -> team(c, StringArgumentType.getString(c, "team"))))))
 			.then(Commands.literal("reset")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(c -> reset(c, List.of(c.getSource().getPlayerOrException())))
 				.then(Commands.argument("players", EntityArgument.players())
 					.executes(c -> reset(c, EntityArgument.getPlayers(c, "players")))))
 			.then(Commands.literal("ult")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(c -> ult(c, List.of(c.getSource().getPlayerOrException()), 100))
 				.then(Commands.argument("players", EntityArgument.players())
 					.executes(c -> ult(c, EntityArgument.getPlayers(c, "players"), 100))
 					.then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
 						.executes(c -> ult(c, EntityArgument.getPlayers(c, "players"), IntegerArgumentType.getInteger(c, "percent"))))))
 			.then(Commands.literal("perks")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(c -> perks(c, List.of(c.getSource().getPlayerOrException()), 3))
 				.then(Commands.argument("players", EntityArgument.players())
 					.executes(c -> perks(c, EntityArgument.getPlayers(c, "players"), 3))
@@ -56,7 +57,7 @@ public final class OvercraftCommand {
 		// /giveult [players] [percent]: the same as /overcraft ult, shorter, for testing (the owner, 2026-10-27): yourself,
 		// to full, with no arguments
 		dispatcher.register(Commands.literal("giveult")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.executes(c -> ult(c, List.of(c.getSource().getPlayerOrException()), 100))
 			.then(Commands.argument("players", EntityArgument.players())
 				.executes(c -> ult(c, EntityArgument.getPlayers(c, "players"), 100))
@@ -66,17 +67,17 @@ public final class OvercraftCommand {
 		// the select's own path (kit, perks, hero mode on), as the select screen does near a bed
 		// /changehero alone opens the select screen, a free pick anywhere (the owner: "/changehero should pull up the UI", #165)
 		dispatcher.register(Commands.literal("changehero")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.executes(c -> openSelect(c, List.of(c.getSource().getPlayerOrException())))
 			.then(Commands.argument("hero", StringArgumentType.word())
-				.suggests((c, b) -> SharedSuggestionProvider.suggest(heroIds(), b))
+				.suggests((c, b) -> SuggestionContext.suggest(heroIds(), b))
 				.executes(c -> changeHero(c, List.of(c.getSource().getPlayerOrException()), StringArgumentType.getString(c, "hero")))
 				.then(Commands.argument("players", EntityArgument.players())
 					.executes(c -> changeHero(c, EntityArgument.getPlayers(c, "players"), StringArgumentType.getString(c, "hero"))))));
 		// /perks [players] [level] and /perks reset [players]: /overcraft perks, shorter (#157, the owner): level 3 by default;
 		// reset puts them back to level 1, nothing earned or picked
 		dispatcher.register(Commands.literal("perks")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.executes(c -> perks(c, List.of(c.getSource().getPlayerOrException()), 3))
 			.then(Commands.literal("reset")
 				.executes(c -> perks(c, List.of(c.getSource().getPlayerOrException()), 1))
@@ -91,7 +92,7 @@ public final class OvercraftCommand {
 		// is built), and the POTG now (the dragon's choice, everyone, the world held), for testing
 		if (Boolean.getBoolean("overcraft.dev")) {
 			dispatcher.register(Commands.literal("overcraft").then(Commands.literal("potg")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("disk").executes(c -> potg(c, dev.overcraft.potg.PotgRecorder.report(c.getSource().getServer()))))
 				.then(Commands.literal("highlights").executes(c -> potg(c, dev.overcraft.potg.Highlights.of(c.getSource().getServer(),
 					c.getSource().getPlayerOrException().getUUID()).toString())))

@@ -6,8 +6,9 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -75,17 +76,17 @@ public final class Freaks {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("addfreak")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("player", StringArgumentType.word())
-				.suggests((c, b) -> SharedSuggestionProvider.suggest(c.getSource().getOnlinePlayerNames(), b))
+				.suggests((c, b) -> SuggestionContext.suggest(java.util.List.of(c.getSource().getServer().getPlayerNames()), b))
 				.executes(c -> change(c, true))));
 		dispatcher.register(Commands.literal("removefreak")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.argument("player", StringArgumentType.word())
-				.suggests((c, b) -> SharedSuggestionProvider.suggest(NAMES, b))
+				.suggests((c, b) -> SuggestionContext.suggest(NAMES, b))
 				.executes(c -> change(c, false))));
 		dispatcher.register(Commands.literal("freaks")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.executes(c -> {
 				c.getSource().sendSuccess(() -> Component.literal(NAMES.isEmpty() ? "The freak list is empty"
 					: "Freaks (" + NAMES.size() + "): " + String.join(", ", NAMES)), false);
