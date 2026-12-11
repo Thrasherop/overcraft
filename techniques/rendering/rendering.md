@@ -338,5 +338,11 @@ Then the effects #150 listed as never seen in play, all seen 2026-11-17 on 0.3.7
   to 11.7 ms a frame, 42 to 50-52 fps on the RTX (on the Intel: emit 16.4 to 12.2, fps unchanged at 30, GPU-bound). The rest of the
   render thread's Java time there: skinning 20 %, the write itself (memory bound), Minecraft's upload 12 %. Halving the triangles
   (`timing stride 2`) took three heroes 37 to 59 fps on the Intel: the vertex count is the lever left (GPU skinning, indexed draws).
+- **Skinning on other cores (0.3.158, `SkinJobs`):** `submitModel` starts a job per piece (skin, then into the pose's space, the
+  stowed-prop flags) on a pool of up to four threads; the draw callback waits for it and only writes. Safe because the collector
+  copies the pose at submit (`SubmitNodeCollection.submitCustomGeometry`: `poseStack.last().copy()`) and `Skeleton.skin` makes a new
+  array every call. Jobs' arrays are taken back at the next frame (`getFrameTimeNs`). Five heroes 3-5 m off on the RTX, `timing jobs
+  off|on` alternated: emit 12.4 to 8.8 ms, 49 to 59 fps; five fighting 8-12 m off: 89-90 to 91-104. Pictures off/on match (two
+  enemies; Mercy's stowed staff in third person; Kiriko).
 - **Measuring enemy heroes:** they leave in daylight even with NoAI (a noon test measures no heroes), and at night more spawn on
   their own (`/gamerule spawn_mobs false` first). Vsync snaps the rate to 30 once a frame passes 25 ms.

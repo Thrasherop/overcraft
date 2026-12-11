@@ -267,6 +267,8 @@ public final class DevServer {
 					dev.overcraft.client.model.HeroLod.enabled = arg.endsWith("on");
 				} else if (arg.startsWith("crowd ")) {
 					dev.overcraft.client.model.HeroLod.crowding = arg.endsWith("on");
+				} else if (arg.startsWith("jobs ")) {
+					dev.overcraft.client.model.SkinJobs.enabled = arg.endsWith("on");
 				} else if (arg.startsWith("bulk ")) {
 					dev.overcraft.client.model.HeroModelRenderer.Timing.bulk = arg.endsWith("on");
 				} else if (arg.startsWith("cull ")) {
