@@ -237,7 +237,7 @@ public abstract class EnemyHeroEntity extends Monster {
 
 	/** Where it aims a shot at {@code target}: the middle of its box, leading nothing (a skeleton's aim, ours). */
 	protected static Vec3 bodyOf(LivingEntity target) {
-		return target.getBoundingBox().getCenter();
+		return dev.overcraft.hero.HeroBoxes.middle(target);
 	}
 
 	/** A point from its eyes in the frame of {@code look} (right, up, ahead), or its eyes when a wall is between. */
@@ -314,6 +314,36 @@ public abstract class EnemyHeroEntity extends Monster {
 	protected static @Nullable SoundEvent thirdPerson(Function<String, @Nullable SoundEvent> of, String name) {
 		SoundEvent others = of.apply(name + "_3p");
 		return others != null ? others : of.apply(name);
+	}
+
+	// ---- the supports' healing (#202) ----
+
+	/** The most hurt monster or enemy hero within {@code range} m and in sight that's missing at least a tenth of its health, or null. Looked for twice a second. */
+	protected @Nullable LivingEntity hurtFriend(ServerLevel level, double range) {
+		// looked for at most twice a second, whenever it's asked (on every tenth tick only, a Juno who asks once a volley hardly ever
+		// asked on the right one: a husk at 3 health beside her stayed there, reproduced)
+		if (friendAt < 0 || tickCount - friendAt >= 10) {
+			friendAt = tickCount;
+			friend = null;
+			double worst = 0.9;
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range), e -> e != this && e.isAlive() && e instanceof Enemy
+				&& !(e instanceof Player) && e.distanceTo(this) <= range)) {
+				double left = e.getHealth() / e.getMaxHealth();
+				if (left < worst && getSensing().hasLineOfSight(e)) {
+					worst = left;
+					friend = e;
+				}
+			}
+		}
+		return friend != null && friend.isAlive() ? friend : null;
+	}
+
+	private @Nullable LivingEntity friend;
+	private int friendAt = -1;
+
+	/** Heals another monster: {@code owHeal} of the hero's own healing x EnemyHeroStats.HEAL_SHARE. Returns what it did (Overwatch's). */
+	public float mend(LivingEntity friend, double owHeal) {
+		return Combat.heal(friend, owHeal * EnemyHeroStats.HEAL_SHARE);
 	}
 
 	/** Pauses between bursts, 0.5 to 1 s (EnemyHeroStats.pauseTicks). */

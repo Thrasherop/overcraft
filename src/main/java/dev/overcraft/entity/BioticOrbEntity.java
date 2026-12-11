@@ -1,6 +1,7 @@
 package dev.overcraft.entity;
 
 import dev.overcraft.Ow;
+import dev.overcraft.entity.enemy.EnemyMoira;
 import dev.overcraft.moira.Moira;
 import dev.overcraft.moira.MoiraStats;
 import dev.overcraft.registry.OcEntities;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Moira's Biotic Orb (entities 1E60 heal / 1E61 damage, graphs 10FF / 1100; moira-map.md): no model, only its effect (MoiraFx.orb). It
@@ -44,6 +46,15 @@ public class BioticOrbEntity extends OwProjectile {
 		super(OcEntities.BIOTIC_ORB, owner, level, new ItemStack(Items.ENDER_PEARL));
 		entityData.set(HEAL, heal);
 		pool = heal ? MoiraStats.ORB_HEAL_POOL : MoiraStats.ORB_DAMAGE_POOL;
+		enemyShooter = owner instanceof EnemyMoira mob ? mob : null;
+	}
+
+	/** The enemy Moira who threw it (#202), kept as FragEntity.enemyShooter is: dead and removed, getOwner() no longer finds her, and it flies on. */
+	private @Nullable EnemyMoira enemyShooter;
+
+	/** Hers while she's in its world, dead or alive; null for a player's. */
+	private @Nullable EnemyMoira enemyMoira() {
+		return enemyShooter != null && enemyShooter.level() == level() ? enemyShooter : null;
 	}
 
 	@Override
@@ -89,6 +100,9 @@ public class BioticOrbEntity extends OwProjectile {
 		if (level() instanceof ServerLevel && isAlive()) {
 			if (getOwner() instanceof ServerPlayer owner && owner.level() == level()) {
 				Moira.orbTick(owner, this);
+			} else if (enemyMoira() instanceof EnemyMoira mob) {
+				// an enemy Moira's: the same numbers, the mob's own rules
+				mob.orbTick(this);
 			} else {
 				// her gone (another world, logged out): it goes with her
 				discard();
@@ -121,6 +135,8 @@ public class BioticOrbEntity extends OwProjectile {
 		needsSync = true;
 		if (getOwner() instanceof ServerPlayer owner) {
 			Moira.orbBounced(owner, this);
+		} else if (enemyMoira() instanceof EnemyMoira mob) {
+			mob.orbHeard(this, false);
 		}
 	}
 
@@ -134,6 +150,8 @@ public class BioticOrbEntity extends OwProjectile {
 	public void remove(RemovalReason reason) {
 		if (!level().isClientSide() && getOwner() instanceof ServerPlayer owner) {
 			Moira.orbGone(owner, this);
+		} else if (!level().isClientSide() && enemyMoira() instanceof EnemyMoira mob) {
+			mob.orbHeard(this, true);
 		}
 		super.remove(reason);
 	}

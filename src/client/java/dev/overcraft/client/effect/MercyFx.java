@@ -111,6 +111,17 @@ public final class MercyFx {
 
 	// ---- the beam (graphs 0079 heal / 006C boost on the ally) ----
 
+	/** Every Mercy there is: the players (whatever their hero: their state says) and the enemy ones (#202), whose state reads the same. */
+	public static java.util.List<LivingEntity> mercys(net.minecraft.client.multiplayer.ClientLevel level) {
+		java.util.List<LivingEntity> all = new java.util.ArrayList<>(level.players());
+		for (net.minecraft.world.entity.Entity e : level.entitiesForRendering()) {
+			if (e instanceof dev.overcraft.entity.enemy.EnemyMercy enemy) {
+				all.add(enemy);
+			}
+		}
+		return all;
+	}
+
 	/** Every frame (before the effects are drawn): each Mercy's beam, and Valkyrie's branches from her chest. */
 	public static void frame() {
 		Minecraft mc = Minecraft.getInstance();
@@ -118,7 +129,7 @@ public final class MercyFx {
 			return;
 		}
 		float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		for (Player player : mc.level.players()) {
+		for (LivingEntity player : mercys(mc.level)) {
 			ClientMercy.State s = ClientMercy.state(player);
 			if (s != null && player.isAlive() && s.has(Mercy.FLAG_VALKYRIE)) {
 				Posed p = posed(player);
@@ -156,7 +167,7 @@ public final class MercyFx {
 	 * Her staff's head (its hp 0006, where the beam starts), as posed this frame or the last tick: in her own first person
 	 * the view model's staff as drawn (HeroModelRenderer.viewMuzzle); else ours, a little right of and below her view.
 	 */
-	private static Vec3 staffHead(Minecraft mc, Player mercy, float partial) {
+	private static Vec3 staffHead(Minecraft mc, LivingEntity mercy, float partial) {
 		org.joml.Vector3f view = mercy == mc.player && mc.options.getCameraType().isFirstPerson()
 			? dev.overcraft.client.model.HeroModelRenderer.viewMuzzle() : null;
 		if (view != null) {
@@ -216,7 +227,7 @@ public final class MercyFx {
 
 	/** Each client tick: every Mercy's staff head and beamed allies, Guardian Angel, Angelic Descent, Valkyrie, her wings. */
 	public static void tick(net.minecraft.client.multiplayer.ClientLevel level) {
-		for (Player player : level.players()) {
+		for (LivingEntity player : mercys(level)) {
 			ClientMercy.State s = ClientMercy.state(player);
 			if (s == null || !player.isAlive()) {
 				continue;
@@ -233,7 +244,8 @@ public final class MercyFx {
 				guardianAngel(player, p);
 			}
 			double vy = player.getY() - player.yo;
-			boolean descending = !player.onGround() && vy < -0.07 && vy > -0.125 && !s.has(Mercy.FLAG_VALKYRIE);
+			// (an enemy Mercy has no Angelic Descent)
+			boolean descending = player instanceof Player && !player.onGround() && vy < -0.07 && vy > -0.125 && !s.has(Mercy.FLAG_VALKYRIE);
 			if (descending) {
 				wingGlows(p, 5 / 20f, 1.5f);
 			}
@@ -332,7 +344,7 @@ public final class MercyFx {
 	 * Guardian Angel (019B / 1FAF, 17E9, 6BC3): a 1.5 m orange-gold trail behind her chest (0.3 s of travel), two 0.075 m
 	 * gold ribbons from her wing tips, soft yellow glows rising off both wings, and pale yellow speed lines streaming past.
 	 */
-	private static void guardianAngel(Player mercy, Posed p) {
+	private static void guardianAngel(LivingEntity mercy, Posed p) {
 		int id = mercy.getId();
 		Fx.trail(2_000_000 + id * 4, p.points[CHEST], "mercy_trail", Palette.MERCY_GA_TRAIL_T, 1.5f, 0.3f, 0.6f);
 		Fx.trail(2_000_000 + id * 4 + 1, p.points[WING_L], "mercy_band", Palette.MERCY_GA_TRAIL_T, 0.075f, 0.3f, 0.9f);

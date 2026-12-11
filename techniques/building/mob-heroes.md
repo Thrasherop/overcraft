@@ -37,6 +37,14 @@ Junkrat, Pharah), 2026-11-17.
 - **A cap must cover the whole spawn ring:** natural monsters spawn 24-128 m from a player, so "2 within 64 m of the spawn point"
   missed most spawns; count the heroes near every player within 128 m.
 
+## Test traps (#202)
+- `/damage ... by <player>` knocks the mob back, off a ledge too: use a damage type without knockback (`player_explosion`) to test whether a
+  hero jumps off by itself.
+- A barrier in the open proves nothing: the mobs strafe round it. Build a corridor.
+- Something looked up "twice a second" with `tickCount % 10 == 0` is never found by a caller who asks once a volley: remember when it was last
+  looked up instead (`EnemyHeroEntity.hurtFriend`).
+- A check for "held" belongs in the mob's own flight too: NoGravity stays on through a sleep (Pharah hung in the air).
+
 ## Look and feel
 - Minecraft draws a shown name through walls: an always-on name over a hostile was a wallhack. Show it only in line of sight.
 - Movement abilities on a mob (Blink, rolls) must sweep their path; a 1.5 m step checked only at its end jumped doors and panes.

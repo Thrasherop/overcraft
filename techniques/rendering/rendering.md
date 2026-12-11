@@ -319,4 +319,11 @@ Then the effects #150 listed as never seen in play, all seen 2026-11-17 on 0.3.7
   1.5 / 2.5 / 4 / 6 cm keep about 40 / 23 / 12 / 7 % of the triangles (`oc_scratch/lodtest.py`). Eight heroes: 25-26 fps, emit 11 ms;
   side by side, no difference seen at play size.
 - The emit's four work arrays a piece a frame are reused (render thread only).
+- **A crowd (#202, 2026-12-11):** with more than two heroes drawn the cell may be wider, to four pixels (`HeroLod.tolerance`), and from four on
+  the shadows' mesh is twice as coarse. `timing crowd on|off` compares. Fourteen enemy heroes 6-13 m off: 11 fps to 38 (emit 28 ms to 6,
+  shadows 7 to 2.5); five: 27 to 43.
+- **Key a grid cell exactly, never by XORed products:** `x*p1 ^ y*p2 ^ z*p3` with odd primes often gives (x, y, z) and (-x, y, -z) the same
+  number, so mirrored points (a left and a right leg) were welded and strips hung between them. Nobody saw it for three weeks because the
+  copies were only drawn small. **Look at a coarse copy up close at least once.**
+- Arrays the size of the whole mesh for a few thousand used vertices (the shadow's) are most of its cost: index the used ones compactly.
 - Hero shadows now fade as Minecraft's do (`1 - d^2/256`, none from 16 m: `EntityRenderer`): they were drawn at any distance.

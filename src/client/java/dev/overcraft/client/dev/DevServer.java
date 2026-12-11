@@ -264,6 +264,8 @@ public final class DevServer {
 				// dev only: "timing reset", then "timing": ms per frame spent posing and emitting hero models since
 				if (arg.startsWith("lod ")) {
 					dev.overcraft.client.model.HeroLod.enabled = arg.endsWith("on");
+				} else if (arg.startsWith("crowd ")) {
+					dev.overcraft.client.model.HeroLod.crowding = arg.endsWith("on");
 				} else if (arg.startsWith("cull ")) {
 					dev.overcraft.client.model.HeroModelRenderer.Timing.cull = arg.endsWith("on");
 				} else if (arg.startsWith("stride ")) {

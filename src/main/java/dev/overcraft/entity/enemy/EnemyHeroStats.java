@@ -60,6 +60,9 @@ public final class EnemyHeroStats {
 		return roll == 0 && nearby < cap;
 	}
 
+	/** The supports heal other monsters at half their Overwatch rate (ours: at all of it, one Mercy undoes a plain player's sword). */
+	public static final double HEAL_SHARE = 0.5;
+
 	// ---- movement (M: Minecraft's own movement) ----
 	/**
 	 * The MOVEMENT_SPEED attribute that walks a mob at {@code metresPerSecond}. A player walks 4.317 m/s at 0.1 with a 0.98 input; a

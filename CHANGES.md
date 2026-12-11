@@ -4,6 +4,37 @@ A day-by-day log of development: releases, features, bugs fixed, investigations,
 Newest day first. Issue numbers are on https://github.com/Thrasherop/overcraft/issues. From 0.2.0 on, every build
 handed out has its own version (`gradle.properties`), shown in the pause menu next to the asset pack's.
 
+## Not in a build yet
+
+## 2026-12-11: 0.3.150
+
+Server and players all need this version.
+
+- **Every hero comes as an enemy at night (owner: "Dva, Sig, Kiri, all of 'em"; #202).** The 13 that were missing: D.Va, Sigma, Kiriko, Lucio, Jetpack Cat, Mercy,
+  Lifeweaver, Ana, Illari, Sombra, Brigitte, Moira and Juno. How many come hasn't changed (the game rules `enemy_hero_chance` and `enemy_hero_cap`).
+  - Each fights with its own weapon and one to three abilities, no ultimates. D.Va ejects from her MEKA once and fights on with her Light Gun.
+  - The supports heal other monsters, at half their healing (ours). Kill them first.
+  - Against a player in iron with an iron sword each falls in 4 to 11 seconds and costs 1 to 9.5 of 20 health.
+  - Sombra doesn't hack, and Ana's Sleep Dart lasts 2 seconds on a player who isn't in hero mode (ours).
+- **Heroes' weapons no longer eat armour.** Minecraft takes at least 1 durability off every piece for every hit, and a beam hits 20 times a second: 15 seconds of
+  an enemy Moira's beam broke a whole iron suit. Now it wears at Minecraft's own pace: 27 of the chestplate's 240 in the same 15 seconds. This goes for players' weapons too.
+- **Asleep or knocked down in Minecraft mode, you can't hit, dig or use items.** A sleeping player killed a pig.
+- **Put to sleep or knocked down in the air, creatures fall.** They hung there, a Pharah five blocks up.
+- **More frames with several heroes in view.** Fourteen enemy heroes in front of you: 11 to 38 fps on the development computer, five: 27 to 43. From three heroes on, they're
+  drawn a little coarser, the far ones first.
+- Heroes more than about 10 m away no longer have strips of their costume stretched between their legs (D.Va's MEKA most of all; since 2026-11-21).
+- **Slept, knocked down and stunned creatures show it (owner: "they should visually be knocked down"; #203).**
+  - Heroes play their own Overwatch falls: down on their back, lying, and getting up (over the last second of a sleep, or half a second after a hit wakes them).
+    Stunned ones reel. Kiriko and some others have no stun clip of their own and reel from the hips (ours).
+  - Mobs fall over too: upright ones on their back, animals on their side, spiders legs up. A body that dies lying stays lying.
+  - **Your own view drops to the ground and gets up with you**, by the first-person clips' own camera; your arms go with it. You can't turn your aim while held, as in Overwatch.
+  - Shots hit the body where it lies: each hero's lying body was measured from the drawn model, and the head still counts as a head. Turrets, torpedoes,
+    ofuda, Deadeye and B.O.B. aim at the lying body; they used to aim at chest height over it. Health bars, names and the sleep's "Z"s come down with it.
+- **The hero's arms in Minecraft mode are off by default (owner; #204).** Options, Hero, "Hero arms in Minecraft mode" turns them back on. It's set to off
+  once for everyone: the old default had been saved with any other option you changed, so it can't be told from a choice.
+- Illari's rifle no longer stays on screen in Minecraft mode with hero arms on (#192).
+- Options: no empty heading for a hero without options of their own; the two weapon keys' names fit their rows.
+
 ## 2026-12-11: 0.3.149
 
 - **Minecraft 26.4 (owner: "create an issue to upgrade it to 26.4"; #199), on its own branch, `feature/mc-26.4`.** Every player and the server must move

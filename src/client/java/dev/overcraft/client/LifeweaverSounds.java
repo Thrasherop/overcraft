@@ -14,7 +14,6 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -51,7 +50,7 @@ public final class LifeweaverSounds {
 			return;
 		}
 		Map<String, Supplier<@Nullable SoundInstance>> wanted = new HashMap<>();
-		for (Player player : mc.level.players()) {
+		for (net.minecraft.world.entity.LivingEntity player : LifeweaverFx.lifeweavers(mc.level)) {
 			ClientLifeweaver.State s = ClientLifeweaver.state(player);
 			if (s == null || !player.isAlive()) {
 				continue;

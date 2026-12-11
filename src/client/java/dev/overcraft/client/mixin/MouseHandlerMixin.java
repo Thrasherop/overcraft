@@ -31,6 +31,9 @@ public abstract class MouseHandlerMixin {
 			dev.overcraft.client.comms.SprayWheel.move(dx, dy);
 		} else if (EmoteCamera.active()) {
 			EmoteCamera.turn(dx, dy);
+		} else if (dev.overcraft.client.HeldLook.aimHeld(player)) {
+			// slept, stunned, knocked down: no aiming either (#203)
+			return;
 		} else {
 			// fully scoped: Ana and Widowmaker 30%, Ashe 60% (ClientAna); Silver Bullet 60% (ClientCassidy)
 			double k = dev.overcraft.client.ClientAna.sensitivity() * dev.overcraft.client.ClientCassidy.sensitivity();

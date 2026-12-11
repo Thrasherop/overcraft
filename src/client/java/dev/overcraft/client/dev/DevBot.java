@@ -305,6 +305,32 @@ final class DevBot {
 				out.addProperty("x", bot.getX());
 				out.addProperty("z", bot.getZ());
 			}
+			case "hold" -> {
+				// "bot hold <name|me|mobs|bots|all> <sleep|stun|knockdown> <seconds>": Sleep's own doors, dev only
+				ServerPlayer me = server.getPlayerList().getPlayers().stream().filter(x -> !BOTS.containsValue(x)).findFirst().orElseThrow();
+				java.util.List<LivingEntity> who = new java.util.ArrayList<>();
+				if (a[1].equals("me")) {
+					who.add(me);
+				} else if (BOTS.containsKey(a[1])) {
+					who.add(BOTS.get(a[1]));
+				} else {
+					if (!a[1].equals("mobs")) {
+						who.addAll(BOTS.values());
+					}
+					if (!a[1].equals("bots")) {
+						who.addAll(me.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, me.getBoundingBox().inflate(60)));
+					}
+				}
+				double seconds = Double.parseDouble(a[3]);
+				for (LivingEntity e : who) {
+					switch (a[2]) {
+						case "sleep" -> dev.overcraft.hero.Sleep.put(e, seconds);
+						case "stun" -> dev.overcraft.hero.Sleep.stun(e, seconds);
+						default -> dev.overcraft.hero.Sleep.knockdown(e, seconds);
+					}
+				}
+				out.addProperty("held", who.size());
+			}
 			case "asleep" -> {
 				StringBuilder names = new StringBuilder();
 				for (ServerLevel level : server.getAllLevels()) {

@@ -39,6 +39,32 @@ public abstract class LivingEntityRendererMixin {
 		state.setData(dev.overcraft.client.effect.JetpackCatFx.TILT, dev.overcraft.client.effect.JetpackCatFx.tilt(entity, partialTicks));
 	}
 
+	/** Slept, knocked down or stunned (#203): the body is laid over (HeldLook.laid), and one that dies lying isn't tipped over again. */
+	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
+		at = @At("TAIL"))
+	private void overcraft$laid(LivingEntity entity, LivingEntityRenderState state, float partialTicks, CallbackInfo ci) {
+		float[] laid = dev.overcraft.client.HeldLook.laid(entity, partialTicks);
+		state.setData(HeroModelRenderer.LAID, laid);
+		if (laid != null && laid[3] + laid[4] != 0 && dev.overcraft.hero.Held.of(entity) != null) {
+			state.deathTime = 0;
+		}
+		if (state.nameTagAttachment != null && dev.overcraft.hero.Held.of(entity) != null) {
+			// its name comes down with it
+			double top = dev.overcraft.hero.HeroBoxes.top(entity, entity.level().getGameTime() + partialTicks);
+			state.nameTagAttachment = state.nameTagAttachment.add(0, top - entity.getBbHeight(), 0);
+		}
+	}
+
+	@Inject(method = "setupRotations", at = @At("HEAD"))
+	private void overcraft$laidApply(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float scale, CallbackInfo ci) {
+		float[] laid = state.getData(HeroModelRenderer.LAID);
+		if (laid != null) {
+			float yaw = bodyRot * net.minecraft.util.Mth.DEG_TO_RAD;
+			poseStack.mulPose(new org.joml.Matrix4f().rotateY(-yaw).translate(laid[0] / scale, laid[1] / scale, laid[2] / scale)
+				.rotateX(laid[3]).rotateZ(laid[4]).rotateY(yaw));
+		}
+	}
+
 	@Inject(method = "setupRotations", at = @At("HEAD"))
 	private void overcraft$towTiltApply(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float scale, CallbackInfo ci) {
 		float[] tilt = state.getData(dev.overcraft.client.effect.JetpackCatFx.TILT);

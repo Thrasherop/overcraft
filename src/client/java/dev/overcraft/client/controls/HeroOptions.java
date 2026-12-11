@@ -37,9 +37,11 @@ public final class HeroOptions {
 		public boolean friendlyFire = false;
 		/**
 		 * Minecraft mode's first person: on, the hero's own arms holding Minecraft's items; off, Minecraft's arm in the
-		 * hero's colours (the owner, 2026-10-27: a setting for either).
+		 * hero's colours (the owner, 2026-10-27: a setting for either; 2026-12-11: "should default to being off", #204).
 		 */
-		public boolean heroArms = true;
+		public boolean heroArms = false;
+		/** Which defaults the file was saved with (load). */
+		public int version = VERSION;
 		/**
 		 * Jetpack Cat's "Hide Purr Range Ring" (her data's hero setting 123DB, var 74715, a switch, off by default): on,
 		 * Purr makes no range wall (70F9).
@@ -52,6 +54,7 @@ public final class HeroOptions {
 		public int autoEatBars = 3;
 	}
 
+	private static final int VERSION = 1;
 	private static Values values = new Values();
 
 	private HeroOptions() {
@@ -64,9 +67,14 @@ public final class HeroOptions {
 	public static void load() {
 		if (Files.exists(FILE)) {
 			try {
-				Values read = GSON.fromJson(Files.readString(FILE), Values.class);
+				com.google.gson.JsonObject json = GSON.fromJson(Files.readString(FILE), com.google.gson.JsonObject.class);
+				Values read = GSON.fromJson(json, Values.class);
 				if (read != null) {
 					values = read;
+					if (!json.has("version")) {
+						// before #204: changing any option saved them all, so its "heroArms": true was the old default as often as a choice
+						values.heroArms = false;
+					}
 				}
 			} catch (IOException | RuntimeException e) {
 				Overcraft.LOG.warn("Couldn't read {}: {}", FILE, e.toString());

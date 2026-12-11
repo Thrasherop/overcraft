@@ -43,7 +43,12 @@ public final class LucioMusic {
 		}
 		long nowMs = net.minecraft.util.Util.getMillis();
 		java.util.Set<Integer> seen = new java.util.HashSet<>();
-		for (Player player : mc.level.players()) {
+		for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+			// (a player's or an enemy Lúcio's, #202)
+			if (!(e instanceof net.minecraft.world.entity.LivingEntity player)
+				|| !(e instanceof Player) && !"lucio".equals(e.getAttached(HeroManager.HERO))) {
+				continue;
+			}
 			int id = player.getId();
 			seen.add(id);
 			Integer attached = player.getAttached(HeroManager.SONG);

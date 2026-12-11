@@ -8,6 +8,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -47,7 +48,7 @@ public final class MercySounds {
 			return;
 		}
 		Set<Integer> seen = new HashSet<>();
-		for (Player player : mc.level.players()) {
+		for (LivingEntity player : dev.overcraft.client.effect.MercyFx.mercys(mc.level)) {
 			ClientMercy.State s = ClientMercy.state(player);
 			if (s == null || !player.isAlive()) {
 				continue;
@@ -62,7 +63,7 @@ public final class MercySounds {
 			// Angelic Descent: hers as her keys hold it, others' from their fall at its 2 m/s
 			double vy = player.getY() - player.yo;
 			boolean descending = own ? ClientMercy.descent(player) && vy < -0.05
-				: !player.onGround() && vy < -0.07 && vy > -0.125 && !s.has(Mercy.FLAG_VALKYRIE);
+				: player instanceof Player && !player.onGround() && vy < -0.07 && vy > -0.125 && !s.has(Mercy.FLAG_VALKYRIE);
 			if (descending && !her.descending) {
 				once(mc, player, own, OcSounds.MERCY_DESCENT_START, OcSounds.MERCY_DESCENT_START_3P);
 			} else if (!descending && her.descending) {
@@ -92,7 +93,7 @@ public final class MercySounds {
 	}
 
 	/** Keeps a loop going while {@code on}, started again each time its file ends; stops it once off. */
-	private static void hold(Minecraft mc, Her her, Loop loop, Player mercy, boolean own, boolean on, SoundEvent ownEvent,
+	private static void hold(Minecraft mc, Her her, Loop loop, LivingEntity mercy, boolean own, boolean on, SoundEvent ownEvent,
 		SoundEvent othersEvent) {
 		SoundInstance playing = her.playing.get(loop);
 		if (!on) {
@@ -112,7 +113,7 @@ public final class MercySounds {
 		}
 	}
 
-	private static void once(Minecraft mc, Player mercy, boolean own, SoundEvent ownEvent, SoundEvent othersEvent) {
+	private static void once(Minecraft mc, LivingEntity mercy, boolean own, SoundEvent ownEvent, SoundEvent othersEvent) {
 		SoundInstance sound = sound(mc, mercy, own ? ownEvent : othersEvent, own);
 		if (sound != null) {
 			mc.getSoundManager().play(sound);
@@ -120,7 +121,7 @@ public final class MercySounds {
 	}
 
 	/** Hers in her head (no position, no falloff); another Mercy's on her. Null without the local pack. */
-	private static @Nullable SoundInstance sound(Minecraft mc, Player mercy, SoundEvent event, boolean own) {
+	private static @Nullable SoundInstance sound(Minecraft mc, LivingEntity mercy, SoundEvent event, boolean own) {
 		var registered = mc.getSoundManager().getSoundEvent(event.location());
 		if (registered == null || registered.getSound(SoundInstance.createUnseededRandom()) == null) {
 			return null;

@@ -171,6 +171,10 @@ public final class HeroManager {
 	public static final AttachmentType<Boolean> ASLEEP = AttachmentRegistry.create(Overcraft.id("asleep"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
+	/** How a slept, knocked down or stunned creature looks (Held, #203), for every client to draw it; gone once it's free. */
+	public static final AttachmentType<Held> HELD = AttachmentRegistry.create(Overcraft.id("held"),
+		builder -> builder.syncWith(Held.CODEC, AttachmentSyncPredicate.all()));
+
 	/**
 	 * Ana's state, for every client to draw and animate her (HeroAnimator, her zoom): [flags (Ana.FLAG_*), how far scoped
 	 * in (%)]. Absent: not Ana in play.

@@ -26,7 +26,7 @@ public abstract class HeroHitboxViewMixin {
 			return;
 		}
 		Vec3 at = entity.getPosition(partialTicks);
-		float yaw = net.minecraft.util.Mth.rotLerp(partialTicks, living.yHeadRotO, living.yHeadRot);
+		float yaw = HeroBoxes.yaw(real == null ? entity : real);
 		for (AABB box : shape.body()) {
 			overcraft$box(box, at, yaw, 0xFF40FF60);
 		}

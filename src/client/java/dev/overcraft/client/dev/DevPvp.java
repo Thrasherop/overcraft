@@ -43,6 +43,8 @@ final class DevPvp {
 	private static long t0;
 	private static double homeX, dir = 1;
 	private static int turnIn;
+	private static boolean aimMiddle;
+	private static String mobPart = "";
 	private static int lastAmmo = -1;
 	private static final Random RANDOM = new Random(7);
 
@@ -57,11 +59,13 @@ final class DevPvp {
 				speed = Double.parseDouble(a[3]);
 				mode = a[2];
 			}
-			// "aim on": her middle; "aim head": her drawn head (HeroBoxes); "aim mob": the nearest mob
+			// "aim on": her middle; "aim middle": where a turret aims (HeroBoxes.middle), her or the nearest mob with "mobmiddle"; "aim head": her drawn head (HeroBoxes); "aim mob": the nearest mob
 			case "aim" -> {
 				aiming = !a[1].equals("off");
 				aimHead = a[1].equals("head");
-				aimMob = a[1].equals("mob");
+				aimMiddle = a[1].equals("middle");
+				aimMob = a[1].startsWith("mob");
+				mobPart = a[1];
 			}
 			// "lead <m/s>": the aim leads by what's on screen, for a projectile this fast; 0: on it
 			case "lead" -> lead = Double.parseDouble(a[1]);
@@ -268,6 +272,13 @@ final class DevPvp {
 				}
 				if (near != null) {
 					Vec3 to = near.getPosition(partial).add(0, near.getBbHeight() * 0.6, 0).subtract(mc.player.getEyePosition(partial));
+					var real = mc.getSingleplayerServer().getLevel(mc.level.dimension()).getEntity(near.getId());
+					dev.overcraft.hero.HeroBoxes.Shape shape = real == null ? null : dev.overcraft.hero.HeroBoxes.of(real);
+					if (mobPart.equals("mobmiddle") && real != null) {
+						to = dev.overcraft.hero.HeroBoxes.middle(real).subtract(mc.player.getEyePosition(partial));
+					} else if (mobPart.equals("mobhead") && shape != null && shape.head() != null) {
+						to = real.position().add(dev.overcraft.hero.HeroBoxes.turn(shape.head().getCenter(), dev.overcraft.hero.HeroBoxes.yaw(real))).subtract(mc.player.getEyePosition(partial));
+					}
 					mc.player.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
 					mc.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
 				}
@@ -284,6 +295,9 @@ final class DevPvp {
 					dev.overcraft.hero.HeroBoxes.Shape shape = real == null ? null : dev.overcraft.hero.HeroBoxes.of(real);
 					if (shape != null && shape.head() != null) {
 						to = at.add(dev.overcraft.hero.HeroBoxes.turn(shape.head().getCenter(), p.getYHeadRot())).subtract(eye);
+					}
+					if (aimMiddle && mc.getSingleplayerServer().getPlayerList().getPlayerByName(bot) != null) {
+						to = dev.overcraft.hero.HeroBoxes.middle(mc.getSingleplayerServer().getPlayerList().getPlayerByName(bot)).subtract(eye);
 					}
 					if (lead > 0) {
 						// its speed as drawn, smoothed a little, as an eye does

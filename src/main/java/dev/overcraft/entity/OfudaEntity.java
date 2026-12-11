@@ -43,6 +43,15 @@ public class OfudaEntity extends OwProjectile {
 	public OfudaEntity(LivingEntity owner, Level level, @Nullable LivingEntity target) {
 		super(OcEntities.OFUDA, owner, level, new ItemStack(OcItems.OFUDA));
 		entityData.set(TARGET, target == null ? -1 : target.getId());
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemyKiriko mob ? mob : null;
+	}
+
+	/** The enemy Kiriko who shot it (#202), kept: once dead and gone, her id finds nobody, and the shot still lands. */
+	private dev.overcraft.entity.enemy.@Nullable EnemyKiriko enemyShooter;
+
+	private @Nullable Entity shooter() {
+		Entity owner = getOwner();
+		return owner == null ? enemyShooter : owner;
 	}
 
 	@Override
@@ -75,7 +84,7 @@ public class OfudaEntity extends OwProjectile {
 	public void tick() {
 		LivingEntity target = target();
 		if (target != null) {
-			Vec3 to = target.getBoundingBox().getCenter().subtract(position());
+			Vec3 to = dev.overcraft.hero.HeroBoxes.middle(target).subtract(position());
 			if (to.lengthSqr() > 1.0E-4) {
 				// Urgent Care (perk): faster toward an ally below half health
 				boolean urgent = getOwner() instanceof Player owner && HeroManager.hasPerk(owner, Perk.KIRIKO_URGENT_CARE)
@@ -89,7 +98,7 @@ public class OfudaEntity extends OwProjectile {
 
 	@Override
 	protected boolean canHitEntity(Entity entity) {
-		return super.canHitEntity(entity) && getOwner() instanceof LivingEntity owner && Allies.isAlly(owner, entity);
+		return super.canHitEntity(entity) && shooter() instanceof LivingEntity owner && Allies.isAlly(owner, entity);
 	}
 
 	@Override
@@ -99,6 +108,12 @@ public class OfudaEntity extends OwProjectile {
 		}
 		Effects.play(level, "ofuda_hit_ally", ally.getBoundingBox().getCenter(), Vec3.ZERO, ally, homing() ? 1 : 0, getOwner());
 		level.playSound(null, ally.getX(), ally.getY(0.5), ally.getZ(), OcSounds.KIRIKO_OFUDA_HEAL, SoundSource.PLAYERS, 1, 1);
+		if (shooter() instanceof dev.overcraft.entity.enemy.EnemyKiriko kiriko) {
+			// an enemy Kiriko's (#202): a share of it
+			kiriko.mend(ally, KirikoStats.OFUDA_HEAL);
+			discard();
+			return;
+		}
 		float healed = Combat.heal(ally, KirikoStats.OFUDA_HEAL);
 		if (getOwner() instanceof Player owner) {
 			Combat.credit(owner, healed);

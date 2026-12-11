@@ -60,7 +60,14 @@ public class PawEntity extends OwProjectile {
 		this.centre = centre;
 		this.amount = centre ? JetpackCatStats.CENTRE_DAMAGE : JetpackCatStats.PAW_DAMAGE;
 		entityData.set(CENTRE, centre);
+		this.enemyShooter = owner instanceof dev.overcraft.entity.enemy.EnemyJetpackCat mob ? mob : null;
 	}
+
+	/**
+	 * The enemy Jetpack Cat who shot it (#202), kept as FragEntity's: once removed, getOwner() no longer finds them and what they had in the air
+	 * vanished without hitting.
+	 */
+	private dev.overcraft.entity.enemy.@org.jspecify.annotations.Nullable EnemyJetpackCat enemyShooter;
 
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -122,6 +129,11 @@ public class PawEntity extends OwProjectile {
 
 	@Override
 	protected void onHitEntity(EntityHitResult hit) {
+		if (enemyShooter != null && level() instanceof ServerLevel) {
+			enemyShooter.pawHit(this, hit.getEntity(), hit.getLocation());
+			discard();
+			return;
+		}
 		if (!(level() instanceof ServerLevel level) || !(getOwner() instanceof LivingEntity owner)) {
 			discard();
 			return;

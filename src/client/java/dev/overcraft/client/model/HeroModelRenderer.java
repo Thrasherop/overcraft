@@ -112,6 +112,8 @@ public final class HeroModelRenderer {
 	private static final int VIEW_MODEL_MIN_LIGHT = 11;
 	/** How white an entity flashes (Protection Suzu's cleanse: client/effect/Cleansed). */
 	public static final RenderStateDataKey<Float> WHITE = RenderStateDataKey.create(() -> "overcraft:white");
+	/** How a slept or knocked down mob is laid over (HeldLook.laid). */
+	public static final RenderStateDataKey<float[]> LAID = RenderStateDataKey.create(() -> "overcraft:laid");
 	/** The hero each entity was last drawn as (by entity id), while it's in hero mode or dying. */
 	private static final Map<Integer, Hero> LAST_HERO = new HashMap<>();
 
@@ -232,7 +234,9 @@ public final class HeroModelRenderer {
 		if (byEmote != null) {
 			hidden = new java.util.HashSet<>(hidden);
 			hidden.addAll(byEmote);
-		} else if (!previewing && EmoteProps.holds(hero.id, animator)) {
+		} else if (!previewing && (EmoteProps.holds(hero.id, animator)
+			// slept or knocked down (#203): the clips all heroes share were made without her kunai and paper, and carried them off behind her
+			|| hero == Hero.KIRIKO && dev.overcraft.hero.Held.of(entity) instanceof dev.overcraft.hero.Held held && held.kind() != dev.overcraft.hero.Held.STUN)) {
 			hidden = allProps(loaded.model());
 		}
 		state.setData(DRAW, new Draw(loaded, skin, animator.climbShift(), hidden, preview == null,
@@ -795,6 +799,7 @@ public final class HeroModelRenderer {
 		if (Boolean.TRUE.equals(state.getData(UNSEEN))) {
 			return true;
 		}
+		HeroLod.drawn();
 		int light = state.lightCoords;
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, white(state) * 0.6f);
 		// where she stands, before her turn and pose: her shadow is laid on the ground from here
@@ -923,27 +928,41 @@ public final class HeroModelRenderer {
 			if (hiddenNow(loaded.model(), piece, hidden, prop)) {
 				continue;
 			}
-			ShadowMesh mesh = SHADOW_MESHES.computeIfAbsent(piece, HeroModelRenderer::shadowMesh);
-			if (mesh.indices().length == 0) {
-				continue;
-			}
-			// this piece's flattened corners, worked out by the first pass and drawn again by the second; after everything
-			// at the default order, the marks first, so they never meet another hero's darkening
-			ShadowLaid[] laid = new ShadowLaid[1];
-			submitShadowPass(collector.order(SHADOW_MARK_ORDER), poseStack, FxRender.heroShadowMark(), (pose, buffer) -> {
-				long t0 = System.nanoTime();
-				laid[0] = layShadow(piece, mesh, skin, pose, prop, body, lightInModel, shadow);
-				emitShadow(mesh, laid[0], buffer, true);
-				Timing.shadow += System.nanoTime() - t0;
-			});
-			submitShadowPass(collector.order(SHADOW_DARKEN_ORDER), poseStack, FxRender.heroShadowDarken(), (pose, buffer) -> {
-				long t0 = System.nanoTime();
-				if (laid[0] != null) {
-					emitShadow(mesh, laid[0], buffer, false);
+			ShadowMesh mesh = HeroLod.crowded() ? SHADOW_MESHES_CROWD.get(piece) : null;
+			if (mesh == null) {
+				boolean closed = CLOSED.computeIfAbsent(piece, HeroModelRenderer::isClosed);
+				mesh = SHADOW_MESHES.computeIfAbsent(piece, p -> shadowMesh(p, SHADOW_CELL, closed));
+				if (HeroLod.crowded()) {
+					// made off the render thread (a crowd's arrival would stop the game); this one until it's ready
+					SHADOW_MESHES_CROWD.put(piece, mesh);
+					Util.backgroundExecutor().execute(() -> SHADOW_MESHES_CROWD.replace(piece, shadowMesh(piece, SHADOW_CELL_CROWD, closed)));
 				}
-				Timing.shadow += System.nanoTime() - t0;
-			});
+			}
+			submitShadow(piece, mesh, skin, poseStack, collector, prop, body, lightInModel, shadow);
 		}
+	}
+
+	private static void submitShadow(SkinnedModel.Piece piece, ShadowMesh mesh, Matrix4f[] skin, PoseStack poseStack, SubmitNodeCollector collector,
+		boolean prop, Matrix4f body, Vector3f lightInModel, Shadow shadow) {
+		if (mesh.indices().length == 0) {
+			return;
+		}
+		// this piece's flattened corners, worked out by the first pass and drawn again by the second; after everything
+		// at the default order, the marks first, so they never meet another hero's darkening
+		ShadowLaid[] laid = new ShadowLaid[1];
+		submitShadowPass(collector.order(SHADOW_MARK_ORDER), poseStack, FxRender.heroShadowMark(), (pose, buffer) -> {
+			long t0 = System.nanoTime();
+			laid[0] = layShadow(piece, mesh, skin, pose, prop, body, lightInModel, shadow);
+			emitShadow(mesh, laid[0], buffer, true);
+			Timing.shadow += System.nanoTime() - t0;
+		});
+		submitShadowPass(collector.order(SHADOW_DARKEN_ORDER), poseStack, FxRender.heroShadowDarken(), (pose, buffer) -> {
+			long t0 = System.nanoTime();
+			if (laid[0] != null) {
+				emitShadow(mesh, laid[0], buffer, false);
+			}
+			Timing.shadow += System.nanoTime() - t0;
+		});
 	}
 
 	/**
@@ -965,16 +984,21 @@ public final class HeroModelRenderer {
 	 * vertex, and its skinning), the triangles left between three different cells, once each. Her face's and costume's
 	 * fine detail goes, the outline stays: her 67k triangles cost 6 ms a frame laid twice over (84 to 47 FPS).
 	 */
+	/** vertices: the piece's own that are used; indices: into those. */
 	private record ShadowMesh(int[] vertices, int[] indices, boolean closed) {
 	}
 
 	/** The cells' size (metres, ours: her fingers stay, her buttons go). */
 	private static final float SHADOW_CELL = 0.035f;
 	private static final Map<SkinnedModel.Piece, ShadowMesh> SHADOW_MESHES = new IdentityHashMap<>();
+	/** With four heroes or more drawn (HeroLod.crowded), coarser still (ours: fourteen heroes' shadows cost 10 ms a frame). */
+	private static final float SHADOW_CELL_CROWD = 0.07f;
+	private static final Map<SkinnedModel.Piece, ShadowMesh> SHADOW_MESHES_CROWD = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/** What's kept per mesh piece (shadow meshes, prop / eye-shadow / closed flags) from models now gone: made again when next drawn. */
 	public static void forgetShadows() {
 		SHADOW_MESHES.clear();
+		SHADOW_MESHES_CROWD.clear();
 		// the other caches keyed by piece (a record: value equality, so no weak keys) would keep freed models' meshes too (#166,
 		// a critique: pieces 448 -> 615 -> 629 over two reloads)
 		PROPS.clear();
@@ -982,14 +1006,13 @@ public final class HeroModelRenderer {
 		CLOSED.clear();
 	}
 
-	private static ShadowMesh shadowMesh(SkinnedModel.Piece piece) {
+	private static ShadowMesh shadowMesh(SkinnedModel.Piece piece, float cell, boolean closed) {
 		float[] pos = piece.pos();
 		int n = piece.vertexCount();
 		Map<Long, Integer> cells = new HashMap<>();
 		int[] rep = new int[n];
 		for (int v = 0; v < n; v++) {
-			long key = Math.round(pos[v * 3] / SHADOW_CELL) * 73856093L ^ Math.round(pos[v * 3 + 1] / SHADOW_CELL) * 19349663L
-				^ Math.round(pos[v * 3 + 2] / SHADOW_CELL) * 83492791L;
+			long key = HeroLod.cellKey(Math.round(pos[v * 3] / cell), Math.round(pos[v * 3 + 1] / cell), Math.round(pos[v * 3 + 2] / cell), 21);
 			Integer first = cells.putIfAbsent(key, v);
 			rep[v] = first == null ? v : first;
 		}
@@ -1011,7 +1034,14 @@ public final class HeroModelRenderer {
 		}
 		int[] indices = kept.stream().mapToInt(Integer::intValue).toArray();
 		int[] vertices = java.util.Arrays.stream(indices).distinct().toArray();
-		return new ShadowMesh(vertices, indices, CLOSED.computeIfAbsent(piece, HeroModelRenderer::isClosed));
+		int[] at = new int[n];
+		for (int k = 0; k < vertices.length; k++) {
+			at[vertices[k]] = k;
+		}
+		for (int i = 0; i < indices.length; i++) {
+			indices[i] = at[indices[i]];
+		}
+		return new ShadowMesh(vertices, indices, closed);
 	}
 
 	/**
@@ -1027,8 +1057,11 @@ public final class HeroModelRenderer {
 	 */
 	private static ShadowLaid layShadow(SkinnedModel.Piece piece, ShadowMesh mesh, Matrix4f[] skin, PoseStack.Pose pose, boolean prop,
 		Matrix4f body, Vector3f lightInModel, Shadow shadow) {
-		int n = piece.vertexCount();
-		float[] p = new float[n * 3];
+		int n = mesh.vertices().length;
+		if (shadowP.length < n * 3) {
+			shadowP = new float[n * 4];
+		}
+		float[] p = shadowP;
 		skinnedSome(piece, skin, mesh.vertices(), p);
 		// x, y, z and the mark's alpha per vertex
 		float[] out = new float[n * 4];
@@ -1037,7 +1070,7 @@ public final class HeroModelRenderer {
 		Vector3f toLight = shadow.toLight();
 		float plane = shadow.plane();
 		float marked = 1 - shadow.strength();
-		for (int v : mesh.vertices()) {
+		for (int v = 0; v < n; v++) {
 			// about her feet, then along the light down to her feet's ground, then onto the ground under that spot
 			body.transformPosition(p[v * 3], p[v * 3 + 1], p[v * 3 + 2], t);
 			float along = (t.y - plane) / toLight.y;
@@ -1339,9 +1372,10 @@ public final class HeroModelRenderer {
 			submitStealth(loaded, skin, poseStack, collector, Set.of(), stealth, now, lit, overlay, true);
 		} else {
 			altGlow = hero == Hero.JUNO && !minecraft && dev.overcraft.client.ClientJuno.faceAngry(player);
-			submitModel(loaded, skin, poseStack, collector, lit, overlay, minecraft ? allProps(loaded.model()) : Set.of(), true);
+			Set<Integer> away = minecraft ? allProps(loaded.model()) : Set.of();
+			submitModel(loaded, skin, poseStack, collector, lit, overlay, away, true);
 			altGlow = false;
-			submitGlow(loaded, skin, poseStack, collector, Set.of(), white, true);
+			submitGlow(loaded, skin, poseStack, collector, away, white, true);
 		}
 		// his weapon in his hand when it's a model of its own (Lúcio's), not in Minecraft mode (Minecraft's items then)
 		EmoteProps.Placed weapon = minecraft ? null : HeroWeapon.place(hero, animator, loaded.model(), true, now);
@@ -1622,10 +1656,31 @@ public final class HeroModelRenderer {
 			for (SkinnedModel.Piece piece : m.pieces) {
 				if (piece.vertexCount() > 0 && PROPS.computeIfAbsent(piece, HeroModelRenderer::isProp)) {
 					joints.add(piece.joint4()[0]);
+				} else if (isBigProp(m, piece)) {
+					joints.add(PIECE + m.pieces.indexOf(piece));
 				}
 			}
 			return joints;
 		});
+	}
+
+	/**
+	 * A weapon too big for isProp that's part of the hero's own model (Illari's rifle, 1.3 m, in her body and her arms: #192): built
+	 * round the model's origin as the small ones are, and on bones of its own, none of them the skeleton's named ones. Of every
+	 * hero's first-person model only her rifle's pieces are (checked over the pack's 22; its furthest piece's centre is 0.30 m out).
+	 */
+	private static boolean isBigProp(SkinnedModel model, SkinnedModel.Piece piece) {
+		return piece.vertexCount() > 0 && boxCentre(piece).length() <= STOWED_RADIUS + 0.05f && model.mostlyOn(piece, "bone_");
+	}
+
+	private static Vector3f boxCentre(SkinnedModel.Piece piece) {
+		float[] pos = piece.pos();
+		Vector3f lo = new Vector3f(Float.MAX_VALUE), hi = new Vector3f(-Float.MAX_VALUE);
+		for (int v = 0; v < piece.vertexCount(); v++) {
+			lo.min(new Vector3f(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]));
+			hi.max(new Vector3f(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]));
+		}
+		return lo.add(hi).mul(0.5f);
 	}
 
 	/**
@@ -2052,12 +2107,14 @@ public final class HeroModelRenderer {
 		}
 	}
 
+	private static float[] shadowP = new float[0];
 	private static float[] scratchP = new float[0], scratchN = new float[0], scratchQ = new float[0], scratchQn = new float[0];
 
-	/** Some of the piece's vertices posed by the skin: their positions into p (model space; the rest left as they are). */
+	/** Some of the piece's vertices posed by the skin: their positions into p, in this order (model space). */
 	private static void skinnedSome(SkinnedModel.Piece piece, Matrix4f[] skin, int[] vertices, float[] p) {
 		float[] pos = piece.pos();
-		for (int v : vertices) {
+		for (int i = 0; i < vertices.length; i++) {
+			int v = vertices[i];
 			float px = pos[v * 3], py = pos[v * 3 + 1], pz = pos[v * 3 + 2];
 			float ox = 0, oy = 0, oz = 0;
 			for (int k = 0; k < 4; k++) {
@@ -2070,9 +2127,9 @@ public final class HeroModelRenderer {
 				oy += w * (m.m01() * px + m.m11() * py + m.m21() * pz + m.m31());
 				oz += w * (m.m02() * px + m.m12() * py + m.m22() * pz + m.m32());
 			}
-			p[v * 3] = ox;
-			p[v * 3 + 1] = oy;
-			p[v * 3 + 2] = oz;
+			p[i * 3] = ox;
+			p[i * 3 + 1] = oy;
+			p[i * 3 + 2] = oz;
 		}
 	}
 
@@ -2138,8 +2195,7 @@ public final class HeroModelRenderer {
 		Map<Long, Integer> weld = new HashMap<>();
 		int[] id = new int[piece.vertexCount()];
 		for (int v = 0; v < id.length; v++) {
-			long key = Math.round(pos[v * 3] * 1e4) * 73856093L ^ Math.round(pos[v * 3 + 1] * 1e4) * 19349663L
-				^ Math.round(pos[v * 3 + 2] * 1e4) * 83492791L;
+			long key = HeroLod.cellKey(Math.round(pos[v * 3] * 1e4), Math.round(pos[v * 3 + 1] * 1e4), Math.round(pos[v * 3 + 2] * 1e4), 21);
 			id[v] = weld.computeIfAbsent(key, k -> weld.size());
 		}
 		Map<Long, Integer> edges = new HashMap<>();

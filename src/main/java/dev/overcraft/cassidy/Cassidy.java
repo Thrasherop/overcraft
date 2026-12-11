@@ -773,7 +773,7 @@ public final class Cassidy implements HeroKit {
 
 	/** Where Deadeye aims on a target (hp 0001, read as its chest: ours). */
 	private static Vec3 aim(LivingEntity e) {
-		return e.position().add(0, e.getBbHeight() * 0.6, 0);
+		return dev.overcraft.hero.HeroBoxes.up(e, 0.6);
 	}
 
 	private static void sendLocks(ServerPlayer player, CassidyState c) {
