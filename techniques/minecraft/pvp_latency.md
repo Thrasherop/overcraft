@@ -91,6 +91,12 @@ spread bullets' lines and the projectiles themselves stay the server's.
   shot of either till then, and trusts that for a round trip, then the server's mode again. The hammer's swings (held, and Quick
   Melee with it out) are shown like Brigitte's flail. `run/torb.sh` at 100 ms: 7 shown, 7 answered in four runs of five; the fifth
   showed one rivet at the release that the server didn't fire (the edge every held gun has).
+- **Over 20 shots a second (0.3.169, #211):** Kitsune Rush takes Sombra to 30 and Sojourn to 24; the client shows a second shot in a
+  tick when its pace is under a tick (`ClientShots.tick`). Known limit, left: at 100 ms such a gun shows about 3 shots past the end of
+  its clip that the server refuses (Sombra 63 shown for 60 rounds, Sojourn 3 of 50), 0 to 2 without Rush. Likely cause: a copy of a
+  server shot the client didn't show (after a reload, before the sync says it's over) is taken as the answer to a pending shown one,
+  so the client's rounds left (synced rounds minus unanswered shown) runs high. A fix needs copies told apart per shot. Roster at
+  100 ms, held 3 s, with and without Rush: `run/rushall.sh [rush]`.
 
 **Two real clients (2026-12-11, 0.3.158):** client 2 (`runClient2`, "Viewer") joined client 1's LAN world (`/publish false 25565`; 26.3's
 syntax is `[allowCommands] [port]`), opposite teams (`/overcraft team join red|blue`: by default two players are allies). The target
