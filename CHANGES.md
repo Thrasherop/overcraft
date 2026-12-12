@@ -6,6 +6,12 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.165
+
+- **D.Va: G no longer heals her** (#207): what she has lost carries across G both ways, so pressing G twice no longer refills a hurt mech, and a pilot hurt in Minecraft mode comes back hurt.
+- **Spears push heroes again** (#209): a spear's stab knocks a hero back in hero mode, as it does in Minecraft mode.
+- **Kill feed** (#210): a player's death shows only where Minecraft's chat would tell it (the show_death_messages rule, team death-message visibility), and players with no hero picked see the feed too.
+
 ## 2026-12-12: 0.3.164
 
 - **Lifeweaver's Quick Melee shows as you press** (#194), unless he has Sow the Seed (then a press may throw the seed, which stays the server's).
