@@ -298,7 +298,16 @@ public final class ClientShots {
 			first = true;
 			return;
 		}
-		fire(held, false);
+		// as many as its pace allows this tick: over 20 a second (Sombra's and Tracer's guns in Kitsune Rush, 30) some ticks show two,
+		// as the server fires them (Sombra.tick, Tracer.pistols)
+		for (int i = 0; i < 3; i++) {
+			int before = shown;
+			fire(held, false);
+			if (shown == before || lastGap >= TICK_NANOS) {
+				// (a pace of a tick or more shows one a tick, as before: a late tick isn't caught up with a second)
+				break;
+			}
+		}
 	}
 
 	private static void fire(int held, boolean press) {

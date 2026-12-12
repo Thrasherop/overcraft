@@ -103,7 +103,7 @@ public final class Ana implements HeroKit {
 			return;
 		}
 		if (s.scope == was) {
-			s.weaponRecovery = Math.max(0, s.weaponRecovery - attack);
+			s.weaponRecovery = Combat.recover(s.weaponRecovery, attack);
 		}
 		// the clip empty: its reload starts by itself once the shot's recovery is over (0B94 #4 / #10)
 		if (s.primaryAmmo == 0 && s.primaryReload < 0 && s.weaponRecovery <= 0) {

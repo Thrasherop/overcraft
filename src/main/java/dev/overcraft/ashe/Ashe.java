@@ -140,11 +140,11 @@ public final class Ashe implements HeroKit {
 
 	private static void weapon(ServerPlayer player, HeroState s, AsheState a, boolean able, long now) {
 		double attack = Combat.attackRate(player);
-		a.hipWait = Math.max(0, a.hipWait - attack);
+		a.hipWait = Combat.recover(a.hipWait, attack);
 		boolean moving = a.scope > 0 && a.scope < 1;
 		if (!moving) {
 			// the scoped shot's timer waits while the scope moves (D #729 / #802)
-			a.adsWait = Math.max(0, a.adsWait - attack);
+			a.adsWait = Combat.recover(a.adsWait, attack);
 		}
 		// the spread recovers only once 1.5 s have passed since the last hip shot (D #676 then #677; critique 2026-11-17: without the
 		// wait it was back to 0 before every next shot, so sustained hip fire never spread)
@@ -180,7 +180,7 @@ public final class Ashe implements HeroKit {
 		}
 		if (a.scope >= 1 && a.adsWait <= 0) {
 			s.primaryAmmo--;
-			a.adsWait = Ow.ticks(ADS_INTERVAL);
+			a.adsWait += Ow.ticks(ADS_INTERVAL);
 			a.hipWait = Ow.ticks(HIP_INTERVAL);
 			AsheSounds.split(player, "viper.fire_ads", player.getEyePosition(), 200);
 			// a layer (her add_ads_fire 5F77, the Viper's lever 5F78 / 5E8E: WeaponClips by "ads_fire"), not a clip that cuts the action playing
@@ -193,7 +193,7 @@ public final class Ashe implements HeroKit {
 			}
 		} else if (a.scope <= 0 && a.hipWait <= 0) {
 			s.primaryAmmo--;
-			a.hipWait = Ow.ticks(HIP_INTERVAL);
+			a.hipWait += Ow.ticks(HIP_INTERVAL);
 			Vec3 dir = dev.overcraft.sombra.Sombra.cone(player.getViewVector(1.0f), HIP_SPREAD * a.spread, player.getRandom());
 			a.spread = Math.min(1, a.spread + HIP_SPREAD_PER_SHOT);
 			a.spreadWait = Ow.ticks(HIP_SPREAD_WAIT);

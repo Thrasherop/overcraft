@@ -107,7 +107,7 @@ public final class Pharah implements HeroKit {
 		s.ability1Cooldown = Math.max(0, s.ability1Cooldown - rate);
 		s.ability2Cooldown = Math.max(0, s.ability2Cooldown - rate);
 		s.ability3Cooldown = Math.max(0, s.ability3Cooldown - rate);
-		s.pharahRecovery = Math.max(0, s.pharahRecovery - Combat.attackRate(player));
+		s.pharahRecovery = Combat.recover(s.pharahRecovery, Combat.attackRate(player));
 		boolean able = controls && player.isAlive() && !Sleep.asleep(player);
 		if (!able && s.pharahHovering) {
 			// asleep, stunned, G, dead: the hover is over here, not when her client next sends its input (it sends only a change,
@@ -299,7 +299,7 @@ public final class Pharah implements HeroKit {
 			return;
 		}
 		s.primaryAmmo--;
-		s.pharahRecovery = Ow.ticks(s.primaryAmmo <= 0 ? RECOVERY_LAST : RECOVERY);
+		s.pharahRecovery += Ow.ticks(s.primaryAmmo <= 0 ? RECOVERY_LAST : RECOVERY);
 		Vec3 aim = aimPoint(player, 200);
 		Vec3 from = muzzle(player, MUZZLE_RIGHT, MUZZLE_UP, MUZZLE_AHEAD);
 		shoot(player, Kind.ROCKET, from, aim.subtract(from), ROCKET_SPEED);

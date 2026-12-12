@@ -59,7 +59,7 @@ public final class Juno implements HeroKit {
 		s.ability3Cooldown = Math.max(0, s.ability3Cooldown - rate);
 		double attack = Combat.attackRate(player);
 		reload(s, attack);
-		s.weaponRecovery = Math.max(0, s.weaponRecovery - attack);
+		s.weaponRecovery = Combat.recover(s.weaponRecovery, attack);
 		if (s.junoGlide >= 0 && (++s.junoGlide >= Ow.ticks(GLIDE_TIME) || !controls || !player.isAlive())) {
 			endGlide(player, s);
 		}

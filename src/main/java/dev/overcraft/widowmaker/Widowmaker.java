@@ -178,8 +178,8 @@ public final class Widowmaker implements HeroKit {
 
 	private static void weapon(ServerPlayer player, HeroState s, WidowmakerState w, boolean able, boolean jumped, long now) {
 		double attack = Combat.attackRate(player);
-		w.hipWait = Math.max(0, w.hipWait - attack);
-		w.recovery = Math.max(0, w.recovery - attack);
+		w.hipWait = Combat.recover(w.hipWait, attack);
+		w.recovery = Combat.recover(w.recovery, attack);
 		if (w.spreadWait > 0) {
 			w.spreadWait--;
 		} else {
@@ -240,7 +240,7 @@ public final class Widowmaker implements HeroKit {
 			}
 		} else if (w.scope <= 0 && s.primaryHeld && w.hipWait <= 0) {
 			s.primaryAmmo--;
-			w.hipWait = 20.0 / HIP_RATE;
+			w.hipWait += 20.0 / HIP_RATE;
 			Vec3 dir = dev.overcraft.sombra.Sombra.cone(player.getViewVector(1.0f), hipSpread(w.spreadShots), player.getRandom());
 			w.spreadShots = Math.min(HIP_SPREAD_SHOTS, w.spreadShots + 1);
 			w.spreadWait = Ow.ticks(HIP_SPREAD_WAIT);
@@ -264,7 +264,7 @@ public final class Widowmaker implements HeroKit {
 		shot(player, s, player.getViewVector(1.0f), scopedDamage(w.charge), SCOPED_FALLOFF_START, SCOPED_FALLOFF_END, SCOPED_FALLOFF_MIN,
 			SCOPED_CRIT, SCOPED_RADIUS, true, pierce, variant);
 		w.charge = CHARGE_MIN;
-		w.recovery = Ow.ticks(SCOPED_RECOVERY);
+		w.recovery += Ow.ticks(SCOPED_RECOVERY);
 	}
 
 	private static void startReload(ServerPlayer player, HeroState s, WidowmakerState w) {

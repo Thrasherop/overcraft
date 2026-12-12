@@ -735,6 +735,17 @@ public final class Combat {
 		return rate;
 	}
 
+	/**
+	 * A weapon's wait between shots, counted down a tick at its attack rate. Below 0 only on the tick it runs out, by what the tick
+	 * overshot: the shot that fires then adds its whole interval to it ({@code wait += interval}), so a rate the ticks don't divide
+	 * keeps its fraction. Clamped at 0, Kitsune Rush's +50 % gave Widowmaker's 2-tick hip fire nothing (1.5 a tick ran out on the
+	 * 2nd tick, as at 1) and Sombra's 1-tick SMG nothing either (measured: 10 and 20 a second, Rush or not). Kiriko's, Lúcio's and
+	 * Mercy's guns count this way already.
+	 */
+	public static double recover(double wait, double rate) {
+		return wait > 0 ? wait - rate : 0;
+	}
+
 	/** Rate a hero's cooldowns tick at (Kitsune Rush: +100% cooldown recharge). */
 	public static double cooldownRate(LivingEntity hero) {
 		return isRushed(hero) ? 1 + dev.overcraft.kiriko.KirikoStats.RUSH_COOLDOWN_RATE : 1;

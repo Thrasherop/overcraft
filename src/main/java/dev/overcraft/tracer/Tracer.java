@@ -505,7 +505,7 @@ public final class Tracer implements HeroKit {
 	// ---- Pulse Pistols (0016) ----
 
 	private static void pistols(ServerPlayer player, HeroState s, boolean able, long now) {
-		s.weaponRecovery = Math.max(0, s.weaponRecovery - Combat.attackRate(player));
+		s.weaponRecovery = Combat.recover(s.weaponRecovery, Combat.attackRate(player));
 		if (s.primaryReload >= 0) {
 			s.primaryReload += Combat.attackRate(player);
 			if (s.primaryReload >= Ow.ticks(RELOAD_AMMO_AT) && s.primaryAmmo < AMMO) {
@@ -539,16 +539,19 @@ public final class Tracer implements HeroKit {
 		if (!wants || s.primaryAmmo < AMMO_PER_SHOT || s.weaponRecovery > 0 || !s.tracerFiring && now < s.tracerFireLockUntil) {
 			return;
 		}
-		boolean first = !s.tracerFiring;
-		s.tracerFiring = true;
-		s.primaryAmmo -= AMMO_PER_SHOT;
-		s.weaponRecovery += 20 / RATE;
-		s.tracerLastShot = now;
-		TracerSounds.split(player, first ? "pistol.fire_first" : "pistol.fire", player.getEyePosition(), 200);
-		TracerSounds.at(player.level(), "pistol.bullet_3p", player.getEyePosition(), 60, player);
-		Combat.animate(player, "fire");
-		volley(player, s, SPREAD_MAX * s.tracerBloom);
-		s.tracerBloom = Math.min(1, s.tracerBloom + 1 / SPREAD_SHOTS);
+		// as many shots as the rate allows this tick: one a tick at her 20 a second, three every two ticks in Kitsune Rush (as Sombra's)
+		do {
+			boolean first = !s.tracerFiring;
+			s.tracerFiring = true;
+			s.primaryAmmo -= AMMO_PER_SHOT;
+			s.weaponRecovery += 20 / RATE;
+			s.tracerLastShot = now;
+			TracerSounds.split(player, first ? "pistol.fire_first" : "pistol.fire", player.getEyePosition(), 200);
+			TracerSounds.at(player.level(), "pistol.bullet_3p", player.getEyePosition(), 60, player);
+			Combat.animate(player, "fire");
+			volley(player, s, SPREAD_MAX * s.tracerBloom);
+			s.tracerBloom = Math.min(1, s.tracerBloom + 1 / SPREAD_SHOTS);
+		} while (s.weaponRecovery <= 0 && s.primaryAmmo >= AMMO_PER_SHOT);
 	}
 
 	private static void startReload(ServerPlayer player, HeroState s) {

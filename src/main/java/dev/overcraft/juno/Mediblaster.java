@@ -66,7 +66,7 @@ final class Mediblaster {
 		}
 		if (s.junoVolley == 0 || s.primaryAmmo == 0) {
 			s.junoVolley = 0;
-			s.weaponRecovery = Ow.ticks(VOLLEY_RECOVERY);
+			s.weaponRecovery += Ow.ticks(VOLLEY_RECOVERY);
 			// the volley ends: 5C2D stops, B3DC's Stop event and its ring-out (H)
 			JunoSounds.split(player, "mediblaster.volley_end", player.getEyePosition(), 150);
 		}

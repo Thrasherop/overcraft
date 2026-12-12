@@ -147,7 +147,7 @@ public final class Torbjorn implements HeroKit {
 	private static void weapon(ServerPlayer player, HeroState s, TorbjornState t, boolean able, long now) {
 		// his attack rate: +43 % in Overload, on the shots and the reload alike (D #96 v21541, 38D0 #10: 2.0 -> 1.4 s)
 		double rate = Combat.attackRate(player);
-		s.weaponRecovery = Math.max(0, s.weaponRecovery - rate);
+		s.weaponRecovery = Combat.recover(s.weaponRecovery, rate);
 		if (s.primaryReload >= 0) {
 			s.primaryReload += rate;
 			double length = reloadTicks(t.reloadFast);

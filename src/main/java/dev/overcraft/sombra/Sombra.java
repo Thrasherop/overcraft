@@ -61,7 +61,7 @@ public final class Sombra implements HeroKit {
 	public void tick(ServerPlayer player, HeroState s, boolean controls) {
 		double attack = Combat.attackRate(player);
 		reload(s, attack);
-		s.weaponRecovery = Math.max(0, s.weaponRecovery - attack);
+		s.weaponRecovery = Combat.recover(s.weaponRecovery, attack);
 		recharge(player, s);
 		double cooldown = Combat.cooldownRate(player);
 		s.ability1Cooldown = Math.max(0, s.ability1Cooldown - cooldown);

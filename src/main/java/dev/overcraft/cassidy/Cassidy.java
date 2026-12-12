@@ -140,7 +140,7 @@ public final class Cassidy implements HeroKit {
 	// ---- Peacekeeper and Fan the Hammer (01D2) ----
 
 	private static void weapon(ServerPlayer player, HeroState s, CassidyState c, boolean able, long now) {
-		s.weaponRecovery = Math.max(0, s.weaponRecovery - Combat.attackRate(player));
+		s.weaponRecovery = Combat.recover(s.weaponRecovery, Combat.attackRate(player));
 		if (s.primaryReload >= 0) {
 			s.primaryReload += Combat.attackRate(player);
 			if (s.primaryReload >= Ow.ticks(RELOAD_AMMO_AT) && s.primaryAmmo < AMMO) {
@@ -193,7 +193,7 @@ public final class Cassidy implements HeroKit {
 		if (s.primaryHeld && now >= c.primaryLockUntil) {
 			boolean silver = c.silverAim;
 			s.primaryAmmo--;
-			s.weaponRecovery = Ow.ticks(PEACEKEEPER_INTERVAL);
+			s.weaponRecovery += Ow.ticks(PEACEKEEPER_INTERVAL);
 			CassidySounds.split(player, "peacekeeper.fire", player.getEyePosition(), 200);
 			CassidySounds.at(player.level(), "peacekeeper.bullet_3p", player.getEyePosition(), 60, player);
 			Combat.animate(player, "fire");

@@ -42,7 +42,7 @@ public final class LightGun {
 	/** Each tick in hero mode (Dva.tick); {@code can}: she's the pilot with her controls. */
 	static void tick(ServerPlayer player, HeroState s, boolean can) {
 		double attack = Combat.attackRate(player);
-		s.dvaGunRecovery = Math.max(0, s.dvaGunRecovery - attack);
+		s.dvaGunRecovery = Combat.recover(s.dvaGunRecovery, attack);
 		if (!can) {
 			return;
 		}
