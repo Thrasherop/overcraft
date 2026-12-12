@@ -12,7 +12,7 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## 2026-12-12: 0.3.169
 
-- **Kitsune Rush speeds up every gun**: Widowmaker's hip fire, Sombra's and Tracer's guns got nothing from Kiriko's ult, and Cassidy, Ashe, Pharah, Juno, Ana, Torbjörn and D.Va's pilot gun less than its +50 %; now all fire half again as fast in it.
+- **Kitsune Rush speeds up every gun** (#211): Widowmaker's hip fire, Sombra's and Tracer's guns got nothing from Kiriko's ult, and Cassidy, Ashe, Pharah, Juno, Ana, Torbjörn and D.Va's pilot gun less than its +50 %; now all fire half again as fast in it.
 
 ## 2026-12-12: 0.3.168
 
