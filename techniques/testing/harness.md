@@ -105,6 +105,13 @@
 - **A `tap` can fall between client ticks** (2026-10-29): jump read as held at tick time never saw a tap, so neither
   the jump nor Lifeweaver's dash happened. Hold keys the game reads as held for a tick or two (`key jump down`,
   `sleep 0.1`, `key jump up`).
+- **A wrong command fails quietly behind `>/dev/null`** (2026-12-12): `key melee tap` has no such key (it's `quick_melee`;
+  the names are `HeroControls.Action` ids), and a whole comparison of Juno's volleys with and without a melee showed "no
+  difference" because no melee ever happened. `dev.py` now prints error replies on stderr as well; still, before trusting a
+  "no difference", log the thing that should have happened (a temporary `System.out.println` in the server code reaches
+  `run/client.log`) and see it there. A target's health is a poor witness: a zombie at noon burns.
+- **Two presses in two `dev.py` calls are 0.2 s or more apart** (Python's start-up): a melee meant 0.1 s into a 0.35 s volley
+  landed after it. Put the presses that must be close together in one call.
 - **Real time passes between your batches:** reading screenshots between two `dev.py` calls takes tens of seconds.
   A 12 s cooldown "dropping to 0 in seconds" and a platform "vanishing" were only that time passing (its 12 s raised
   time ran out). Log a timeline inside one call (a loop of `state` reads) before calling something a bug.
