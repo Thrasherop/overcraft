@@ -97,6 +97,12 @@ spread bullets' lines and the projectiles themselves stay the server's.
   server shot the client didn't show (after a reload, before the sync says it's over) is taken as the answer to a pending shown one,
   so the client's rounds left (synced rounds minus unanswered shown) runs high. A fix needs copies told apart per shot. Roster at
   100 ms, held 3 s, with and without Rush: `run/rushall.sh [rush]`.
+- **A weapon swap is a new pace, and test at no lag too (0.3.172):** an unshown copy makes the client wait `lastGap`, the last
+  shot's gap. Torbjörn's swap from hammer to gun kept the hammer's 0.6 s there against the gun's 0.51, so at 0 ms every rivet came
+  before the client's and stayed unshown (1 shown, 5 unshown in 2.5 s, every run); at 100 ms it never showed, the client being
+  ahead by the lag. A swap sets the new weapon's `lastGap` and its own `nextAt`, and ends a tick short (the server counts from the
+  tick it takes the press). Melee and swap keys follow the server's order (`HeroManager.act`: melee, then the swap), and a melee
+  the server takes during a swap is shown during it. `run/torbswap.sh <case> <runs>` at 0, 100 and 200 ms; `OWN=trace` traces it.
 
 **Two real clients (2026-12-11, 0.3.158):** client 2 (`runClient2`, "Viewer") joined client 1's LAN world (`/publish false 25565`; 26.3's
 syntax is `[allowCommands] [port]`), opposite teams (`/overcraft team join red|blue`: by default two players are allies). The target
