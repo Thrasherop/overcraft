@@ -77,6 +77,13 @@ spread bullets' lines and the projectiles themselves stay the server's.
     release (before: still on); heal, boost, heal: the same 10 beam sounds with it on or off, 4 shown 4 answered. At an
     enemy or nobody: nothing shown. Moira: spray and beam starts answered 130-170 ms behind; sounds identical on or off.
 - Sojourn's Charged Shot had its own already (`ClientSojourn`). Every hero's main weapon is now covered.
+- **Quick Melee (0.3.159):** `ClientShots.melee`, at the tick that sends the press. The server picks one of three clips at random
+  (`QuickMelee.CLIPS`) and a hit's or a swing's sound: the client picks its own clip with all three as alternatives (whichever comes
+  is swallowed), and the sound by the server's own test run on what it draws (`meleeHits`; the server tests what it drew too, `Shown`).
+  First tried with the swing's sound always: a hit then sounded swing and hit (2 + 2 against 2). Left to the server: Brigitte's flail,
+  Torbjorn (his hammer), Lifeweaver (his seed), Cassidy in Deadeye, Moira in Fade. At 100 ms each way, every hero, two presses in the
+  air: 2 shown 2 answered 0 refused, one swing sound each; on a zombie 2 hits on or off; the fist out 80 ms after the press (before:
+  the gun at rest, qm.jpg).
 
 **Two real clients (2026-12-11, 0.3.158):** client 2 (`runClient2`, "Viewer") joined client 1's LAN world (`/publish false 25565`; 26.3's
 syntax is `[allowCommands] [port]`), opposite teams (`/overcraft team join red|blue`: by default two players are allies). The target
