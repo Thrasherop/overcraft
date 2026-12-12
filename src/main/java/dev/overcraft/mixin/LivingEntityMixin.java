@@ -197,11 +197,21 @@ public abstract class LivingEntityMixin {
 		return false;
 	}
 
-	/** Nor Minecraft's impact (#93): a hit player would be sent their stale motion, a jolt (minecraft_26.md, #82). */
+	/**
+	 * Nor Minecraft's impact (#93): a hit player would be sent their stale motion, a jolt (minecraft_26.md, #82). Nor, in
+	 * hero mode, from a hurt that pushes no one (fire, lava, a fall, magic: Minecraft's no_knockback tag): the server's
+	 * copy of a flying hero's motion is the fall it never stopped, so each second of burning threw a hovering Jetpack Cat
+	 * to the ground (#209: from 7 m up to the floor at the first burn). Not a blast's: its throw is measured with that
+	 * copy (ServerExplosionMixin.groundShare, #199).
+	 */
 	@com.llamalad7.mixinextras.injector.v2.WrapWithCondition(method = "hurtServer", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/world/entity/LivingEntity;markHurt()V"))
 	private boolean overcraft$heroHitImpact(LivingEntity self,
 											@com.llamalad7.mixinextras.sugar.Local(argsOnly = true) net.minecraft.world.damagesource.DamageSource source) {
+		if (self instanceof net.minecraft.server.level.ServerPlayer player && dev.overcraft.hero.HeroManager.controls(player)
+			&& source.is(net.minecraft.tags.DamageTypeTags.NO_KNOCKBACK) && !source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
+			return false;
+		}
 		return !dev.overcraft.hero.Combat.heroHit(self, source);
 	}
 
