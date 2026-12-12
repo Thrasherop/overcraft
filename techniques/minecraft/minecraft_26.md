@@ -300,3 +300,7 @@ A key held across the switch is let go at it, since its release would reach the 
   pace is under a tick). Measure it from the ammo, not the client: `run/rate.sh <hero> <seconds> rush|none <runs>`; the dev command
   `rush <seconds>` puts Rush on the player with no Kiriko; her real ult from a second client gave the same
   ([two_client_rush_2026-12-12](../testing/runs/two_client_rush_2026-12-12/run.md)). Related: [pvp_latency](pvp_latency.md), [kiriko](../heroes/kiriko.md).
+  Add only where the wait is known spent (`<= 0` that same tick): Juno's volley ends ticks after it started, and adding its 0.45 s
+  there stacked it on a quick melee's 0.53 s wait from mid-volley, putting the next volley off 0.3 s (0.3.171). There take the larger
+  of the two: `max(wait, min(wait, 0) + interval)`. And a wait counted only on some ticks (Ana's and Ashe's while the scope moves)
+  can hold a carried negative across the pause: under a tick, Rush only, left as it is.
