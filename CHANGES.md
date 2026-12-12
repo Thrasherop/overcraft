@@ -6,6 +6,14 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.162
+
+- **D.Va keeps her whole health in Minecraft mode** (#207): 675 (27 hearts), like every hero keeps their own. It was her pilot's 175 (7 hearts), less than a 200-health hero, so a swap to D.Va looked like health that never came back.
+- **Burning no longer drags a flying Jetpack Cat to the ground** (#209). Fire, lava and other hurts that push no one no longer send a hero the server's stale copy of their motion.
+- **The kill feed shows every kill to every player** (#210), as Overwatch's does for the whole match (it was only within 64 blocks), and it shows in Minecraft mode too.
+- **Creepers flee Jetpack Cat** as they flee cats (#206): a player playing her in hero mode, and the enemy Jetpack Cat.
+- **Statistics for time as each hero** (#208): Esc, Minecraft Menu, Statistics, General: "Time as <hero>", "Time in Hero Mode as <hero>" and "Time in Hero Mode".
+
 ## 2026-12-11: 0.3.161
 
 - **Overcraft now runs on Minecraft 26.4** (#199), with Fabric API 0.169.3+26.4 (same Fabric Loader and Fabric Language Kotlin). It's 0.3.160 otherwise. A 26.4 build doesn't load on 26.3, so the server and every player move to 26.4 together. Copy your worlds first: Minecraft gives no backup prompt when a 26.3 world opens on 26.4.
