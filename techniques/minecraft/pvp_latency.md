@@ -78,7 +78,15 @@ spread bullets' lines and the projectiles themselves stay the server's.
     enemy or nobody: nothing shown. Moira: spray and beam starts answered 130-170 ms behind; sounds identical on or off.
 - Sojourn's Charged Shot had its own already (`ClientSojourn`). Every hero's main weapon is now covered.
 
-Not tried: two people over a real network. The added lag holds back only the shooter's own messages, not everyone's places on the way in
+**Two real clients (2026-12-11, 0.3.158):** client 2 (`runClient2`, "Viewer") joined client 1's LAN world (`/publish false 25565`; 26.3's
+syntax is `[allowCommands] [port]`), opposite teams (`/overcraft team join red|blue`: by default two players are allies). The target
+strafed with its own movement keys, 0.3-0.7 s each way (`run/strafe2.sh`), the shooter's aim held on its drawn middle (`pvp walk Viewer
+stand 0` names it for `pvp aim on`), 50 ms added on both clients' uplinks. Ashe aimed down sights, 12 s: 19 of 19 hit, standing or
+strafing, 50 ms or none; tested against the server's present it would have been about 24 %. The drawn target was 95 ms behind the
+server (a bot: 55): a real player's moves land on the server between ticks. Widowmaker's hip-fire hit about half, standing still
+included (31 of 90 standing, 41-50 strafing): that's her 3-degree spread at 15 m, not timing.
+
+Not tried: two machines over a real network. The added lag holds back only the shooter's own messages, not everyone's places on the way in
 (a ping there adds to the gap the shooter's view covers, up to 6 m).
 
 ## What's wrong
