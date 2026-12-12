@@ -186,7 +186,7 @@ public final class Junkrat implements HeroKit {
 	}
 
 	private static void weapon(ServerPlayer player, HeroState s, JunkratState j, boolean able, long now) {
-		s.weaponRecovery = Math.max(0, s.weaponRecovery - fireRate(player, j, now));
+		s.weaponRecovery = Combat.recover(s.weaponRecovery, fireRate(player, j, now));
 		if (s.primaryReload >= 0) {
 			s.primaryReload += Combat.attackRate(player);
 			// the frags back at 0.867 s, whatever Specialist does to the animation (D #87: that wait has no speed scalar, M)
