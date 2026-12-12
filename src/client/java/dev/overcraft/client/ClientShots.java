@@ -757,12 +757,15 @@ public final class ClientShots {
 				// judged by what it will be then, less a tick to be sure
 				double rate = rushRate(s), wait = dev.overcraft.illari.IllariStats.RECOVERY / rate;
 				long now = System.nanoTime(), trip = lastTrip > 0 ? Math.min(roundTrip, lastTrip) : roundTrip;
+				// a press is judged less a tick, to be sure of its 0.4 (Illari.fires); held, it fires the tick it's full, so a tick ahead:
+				// a tick behind, at no lag each held shot came the tick after the server's copy, unshown (1 shown of 4 in 3 s, 2026-12-12)
+				long lead = press ? -TICK_NANOS : TICK_NANOS;
 				if (charge > 0 && charge < 1) {
-					charge = (float) Math.min(1, charge + rate * Math.max(0, trip - TICK_NANOS) / 1e9 / dev.overcraft.illari.IllariStats.CHARGE_TIME);
+					charge = (float) Math.min(1, charge + rate * Math.max(0, trip + lead) / 1e9 / dev.overcraft.illari.IllariStats.CHARGE_TIME);
 				} else if (charge <= 0 && illariShotSeen != 0 && now - illariShotSeen < (long) (wait * 1e9) + 2 * TICK_NANOS) {
 					// 0 as it's still in its 0.25 s wait after the last shot: from that shot's copy here to the server judging this press is a round
 					// trip more than it's been here (Illari.rifle: the wait, then 0 to full in 0.575 s, both hurried by the attack rate)
-					double since = (now - illariShotSeen + trip - TICK_NANOS) / 1e9;
+					double since = (now - illariShotSeen + trip + lead) / 1e9;
 					charge = (float) Math.max(0, Math.min(1, (rate * since - dev.overcraft.illari.IllariStats.RECOVERY) / dev.overcraft.illari.IllariStats.CHARGE_TIME));
 				}
 				if (!left || right || !loaded || waiting > 0 || s.ultActive() || (mode & (dev.overcraft.illari.Illari.MODE_BEAM | dev.overcraft.illari.Illari.MODE_FLIGHT)) != 0

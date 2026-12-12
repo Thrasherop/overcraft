@@ -6,6 +6,11 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.175
+
+- **Illari's rifle held shows each shot at no lag (#194):** 1 of 4 shown in 3 s before, 4 of 4 now; 100 and 200 ms as before, taps
+  unchanged.
+
 ## 2026-12-12: 0.3.174
 
 - **Torbjörn: Molten Core then a melee** shows the Quick Melee the server does. With the hammer out, a melee pressed within a round
