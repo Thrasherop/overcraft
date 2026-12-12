@@ -25,6 +25,7 @@
 		"ProjectileInvoker",
 		"MeleeHitMixin",
 		"PlayerMeleeMixin",
+		"CreeperMixin",
 		"MobMixin",
 		"EnemySpawnSwapMixin",
 		"ConversionTypeMixin",

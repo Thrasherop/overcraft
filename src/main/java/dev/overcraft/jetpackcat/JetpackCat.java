@@ -91,6 +91,18 @@ public final class JetpackCat implements HeroKit {
 	 * game mode as soon as she isn't flying as Jetpack Cat. Out of play (dead, Minecraft mode, another hero), what she
 	 * was doing ends too: her tick doesn't run then (Lifeline's tow and its speed outlived her death: found playing).
 	 */
+	/**
+	 * Whether a creeper flees this one as it flees a cat (#206, CreeperMixin): a living player playing her in hero mode, or
+	 * the enemy Jetpack Cat.
+	 */
+	public static boolean scaresCreepers(net.minecraft.world.entity.LivingEntity entity) {
+		if (entity instanceof dev.overcraft.entity.enemy.EnemyJetpackCat) {
+			return true;
+		}
+		return entity instanceof net.minecraft.world.entity.player.Player player && player.isAlive()
+			&& HeroManager.hero(player) == Hero.JETPACK_CAT && HeroManager.heroMode(player);
+	}
+
 	public static void keepFlight(ServerPlayer player, @Nullable HeroState s, boolean controls) {
 		boolean cat = s != null && s.hero == Hero.JETPACK_CAT && controls && player.isAlive();
 		// Mercy flies in Valkyrie: the same permission (her own kit ends what she does out of play)
