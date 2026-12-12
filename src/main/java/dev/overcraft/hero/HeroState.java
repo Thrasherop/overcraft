@@ -167,7 +167,9 @@ public final class HeroState {
 	/** Sombra: her pistol burst under way (its tail when it ends); stealth on last tick (its end sounds). */
 	public boolean sombraFiring, sombraStealthed;
 	/** Brigitte: her flail's swing (ticks into it, -1 none), which side it's on (0 forehand, 1 backhand), whom it hit. */
-	public int flailSwing = -1, flailCombo;
+	/** Brigitte's swing: its ticks so far, counted at her attack rate (Kitsune Rush hurries it), or -1. */
+	public double flailSwing = -1;
+	public int flailCombo;
 	/** The swing running is her quick melee (V), not the primary fire: the kill feed's fist (kill_feed.md). */
 	public boolean flailMelee;
 	public final java.util.Set<Integer> flailHit = new java.util.HashSet<>();

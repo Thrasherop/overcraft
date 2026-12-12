@@ -678,11 +678,15 @@ public final class Brigitte implements HeroKit {
 		if (s.flailSwing < 0) {
 			return;
 		}
-		int t = s.flailSwing++;
+		// at her attack rate: Kitsune Rush's +50 % attack speed swings it faster too (wiki, Kiriko: "the rate of fire increase means Genji
+		// gets more swings" in Dragonblade; Torbjorn's hammer counts the same way)
+		double t = s.flailSwing, next = t + Combat.attackRate(player);
+		s.flailSwing = next;
 		int from = Ow.ticks(FLAIL_WINDUP), to = Ow.ticks(FLAIL_WINDUP + FLAIL_SWEEP);
-		if (t >= from && t <= to && player.isAlive()) {
-			// the arc covered so far: -17.5 + 35 t^2 over the sweep (eased), the backhand the other way (1248 #715 / #717)
-			double done = (double) (t - from) / Math.max(1, to - from);
+		if (t <= to && next > from && player.isAlive()) {
+			// the arc covered so far: -17.5 + 35 t^2 over the sweep (eased), the backhand the other way (1248 #715 / #717); the last tick of
+			// it covers the whole arc even when a faster tick steps past its end (at the rate of 1, t from..to as before)
+			double done = next > to ? 1 : Math.clamp((t - from) / Math.max(1, to - from), 0, 1);
 			double edge = -FLAIL_ARC / 2 + FLAIL_ARC * done * done;
 			sweep(player, s, s.flailCombo % 2 == 0 ? -FLAIL_ARC / 2 : -edge, s.flailCombo % 2 == 0 ? edge : FLAIL_ARC / 2);
 		}

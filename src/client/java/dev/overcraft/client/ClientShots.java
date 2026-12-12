@@ -372,8 +372,8 @@ public final class ClientShots {
 		flailBack = !flailBack;
 		Vec3 at = me.position(), aim = me.getViewVector(1);
 		Vec3 flat = new Vec3(aim.x, 0, aim.z).lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : new Vec3(aim.x, 0, aim.z).normalize();
-		// (its swing counts the server's ticks, not the attack rate: Kitsune Rush doesn't hurry it, so fire()'s rush is undone here)
-		return shot(back ? "swing_2" : "swing", 20 * (dev.overcraft.brigitte.BrigitteStats.FLAIL_WINDUP + dev.overcraft.brigitte.BrigitteStats.FLAIL_RECOVERY) * rushRate(s),
+		// (Kitsune Rush hurries it: Brigitte.swing counts at her attack rate, as fire() and melee() pace it)
+		return shot(back ? "swing_2" : "swing", 20 * (dev.overcraft.brigitte.BrigitteStats.FLAIL_WINDUP + dev.overcraft.brigitte.BrigitteStats.FLAIL_RECOVERY),
 			List.of(back ? "brigitte.flail.backhand" : "brigitte.flail.forehand"), List.of(), List.of(effect("brigitte_swing", at, flat, me.getId(), back ? 1 : 0)),
 			"clip:swing", "clip:swing_2", "sound:brigitte.flail.forehand", "sound:brigitte.flail.backhand");
 	}
