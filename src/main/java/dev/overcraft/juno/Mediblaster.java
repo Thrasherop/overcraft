@@ -66,7 +66,9 @@ final class Mediblaster {
 		}
 		if (s.junoVolley == 0 || s.primaryAmmo == 0) {
 			s.junoVolley = 0;
-			s.weaponRecovery += Ow.ticks(VOLLEY_RECOVERY);
+			// the recovery from here, or a longer wait already on it; not added to one: a quick melee in the volley (QuickMelee.use's
+			// 0.55 s) put off her next volley by its own wait as well (the review of 0.3.169; held 1.5 s, 24 rounds against 36)
+			s.weaponRecovery = Math.max(s.weaponRecovery, Math.min(s.weaponRecovery, 0) + Ow.ticks(VOLLEY_RECOVERY));
 			// the volley ends: 5C2D stops, B3DC's Stop event and its ring-out (H)
 			JunoSounds.split(player, "mediblaster.volley_end", player.getEyePosition(), 150);
 		}

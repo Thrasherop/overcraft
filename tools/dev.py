@@ -36,7 +36,12 @@ def main():
             if command.startswith("sleep "):
                 time.sleep(float(command.split()[1]))
                 continue
-            print(command, "->", json.dumps(send(f, sock, command)))
+            reply = send(f, sock, command)
+            print(command, "->", json.dumps(reply))
+            if isinstance(reply, dict) and "error" in reply:
+                # also on stderr: scripts send stdout to /dev/null, and "key melee tap" (no such key: quick_melee) failed
+                # unseen through a whole test of Juno's volleys (2026-12-12)
+                print("dev.py: " + command + " -> " + str(reply["error"]), file=sys.stderr)
             if wait and i < len(args) - 1:
                 time.sleep(wait)
 

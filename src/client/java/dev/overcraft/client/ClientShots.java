@@ -409,10 +409,18 @@ public final class ClientShots {
 	 * sooner than the server's, under both (the review of 0.3.164).
 	 */
 	private static Shot torbHammerSwing(HeroSyncPayload s) {
+		return shot("hammer_swing", 20 * dev.overcraft.torbjorn.TorbjornStats.HAMMER_INTERVAL * torbOverload(s),
+			List.of("torbjorn.hammer.swing"), List.of(), List.of());
+	}
+
+	/**
+	 * What Overload takes off his intervals, on top of the Rush fire() and melee() divide by: the server adds them (Combat.attackRate),
+	 * so rush / (rush + 0.43). His rivets were paced by Rush alone, slower than the server fired them in Overload (the review of 0.3.169).
+	 */
+	private static double torbOverload(HeroSyncPayload s) {
 		double overload = (s.mode() & dev.overcraft.torbjorn.Torbjorn.MODE_OVERLOAD) != 0 ? dev.overcraft.torbjorn.TorbjornStats.OVERLOAD_ATTACK : 0;
 		double rush = rushRate(s);
-		return shot("hammer_swing", 20 * dev.overcraft.torbjorn.TorbjornStats.HAMMER_INTERVAL * rush / (rush + overload),
-			List.of("torbjorn.hammer.swing"), List.of(), List.of());
+		return rush / (rush + overload);
 	}
 
 	/** QuickMelee.CLIPS: the server plays one of them at random. */
@@ -782,11 +790,11 @@ public final class ClientShots {
 				}
 				double r = dev.overcraft.torbjorn.TorbjornStats.MUZZLE_RIGHT, u = dev.overcraft.torbjorn.TorbjornStats.MUZZLE_UP, a = dev.overcraft.torbjorn.TorbjornStats.MUZZLE_AHEAD;
 				if (left && ammo > 0) {
-					return shot("fire", 20 * dev.overcraft.torbjorn.TorbjornStats.RIVET_INTERVAL, List.of("torbjorn.rivet.fire"), List.of(), List.of(muzzle(mc, me, "torb_muzzle", r, u, a)));
+					return shot("fire", 20 * dev.overcraft.torbjorn.TorbjornStats.RIVET_INTERVAL * torbOverload(s), List.of("torbjorn.rivet.fire"), List.of(), List.of(muzzle(mc, me, "torb_muzzle", r, u, a)));
 				}
 				int each = dev.overcraft.torbjorn.TorbjornStats.ALT_AMMO;
 				return !right || s.primaryAmmo() - waiting * each < each ? null
-					: shot("fire", 20 * dev.overcraft.torbjorn.TorbjornStats.ALT_INTERVAL, List.of("torbjorn.rivet.alt_fire"), List.of(), List.of(muzzle(mc, me, "torb_alt_muzzle", r, u, a)));
+					: shot("fire", 20 * dev.overcraft.torbjorn.TorbjornStats.ALT_INTERVAL * torbOverload(s), List.of("torbjorn.rivet.alt_fire"), List.of(), List.of(muzzle(mc, me, "torb_alt_muzzle", r, u, a)));
 			}
 			case JUNO -> {
 				int each = dev.overcraft.juno.JunoStats.VOLLEY;

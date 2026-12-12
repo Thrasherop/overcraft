@@ -6,6 +6,17 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.171
+
+- **Juno: a quick melee in a volley no longer puts off the next one.** Since 0.3.169 the melee's own wait was added to the
+  volley's 0.45 s: the next volley came 21 ticks after the last instead of 15 (0.3 s late). Found by a review of 0.3.169;
+  reproduced with a log of the volley's ends (wait 6 -> 15 after a melee), fixed (6 -> 9, volleys 15 ticks apart).
+- **Torbjörn's rivets in Overload show at his real rate.** His client paced them by Kitsune Rush alone: at 100 ms, 3 s held in
+  Overload showed 5 of the 9 the server fired (4 unshown); now 9 of 9.
+- (From 0.3.169, worth knowing: guns whose interval isn't a whole number of ticks now fire at their stated rate even without
+  Rush: Junkrat 1.43 -> 1.5 a second, Torbjörn's rivets 1.82 -> 1.96, D.Va's pilot gun 6.67 -> 7.)
+- Dev: \`tools/dev.py\` prints an error reply on stderr too, so a script that hides its output still shows a wrong command.
+
 ## 2026-12-12: 0.3.170
 
 - **Brigitte's flail swings faster in Kitsune Rush** (#211), as every other weapon does.
