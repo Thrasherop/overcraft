@@ -17,6 +17,10 @@ also ignored several real clicks while hovering the card; Respawn took the same 
   (15.8, 20.2), the passive regeneration after 5 s unhurt.
 - **Once, after Ready, the select stayed open** with D.Va picked ("Near your bed", Esc: keep hero). Not reproduced: the same
   path with real keys and with dev input closed it each time; G into hero mode with a click left on H opened nothing.
+  Later (0.3.170): that subtitle is only on a select opened after the pick (`onJoin` false: H or the Overwatch menu's
+  "change hero"; the join screen with a hero says "rejoin"), so something opened a second one. Not an H press carried across
+  the switch to hero mode: Minecraft mode drains the hero keys' clicks each tick (`HeroControls.drainAll`), and a fresh world
+  with no hero, the join select closed, H, D.Va, Ready closed it and nothing reopened. Still unexplained.
 - **Deaths:** slain by slimes twice at night in the swamp spawn (once with the select open: it doesn't pause, as designed),
   by zombies as Junkrat (while I stood idle), by a husk as Torbjörn. Respawn: same hero, hero mode, full health.
 - **Junkrat** (the select): two zombies and a skeleton at dusk, left button: all three dead in five volleys, 20 -> 8 health,
