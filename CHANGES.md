@@ -6,6 +6,10 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.167
+
+- **Changing heroes says "bed or spawn"**: a player who never slept in a bed changes heroes at the world spawn, and the select screen and the "go back" message now say so.
+
 ## 2026-12-12: 0.3.166
 
 - **D.Va's ";)" voice line** no longer shows in the voice line list as a line that plays nothing; a pack built from now on gives it a working name ("Winky face").
