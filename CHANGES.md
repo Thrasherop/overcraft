@@ -6,6 +6,10 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.164
+
+- **Lifeweaver's Quick Melee shows as you press** (#194), unless he has Sow the Seed (then a press may throw the seed, which stays the server's).
+
 ## 2026-12-12: 0.3.163
 
 - **Torbjörn's hammer and weapon swaps show as you press** (#194): the swap takes its 0.4 s on your screen at once, the hammer's swings (held or Quick Melee) no longer wait a round trip, and Quick Melee with the rivet gun out shows like everyone's.
