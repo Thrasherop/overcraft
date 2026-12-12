@@ -6,6 +6,10 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-11: 0.3.160
+
+- **Brigitte's quick melee shows as you press it** too (#194): it's a swing of her flail, and a melee tap while holding the flail no longer holds back the swings that follow.
+
 ## 2026-12-11: 0.3.159
 
 - **Quick Melee shows as you press it** (#194): the swing and its sound (a hit's or a miss's, judged by what your screen shows) no longer wait a round trip. Brigitte's flail, Torbjörn's hammer and Lifeweaver's seed are unchanged.

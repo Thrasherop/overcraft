@@ -84,6 +84,9 @@ spread bullets' lines and the projectiles themselves stay the server's.
   Torbjorn (his hammer), Lifeweaver (his seed), Cassidy in Deadeye, Moira in Fade. At 100 ms each way, every hero, two presses in the
   air: 2 shown 2 answered 0 refused, one swing sound each; on a zombie 2 hits on or off; the fist out 80 ms after the press (before:
   the gun at rest, qm.jpg).
+- **Brigitte's melee (0.3.160)** is a swing of her flail (`Brigitte.melee`), shown as one when no swing is under way. Her melee press
+  mustn't hold the gun back for a round trip as others' do: holding the flail with two melee taps, 2 of 5 swings came unshown; 5 of 5
+  after, the same 5 swing sounds as with it off.
 
 **Two real clients (2026-12-11, 0.3.158):** client 2 (`runClient2`, "Viewer") joined client 1's LAN world (`/publish false 25565`; 26.3's
 syntax is `[allowCommands] [port]`), opposite teams (`/overcraft team join red|blue`: by default two players are allies). The target
