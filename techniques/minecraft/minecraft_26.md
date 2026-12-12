@@ -292,3 +292,10 @@ Found testing on a local dedicated server for the first time (`gradlew runServer
 `options.txt` would save the hero's key, and a crash or taking the mod out would keep it. `KeyMappingMixin` answers instead, in the three places Minecraft asks:
 `forAllKeyMappings` (clicks and held keys), `matches(KeyEvent)` / `matchesMouse` (screens) and `matches(Key)` (screenshot, fullscreen, friends).
 A key held across the switch is let go at it, since its release would reach the other set and leave it down for good.
+- **A fire rate the 20 ticks don't divide needs its fraction carried (0.3.169, 2026-12-12):** count a gun's wait down at its attack
+  rate with `Combat.recover(wait, rate)` and add the interval when it fires (`wait += interval`), never clamp the wait at 0 and set it
+  (`wait = interval`): the clamp throws away what the tick overshot. Under Kitsune Rush's +50 % Widowmaker's 2-tick hip fire still fired
+  every 2nd tick (10 a second, Rush or not) and Sombra's SMG 20. Above 20 a second the shot also needs a loop (`while (wait <= 0)`, as
+  `Sombra.tick` and `Tracer.pistols`), and the client's prediction too (`ClientShots.tick` shows a second shot in a tick only when the
+  pace is under a tick). Measure it from the ammo, not the client: `run/rate.sh <hero> <seconds> rush|none <runs>`; the dev command
+  `rush <seconds>` puts Rush on the player with no Kiriko. Related: [pvp_latency](pvp_latency.md).
