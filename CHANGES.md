@@ -6,6 +6,10 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.170
+
+- **Brigitte's flail swings faster in Kitsune Rush** (#211), as every other weapon does.
+
 ## 2026-12-12: 0.3.169
 
 - **Kitsune Rush speeds up every gun**: Widowmaker's hip fire, Sombra's and Tracer's guns got nothing from Kiriko's ult, and Cassidy, Ashe, Pharah, Juno, Ana, Torbjörn and D.Va's pilot gun less than its +50 %; now all fire half again as fast in it.
