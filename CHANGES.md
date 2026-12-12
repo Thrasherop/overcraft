@@ -6,6 +6,10 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.166
+
+- **D.Va's ";)" voice line** no longer shows in the voice line list as a line that plays nothing; a pack built from now on gives it a working name ("Winky face").
+
 ## 2026-12-12: 0.3.165
 
 - **D.Va: G no longer heals her** (#207): what she has lost carries across G both ways, so pressing G twice no longer refills a hurt mech, and a pilot hurt in Minecraft mode comes back hurt.
