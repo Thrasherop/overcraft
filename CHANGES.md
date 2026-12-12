@@ -6,6 +6,10 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.168
+
+- **Torbjörn's hammer in Kitsune Rush and Overload** (#194): his swings show at the pace the server makes them; under both, one swing in thirteen was shown that never happened.
+
 ## 2026-12-12: 0.3.167
 
 - **Changing heroes says "bed or spawn"**: a player who never slept in a bed changes heroes at the world spawn, and the select screen and the "go back" message now say so.
