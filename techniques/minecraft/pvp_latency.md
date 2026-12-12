@@ -87,6 +87,10 @@ spread bullets' lines and the projectiles themselves stay the server's.
 - **Brigitte's melee (0.3.160)** is a swing of her flail (`Brigitte.melee`), shown as one when no swing is under way. Her melee press
   mustn't hold the gun back for a round trip as others' do: holding the flail with two melee taps, 2 of 5 swings came unshown; 5 of 5
   after, the same 5 swing sounds as with it off.
+- **Torbjörn (0.3.163):** the client follows his own swap keys (`ClientShots.torbSwap`): the other weapon after the swap's 0.4 s, no
+  shot of either till then, and trusts that for a round trip, then the server's mode again. The hammer's swings (held, and Quick
+  Melee with it out) are shown like Brigitte's flail. `run/torb.sh` at 100 ms: 7 shown, 7 answered in four runs of five; the fifth
+  showed one rivet at the release that the server didn't fire (the edge every held gun has).
 
 **Two real clients (2026-12-11, 0.3.158):** client 2 (`runClient2`, "Viewer") joined client 1's LAN world (`/publish false 25565`; 26.3's
 syntax is `[allowCommands] [port]`), opposite teams (`/overcraft team join red|blue`: by default two players are allies). The target
