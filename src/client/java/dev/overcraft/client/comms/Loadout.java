@@ -53,6 +53,11 @@ public final class Loadout {
 				var sounds = Minecraft.getInstance().getSoundManager();
 				for (JsonElement entry : GSON.fromJson(reader, JsonArray.class)) {
 					String id = entry.getAsJsonObject().get("id").getAsString();
+					if (id.isEmpty()) {
+						// a line named with no letters (D.Va's ";)") got no id in packs built before 0.3.166: its sound is
+						// "<hero>/voiceline//0", which Minecraft can't load, and an empty id is the wheel's "no line"
+						continue;
+					}
 					// only a line the pack has a sound for: a list without its sounds (Ashe's, 2026-11-19: her list was
 					// built but her sounds and names weren't) showed raw keys that played nothing
 					if (sounds.getSoundEvent(Overcraft.id(hero.id + ".voiceline." + id)) != null) {

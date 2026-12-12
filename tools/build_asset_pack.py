@@ -508,10 +508,13 @@ def add_voicelines(source, out, sounds):
         seen_files = {}
         for unlock in sorted(d for d in base.glob("*/*") if d.is_dir()):
             name = unlock.name.replace("_", "?")
-            key = slug(name)
             files = sorted(unlock.glob("*.ogg"))
             if not files:
                 continue
+            # a name with no letters (D.Va's ";)") slugs to nothing: its spoken text ("Winky face!"), else its file's id. An
+            # empty id made the sound "<hero>/voiceline//0", which Minecraft can't load, and is the wheel's "no line"
+            key = (slug(name) or slug(spoken.get(files[0].name.split(".", 1)[0], ""))
+                   or "line_" + slug(files[0].name.split(".", 1)[0]))
             if key in {e["id"] for e in listed}:
                 # the same unlock listed under two groups; two different lines with one name (Brigitte's Season 10 "Get
                 # lost!" and Anniversary "Get Lost", 4A230 / 4A231) both stay, the second named by its group (#77)

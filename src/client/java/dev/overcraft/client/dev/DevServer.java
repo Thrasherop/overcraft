@@ -1085,6 +1085,12 @@ public final class DevServer {
 				mouse.overcraft$setAccumulatedDY(0);
 				out.addProperty("ok", true);
 			}
+			case "voicelines" -> {
+				// dev only: "voicelines <hero>": the voice lines the loadout lists for that hero, from the pack
+				var lines = dev.overcraft.client.comms.Loadout.available(dev.overcraft.hero.Hero.byId(arg.trim()));
+				out.addProperty("count", lines.size());
+				out.addProperty("ids", String.join(",", lines));
+			}
 			case "focus" -> {
 				// dev only: brings the game's window back from the taskbar and in front, for play with the real mouse and keys
 				long handle = mc.getWindow().handle();
