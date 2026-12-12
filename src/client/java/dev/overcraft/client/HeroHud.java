@@ -194,6 +194,17 @@ public final class HeroHud {
 		net.minecraft.client.player.AbstractClientPlayer followed = ClientPotg.followed();
 		net.minecraft.client.player.AbstractClientPlayer player = followed != null ? followed : mc.player;
 		Hero hero = ClientHero.hero();
+		if (player != null && hero == null && followed == null && !player.isSpectator()) {
+			// a player with no hero picked sees the kill feed too (#210: every line goes to every player); its glyphs (the
+			// skull, the fist) are made here, as no hero HUD has run yet to make them (found testing: a magenta square)
+			HudShapes.ensure();
+			float noHeroScale = scale(g.guiWidth(), g.guiHeight());
+			g.pose().pushMatrix();
+			g.pose().scale(noHeroScale, noHeroScale);
+			killFeed(g, mc, player, g.guiWidth() / noHeroScale, noHeroScale);
+			g.pose().popMatrix();
+			return;
+		}
 		if (player == null || hero == null || player.isSpectator()) {
 			return;
 		}

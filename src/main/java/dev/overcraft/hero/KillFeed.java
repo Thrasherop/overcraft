@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  * Overwatch's kill feed (top right): who killed whom, with what. Sent for kills by a player playing a hero and for
  * every player's death (a hero killed by a zombie shows too), to every player on the server, as Overwatch's feed shows the
  * whole match (#210: within 64 blocks only, players spread over a world saw each other's kills "sometimes, but often
- * not"). A hero who kills also gets the
+ * not"); a player's death only where Minecraft's chat would tell it (seesDeath). A hero who kills also gets the
  * kill marker and "ELIMINATED" here, from the death itself, whatever dealt it (#106).
  *
  * <p>What the line shows between the names follows the wiki's "Elimination Feed" (2026-06-19): the weapon's fire, any
@@ -67,6 +67,9 @@ public final class KillFeed {
 		// everyone, the killer included however far the shot (Ana's rifle): the client's ELIMINATED reads the victim's name
 		// from the line when the victim is past tracking range
 		for (ServerPlayer viewer : level.getServer().getPlayerList().getPlayers()) {
+			if (viewer != victim && viewer != killer && !seesDeath(level, victim, viewer)) {
+				continue;
+			}
 			boolean killerAlly = killer != null && (killer == viewer || Allies.wasAlly(viewer, killer));
 			boolean victimAlly = victim == viewer || Allies.wasAlly(viewer, victim);
 			ServerPlayNetworking.send(viewer, new KillFeedPayload(killerName, killerHero, typeOf(killer), weapon, headshot, victimName,
@@ -76,6 +79,31 @@ public final class KillFeed {
 		if (killer instanceof ServerPlayer hero && hero != victim && (blow != null || HeroManager.hero(hero) != null && HeroManager.heroMode(hero))) {
 			Effects.killMarker(hero, victim);
 		}
+	}
+
+	/**
+	 * Whether a player's death is told to this viewer as Minecraft tells it in chat (ServerPlayer.die): not at all with the
+	 * show_death_messages rule off, and by the victim's team's death message visibility. A mob's death has no such rule.
+	 * The victim and the killer always see their own line.
+	 */
+	private static boolean seesDeath(ServerLevel level, LivingEntity victim, ServerPlayer viewer) {
+		if (!(victim instanceof Player)) {
+			return true;
+		}
+		if (!level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SHOW_DEATH_MESSAGES)) {
+			return false;
+		}
+		net.minecraft.world.scores.Team team = victim.getTeam();
+		if (team == null) {
+			return true;
+		}
+		boolean sameTeam = team.isAlliedTo(viewer.getTeam()) || viewer.getTeam() == team;
+		return switch (team.getDeathMessageVisibility()) {
+			case ALWAYS -> true;
+			case NEVER -> false;
+			case HIDE_FOR_OTHER_TEAMS -> sameTeam;
+			case HIDE_FOR_OWN_TEAM -> !sameTeam;
+		};
 	}
 
 	/**
