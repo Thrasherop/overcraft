@@ -6,6 +6,11 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.174
+
+- **Torbjörn: Molten Core then a melee** shows the Quick Melee the server does. With the hammer out, a melee pressed within a round
+  trip of the ult showed a hammer swing the server refused (4 of 4 at 100 ms); now shown and answered at 0 and 100 ms (#194).
+
 ## 2026-12-12: 0.3.173
 
 - **Jetpack Cat fires 4.48 volleys a second**, as the wiki gives, not 5: her wait was rounded to whole ticks (4.46 to 4). Lúcio's

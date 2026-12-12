@@ -292,6 +292,13 @@ public final class ClientShots {
 			// melee and a swap in one tick showed the new weapon's and the server did the old one's (the review of 0.3.164)
 			torbSwap(extra, now);
 		}
+		if (hero == Hero.TORBJORN && (pressed & HeroInputPayload.PRESS_ULTIMATE) != 0 && s.ultCharge() >= s.ultCost()
+			&& (s.mode() & dev.overcraft.torbjorn.Torbjorn.MODE_MOLTEN) == 0 && torbHammer(s)) {
+			// Molten Core puts the hammer away at the cast (Torbjorn.castUlt), after this tick's melee as the server: till the sync says
+			// so a melee showed a hammer swing the server refused, doing a Quick Melee (4 of 4 at 100 ms, the review of 0.3.164)
+			torbHammer = false;
+			torbHammerUntil = now + roundTrip + LATE_NANOS;
+		}
 		if ((held & (HeroInputPayload.HELD_PRIMARY | HeroInputPayload.HELD_SECONDARY)) == 0) {
 			if (!first && hero == Hero.TRACER) {
 				// 0.2 s from a burst's end to the next (Tracer.REFIRE_LOCK)
