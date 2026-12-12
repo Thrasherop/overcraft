@@ -1,6 +1,6 @@
 # Working rules for this repo
 
-Overcraft: Overwatch heroes in Minecraft 26.3 (Fabric). Rules carried over from the owner's Lethalcraft project
+Overcraft: Overwatch heroes in Minecraft 26.4 (Fabric; moved from 26.3 on 2026-12-11, #199). Rules carried over from the owner's Lethalcraft project
 (E:\claude\mods\lethal_minecraft\CLAUDE.md) where they apply, plus Overcraft's own.
 
 ## Overwatch: never get the owner banned (owner's rule, 2026-10-25)
