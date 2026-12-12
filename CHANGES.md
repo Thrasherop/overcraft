@@ -6,6 +6,11 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-11: 0.3.161
+
+- **Overcraft now runs on Minecraft 26.4** (#199), with Fabric API 0.169.3+26.4 (same Fabric Loader and Fabric Language Kotlin). It's 0.3.160 otherwise. A 26.4 build doesn't load on 26.3, so the server and every player move to 26.4 together. Copy your worlds first: Minecraft gives no backup prompt when a 26.3 world opens on 26.4.
+- A creeper's blast throws a hero 2.0 blocks, as on 26.3 (26.4 had made it 3.3).
+
 ## 2026-12-11: 0.3.160
 
 - **Brigitte's quick melee shows as you press it** too (#194): it's a swing of her flail, and a melee tap while holding the flail no longer holds back the swings that follow.
