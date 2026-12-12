@@ -298,4 +298,5 @@ A key held across the switch is let go at it, since its release would reach the 
   every 2nd tick (10 a second, Rush or not) and Sombra's SMG 20. Above 20 a second the shot also needs a loop (`while (wait <= 0)`, as
   `Sombra.tick` and `Tracer.pistols`), and the client's prediction too (`ClientShots.tick` shows a second shot in a tick only when the
   pace is under a tick). Measure it from the ammo, not the client: `run/rate.sh <hero> <seconds> rush|none <runs>`; the dev command
-  `rush <seconds>` puts Rush on the player with no Kiriko. Related: [pvp_latency](pvp_latency.md).
+  `rush <seconds>` puts Rush on the player with no Kiriko; her real ult from a second client gave the same
+  ([two_client_rush_2026-12-12](../testing/runs/two_client_rush_2026-12-12/run.md)). Related: [pvp_latency](pvp_latency.md), [kiriko](../heroes/kiriko.md).

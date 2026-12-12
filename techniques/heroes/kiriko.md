@@ -27,6 +27,10 @@ Everything learned about Kiriko, by subject. She was the flagship: where the met
 - **Her states, settled by Lúcio's data:** category 005 is her run (A8C7...), alias 0x006's 4-slot set (AFCB-AFD7)
   is a directional jump (unused so far: her jump is AA37), aliases 0x64-0x66 a knock-down (AF3C plays as her death).
   See [lucio](lucio.md).
+- **Kitsune Rush's attack speed reaches a gun only if its wait carries the tick's fraction** (#211, 0.3.169-0.3.170): Widowmaker's
+  hip fire, Sombra's and Tracer's guns and Brigitte's flail got nothing from it before. The rule:
+  [minecraft_26](../minecraft/minecraft_26.md) (fire rates); checked with her real ult from a second client:
+  [two_client_rush_2026-12-12](../testing/runs/two_client_rush_2026-12-12/run.md).
 
 ## Weapon parts, glows and aim (2026-11-04, #91, #95)
 General: [weapon_parts](../animation/weapon_parts.md), [aim_sheets](../animation/aim_sheets.md), [glows](../rendering/rendering.md#glows-emission-from-the-data-2026-11-04-91). What a critic should check is there.
