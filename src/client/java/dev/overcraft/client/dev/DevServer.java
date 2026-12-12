@@ -649,6 +649,14 @@ public final class DevServer {
 				}
 				out.addProperty("key", key.getName());
 			}
+			case "screenscroll" -> {
+				// dev only: the mouse wheel over the open screen at GUI coordinates: "screenscroll 200 120 -10" (down 10 notches)
+				String[] a = arg.split(" ");
+				if (mc.gui.screen() != null) {
+					mc.gui.screen().mouseScrolled(Double.parseDouble(a[0]), Double.parseDouble(a[1]), 0, Double.parseDouble(a[2]));
+				}
+				out.addProperty("ok", true);
+			}
 			case "screenclick" -> {
 				// a click on the open screen at GUI coordinates: "screenclick 120 80 [button]"
 				String[] a = arg.split(" ");

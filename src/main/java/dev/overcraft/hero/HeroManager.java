@@ -828,6 +828,7 @@ public final class HeroManager {
 				continue;
 			}
 			state.canChangeHero = canChangeHero(player, state);
+			HeroStats.tick(player, state.hero, heroMode(player));
 			HeroKit kit = kit(state.hero);
 			boolean controls = controls(player);
 			HeroHunger.tick(player, state);

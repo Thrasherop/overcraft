@@ -105,6 +105,7 @@ public class Overcraft implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> dev.overcraft.diag.ServerDiag.stopped());
 		OcItems.init();
 		OcEntities.init();
+		dev.overcraft.hero.HeroStats.init();
 		OcSounds.init();
 		HeroManager.init();
 		Souls.init();
