@@ -6,6 +6,10 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.169
+
+- **Kitsune Rush speeds up every gun**: Widowmaker's hip fire, Sombra's and Tracer's guns got nothing from Kiriko's ult, and Cassidy, Ashe, Pharah, Juno, Ana, Torbjörn and D.Va's pilot gun less than its +50 %; now all fire half again as fast in it.
+
 ## 2026-12-12: 0.3.168
 
 - **Torbjörn's hammer in Kitsune Rush and Overload** (#194): his swings show at the pace the server makes them; under both, one swing in thirteen was shown that never happened.
