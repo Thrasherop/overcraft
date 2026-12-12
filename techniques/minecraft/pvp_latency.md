@@ -103,6 +103,11 @@ spread bullets' lines and the projectiles themselves stay the server's.
   ahead by the lag. A swap sets the new weapon's `lastGap` and its own `nextAt`, and ends a tick short (the server counts from the
   tick it takes the press). Melee and swap keys follow the server's order (`HeroManager.act`: melee, then the swap), and a melee
   the server takes during a swap is shown during it. `run/torbswap.sh <case> <runs>` at 0, 100 and 200 ms; `OWN=trace` traces it.
+- **No lag is its own test (0.3.173):** at 0 ms the client is ahead only by the part of a tick, so a client pace a little slower
+  than the server's (Juno's 0.803 s against her tick clock's 0.75; Jetpack Cat's 4.46 ticks against a server rounding to 4) loses
+  every shot after the first, where 100 ms of lead hides it for seconds. And after one unshown copy the catch-up must aim a tick
+  early: aimed at the copy's own tick, the copy is handled first, every time. Pace the client from the server's tick arithmetic, not
+  the stated rate, and run `HEROES="..." run/rushall.sh [rush]` after `up.sh <hero> 0` as well as at 100.
 
 **Two real clients (2026-12-11, 0.3.158):** client 2 (`runClient2`, "Viewer") joined client 1's LAN world (`/publish false 25565`; 26.3's
 syntax is `[allowCommands] [port]`), opposite teams (`/overcraft team join red|blue`: by default two players are allies). The target
