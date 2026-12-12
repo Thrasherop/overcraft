@@ -6,6 +6,17 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.172
+
+- **Torbjörn's weapon swaps show right as you press (#194).** From a review of 0.3.163, each reproduced at 0, 100 and 200 ms first:
+  - a Quick Melee during the swap to the hammer swings at once, as the server does; it used to show nothing and the swing came
+    unshown (3 of 3, now shown and answered at every lag);
+  - a melee and a swap in the same tick: the old weapon's melee, as the server (it showed the new one's: refused, and the server's
+    swing unshown, 2 of 3);
+  - hammer to gun with the button held: the rivets come at their own pace after the swap; at no lag 1 shot was shown and 5 came
+    unshown in every run (the hammer's 0.6 s gap was kept), now 5 or 6 shown, an odd one off by one in 4 of 15 runs.
+  Not changed: Molten Core pressed with the hammer out, then a melee within the round trip, still shows a hammer swing.
+
 ## 2026-12-12: 0.3.171
 
 - **Juno: a quick melee in a volley no longer puts off the next one.** Since 0.3.169 the melee's own wait was added to the

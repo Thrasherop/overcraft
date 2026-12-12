@@ -257,9 +257,6 @@ public final class ClientShots {
 	static void tick(int held, int pressed, int extra) {
 		long now = System.nanoTime();
 		lastHeld = held;
-		if (hero == Hero.TORBJORN && (extra & (HeroInputPayload.EXTRA_STAFF | HeroInputPayload.EXTRA_BLASTER | HeroInputPayload.EXTRA_SWAP)) != 0) {
-			torbSwap(extra, now);
-		}
 		if (hero == Hero.MERCY || mercyTarget >= 0 || mercyMode != 0) {
 			mercyTick(held, now);
 		}
@@ -289,6 +286,11 @@ public final class ClientShots {
 		if ((pressed & HeroInputPayload.PRESS_RELOAD) != 0) {
 			// until the server says it's reloading
 			blockedUntil = Math.max(blockedUntil, now + LATE_NANOS + roundTrip);
+		}
+		if (hero == Hero.TORBJORN && (extra & (HeroInputPayload.EXTRA_STAFF | HeroInputPayload.EXTRA_BLASTER | HeroInputPayload.EXTRA_SWAP)) != 0) {
+			// after the melee, as the server (HeroManager.act: the melee with the weapon out, then Torbjorn.extra's swap); before, a
+			// melee and a swap in one tick showed the new weapon's and the server did the old one's (the review of 0.3.164)
+			torbSwap(extra, now);
 		}
 		if ((held & (HeroInputPayload.HELD_PRIMARY | HeroInputPayload.HELD_SECONDARY)) == 0) {
 			if (!first && hero == Hero.TRACER) {
@@ -381,6 +383,8 @@ public final class ClientShots {
 	/** Torbjorn's weapon as his own presses have it, for a round trip after one (else the server's), and the end of its swap. */
 	private static boolean torbHammer;
 	private static long torbHammerUntil, torbSwapUntil;
+	/** A hammer swing started by his melee during the swap (Torbjorn.startSwing doesn't wait for the swap, one at a time). */
+	private static boolean torbSwapSwing;
 
 	private static boolean torbHammer(HeroSyncPayload s) {
 		return System.nanoTime() < torbHammerUntil ? torbHammer : (s.mode() & dev.overcraft.torbjorn.Torbjorn.MODE_HAMMER) != 0;
@@ -398,9 +402,20 @@ public final class ClientShots {
 			return;
 		}
 		torbHammer = want;
-		torbSwapUntil = now + (long) (dev.overcraft.torbjorn.TorbjornStats.SWAP * 1e9) + TICK_NANOS;
+		trace("swap to " + (want ? "hammer" : "gun"));
+		// a tick short of the 0.4 s: the server counts them from the tick it takes the press (Torbjorn.tick takes one off that same
+		// tick), and at no lag its first shot came before the client's tick, unshown; shown a little early, it's still answered
+		torbSwapUntil = now + (long) (dev.overcraft.torbjorn.TorbjornStats.SWAP * 1e9) - TICK_NANOS;
 		torbHammerUntil = torbSwapUntil + roundTrip + LATE_NANOS;
-		nextAt = Math.max(nextAt, torbSwapUntil);
+		// the new weapon from the swap's end, not the old one's gap: the swap ends a hammer swing (Torbjorn.swap) and the hammer
+		// doesn't wait on the gun's recovery; a swap just after a shot held the first of the other weapon back and the server's
+		// came unshown (hammer to gun at 0 ms: 1 rivet shown, 5 unshown in 2.5 s held; the review of 0.3.164)
+		nextAt = torbSwapUntil;
+		torbSwapSwing = false;
+		// and the new weapon's pace: an unshown copy waits lastGap (echoClip), and the hammer's 0.6 s left there after a swap to the
+		// gun let each 0.51 s rivet come before the client's, unshown, for as long as it was held (at 0 ms: 1 shown, 5 unshown in 2.5 s)
+		double interval = want ? dev.overcraft.torbjorn.TorbjornStats.HAMMER_INTERVAL : dev.overcraft.torbjorn.TorbjornStats.RIVET_INTERVAL;
+		lastGap = (long) (20 * interval * torbOverload(s) / rushRate(s) * TICK_NANOS);
 	}
 
 	/**
@@ -439,8 +454,13 @@ public final class ClientShots {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		boolean hammer = hero == Hero.TORBJORN && torbHammer(s);
-		if (on && (hero == Hero.BRIGITTE || hammer && now >= torbSwapUntil && (s.mode() & dev.overcraft.torbjorn.Torbjorn.MODE_MOLTEN) == 0)
-			&& player != null && mc.level != null && player.isAlive() && !ClientPotg.active() && now + TICK_NANOS / 5 >= nextAt && pending() == 0) {
+		// his hammer's swing by melee starts during the swap too (HeroManager.act calls Torbjorn.startSwing with no swap test; only
+		// held fire waits for it), once: shown only after the swap, the server's came unshown (the review of 0.3.164)
+		boolean inSwap = hammer && now < torbSwapUntil && !torbSwapSwing;
+		if (on && (hero == Hero.BRIGITTE || hammer && (s.mode() & dev.overcraft.torbjorn.Torbjorn.MODE_MOLTEN) == 0)
+			&& player != null && mc.level != null && player.isAlive() && !ClientPotg.active() && (now + TICK_NANOS / 5 >= nextAt || inSwap)
+			&& pending() == 0) {
+			torbSwapSwing |= inSwap;
 			// her quick melee is a swing of the flail (Brigitte.melee), his with the hammer out its swing (Torbjorn.startSwing), when one isn't
 			// under way
 			Shot shot = hero == Hero.BRIGITTE ? flail(player, s) : torbHammerSwing(s);
