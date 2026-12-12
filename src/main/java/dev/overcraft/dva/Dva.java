@@ -310,7 +310,7 @@ public final class Dva implements HeroKit {
 			player.setAttached(HeroManager.DVA_STATE, 0);
 			switch (s.dvaForm) {
 				case MECH -> {
-					// the mech and its health kept for G back (the plan's default 9); the pilot's own health is full
+					// the mech's layer kept for G back (the plan's default 9)
 					s.dvaStoredHealth = player.getHealth();
 					s.dvaStoredArmor = s.shield;
 				}
@@ -325,20 +325,26 @@ public final class Dva implements HeroKit {
 				default -> {
 				}
 			}
+			// no refill: what she has lost carries into Minecraft mode (HeroManager.setHeroMode; #207 made her max there D.Va's
+			// whole 675, and the refill this did gave a near-dead mech 675 back on two presses of G: the review of 0.3.164)
 			player.setAttached(HeroManager.DVA_FORM, s.dvaForm);
-			HeroManager.refreshHealth(player, s, s.dvaForm == MECH);
+			HeroManager.refreshHealth(player, s, false);
 			return;
 		}
-		// what the pilot lost in Minecraft mode (her max there is the pilot's, not yet refreshed)
+		// what she lost in Minecraft mode (her max there is D.Va's 675, not yet refreshed), carried into the body she's back in:
+		// a pilot hurt in Minecraft mode isn't back whole either (the review of 0.3.164)
 		float lost = Math.max(0, player.getMaxHealth() - player.getHealth());
 		player.setAttached(HeroManager.DVA_FORM, s.dvaForm);
 		HeroManager.refreshHealth(player, s, false);
+		if (s.dvaForm != MECH) {
+			dev.overcraft.hero.Shields.setRaw(player, Math.max(1, Math.min(player.getMaxHealth(), player.getMaxHealth() - lost)));
+		}
 		if (s.dvaForm == MECH) {
-			// the mech at the health it had (the plan's default 9), less what she took while out of it: damage in Minecraft
+			// the mech at the health she has, as Minecraft mode carried it (the same 675 there since #207): damage in Minecraft
 			// mode is hers, so a near-dead player doesn't come back whole (ours, the critic's finding, 2026-11-11); a mech
 			// never left (a respawn in Minecraft mode) is full. Its layer as it was, Shield System's shields with its armor.
 			boolean stored = s.dvaStoredHealth > 0;
-			float health = (stored ? s.dvaStoredHealth : player.getMaxHealth()) - lost;
+			float health = player.getMaxHealth() - lost;
 			s.shield = stored ? Math.min(s.dvaStoredArmor, s.layer(player)) : s.layer(player);
 			dev.overcraft.hero.Shields.setRaw(player, Math.max(1, Math.min(player.getMaxHealth(), health)));
 			// (the layer is the top of her health: no more of it than she has)

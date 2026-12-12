@@ -370,9 +370,12 @@ public final class HeroManager {
 				// back in hero mode she's in the mech she left (the plan's default 9; G off is her leavePlay)
 				dev.overcraft.dva.Dva.heroMode(player, state, true);
 			} else if (changed && !on && state != null && state.hero == Hero.DVA) {
-				// her body's health once the flag is off: leavePlay ran while it was still on, so it measured the mech (54 / 54
-				// in Minecraft mode, not the pilot's 14: found in the two-player pass, 2026-11-11)
+				// her body's health once the flag is off: leavePlay ran while it was still on, so it measured the body she left.
+				// What she had lost there, she has lost here (the max is still that body's until this refresh): a pilot at 5 of
+				// 175 is at 5 below D.Va's 675 in Minecraft mode, and G back takes her to 5 of 175 again (the review of 0.3.164)
+				float lost = Math.max(0, player.getMaxHealth() - player.getHealth());
 				refreshHealth(player, state, false);
+				Shields.setRaw(player, Math.max(1, player.getMaxHealth() - lost));
 			}
 		}
 	}
