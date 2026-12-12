@@ -394,10 +394,16 @@ public final class ClientShots {
 		nextAt = Math.max(nextAt, torbSwapUntil);
 	}
 
-	/** A swing of his hammer (Torbjorn.startSwing). */
+	/**
+	 * A swing of his hammer (Torbjorn.startSwing), paced as the server's Combat.attackRate: Overload's +43 % and Kitsune Rush's
+	 * +50 % add (1.93), where dividing by each in turn (fire() and melee() divide by rushRate) made 2.15, and swings shown
+	 * sooner than the server's, under both (the review of 0.3.164).
+	 */
 	private static Shot torbHammerSwing(HeroSyncPayload s) {
-		double overload = (s.mode() & dev.overcraft.torbjorn.Torbjorn.MODE_OVERLOAD) != 0 ? 1 + dev.overcraft.torbjorn.TorbjornStats.OVERLOAD_ATTACK : 1;
-		return shot("hammer_swing", 20 * dev.overcraft.torbjorn.TorbjornStats.HAMMER_INTERVAL / overload, List.of("torbjorn.hammer.swing"), List.of(), List.of());
+		double overload = (s.mode() & dev.overcraft.torbjorn.Torbjorn.MODE_OVERLOAD) != 0 ? dev.overcraft.torbjorn.TorbjornStats.OVERLOAD_ATTACK : 0;
+		double rush = rushRate(s);
+		return shot("hammer_swing", 20 * dev.overcraft.torbjorn.TorbjornStats.HAMMER_INTERVAL * rush / (rush + overload),
+			List.of("torbjorn.hammer.swing"), List.of(), List.of());
 	}
 
 	/** QuickMelee.CLIPS: the server plays one of them at random. */

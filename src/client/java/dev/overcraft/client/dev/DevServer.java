@@ -1085,6 +1085,22 @@ public final class DevServer {
 				mouse.overcraft$setAccumulatedDY(0);
 				out.addProperty("ok", true);
 			}
+			case "rush" -> {
+				// dev only: "rush <seconds>": Kitsune Rush's buffs on this player as if in her corridor (Combat.rush), with no
+				// Kiriko to cast it: to test a hero's paces under Rush on one client
+				double seconds = arg.isBlank() ? 5 : Double.parseDouble(arg.trim());
+				var server = mc.getSingleplayerServer();
+				if (server != null && player != null) {
+					java.util.UUID id = player.getUUID();
+					server.execute(() -> {
+						var self = server.getPlayerList().getPlayer(id);
+						if (self != null) {
+							dev.overcraft.hero.Combat.rush(self, dev.overcraft.hero.Combat.now(self) + dev.overcraft.Ow.ticks(seconds));
+						}
+					});
+				}
+				out.addProperty("ok", server != null);
+			}
 			case "voicelines" -> {
 				// dev only: "voicelines <hero>": the voice lines the loadout lists for that hero, from the pack
 				var lines = dev.overcraft.client.comms.Loadout.available(dev.overcraft.hero.Hero.byId(arg.trim()));
