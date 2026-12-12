@@ -6,6 +6,10 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.163
+
+- **Torbjörn's hammer and weapon swaps show as you press** (#194): the swap takes its 0.4 s on your screen at once, the hammer's swings (held or Quick Melee) no longer wait a round trip, and Quick Melee with the rivet gun out shows like everyone's.
+
 ## 2026-12-12: 0.3.162
 
 - **D.Va keeps her whole health in Minecraft mode** (#207): 675 (27 hearts), like every hero keeps their own. It was her pilot's 175 (7 hearts), less than a 200-health hero, so a swap to D.Va looked like health that never came back.
