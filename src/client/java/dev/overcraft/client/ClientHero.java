@@ -445,7 +445,7 @@ public final class ClientHero {
 			dev.overcraft.client.dev.DevLag.out(new HeroInputPayload(held, pressed, extra, wall));
 		}
 		ClientShown.tick(player, held);
-		ClientShots.tick(held, pressed);
+		ClientShots.tick(held, pressed, extra);
 	}
 
 	private static int lastWall;

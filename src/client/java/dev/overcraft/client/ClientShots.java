@@ -111,7 +111,7 @@ public final class ClientShots {
 		first = true;
 		flailBack = fusionSide = false;
 		sigmaVolley = 0;
-		dvaMatrixAt = illariShotSeen = lastTrip = moiraSprayAt = meleeReadyAt = 0;
+		dvaMatrixAt = illariShotSeen = lastTrip = moiraSprayAt = meleeReadyAt = torbHammerUntil = torbSwapUntil = 0;
 		mercyMode = mercyHeld = mercyShownMode = 0;
 		mercyTarget = mercyRefused = -1;
 		mercyPickedAt = mercyRefusedUntil = 0;
@@ -254,9 +254,12 @@ public final class ClientShots {
 	}
 
 	/** Each tick of the hero's controls: the shots of a held button, at the weapon's rate. */
-	static void tick(int held, int pressed) {
+	static void tick(int held, int pressed, int extra) {
 		long now = System.nanoTime();
 		lastHeld = held;
+		if (hero == Hero.TORBJORN && (extra & (HeroInputPayload.EXTRA_STAFF | HeroInputPayload.EXTRA_BLASTER | HeroInputPayload.EXTRA_SWAP)) != 0) {
+			torbSwap(extra, now);
+		}
 		if (hero == Hero.MERCY || mercyTarget >= 0 || mercyMode != 0) {
 			mercyTick(held, now);
 		}
@@ -279,8 +282,8 @@ public final class ClientShots {
 		if ((pressed & HeroInputPayload.PRESS_ABILITY_1) != 0 && s.ability1Cooldown() <= 0.1
 			|| (pressed & HeroInputPayload.PRESS_ABILITY_2) != 0 && s.ability2Cooldown() <= 0.1
 			|| (pressed & HeroInputPayload.PRESS_ULTIMATE) != 0 && s.ultCharge() >= s.ultCost()
-			|| (pressed & HeroInputPayload.PRESS_MELEE) != 0 && hero != Hero.BRIGITTE) {
-			// (Brigitte's melee is a swing of the same flail, paced as one: melee())
+			|| (pressed & HeroInputPayload.PRESS_MELEE) != 0 && hero != Hero.BRIGITTE && !(hero == Hero.TORBJORN && torbHammer(s))) {
+			// (Brigitte's melee is a swing of the same flail, Torbjorn's with the hammer out of the hammer, paced as one: melee())
 			blockedUntil = now + CAST_NANOS + roundTrip;
 		}
 		if ((pressed & HeroInputPayload.PRESS_RELOAD) != 0) {
@@ -366,6 +369,37 @@ public final class ClientShots {
 			"clip:swing", "clip:swing_2", "sound:brigitte.flail.forehand", "sound:brigitte.flail.backhand");
 	}
 
+	/** Torbjorn's weapon as his own presses have it, for a round trip after one (else the server's), and the end of its swap. */
+	private static boolean torbHammer;
+	private static long torbHammerUntil, torbSwapUntil;
+
+	private static boolean torbHammer(HeroSyncPayload s) {
+		return System.nanoTime() < torbHammerUntil ? torbHammer : (s.mode() & dev.overcraft.torbjorn.Torbjorn.MODE_HAMMER) != 0;
+	}
+
+	/** His weapon-swap keys (Torbjorn.input): the other weapon, out after its 0.4 s (Torbjorn.swap), no shot of either till then. */
+	private static void torbSwap(int extra, long now) {
+		HeroSyncPayload s = ClientHero.sync();
+		if ((s.mode() & dev.overcraft.torbjorn.Torbjorn.MODE_MOLTEN) != 0) {
+			return;
+		}
+		boolean was = torbHammer(s);
+		boolean want = (extra & HeroInputPayload.EXTRA_STAFF) != 0 ? false : (extra & HeroInputPayload.EXTRA_BLASTER) != 0 ? true : !was;
+		if (want == was) {
+			return;
+		}
+		torbHammer = want;
+		torbSwapUntil = now + (long) (dev.overcraft.torbjorn.TorbjornStats.SWAP * 1e9) + TICK_NANOS;
+		torbHammerUntil = torbSwapUntil + roundTrip + LATE_NANOS;
+		nextAt = Math.max(nextAt, torbSwapUntil);
+	}
+
+	/** A swing of his hammer (Torbjorn.startSwing). */
+	private static Shot torbHammerSwing(HeroSyncPayload s) {
+		double overload = (s.mode() & dev.overcraft.torbjorn.Torbjorn.MODE_OVERLOAD) != 0 ? 1 + dev.overcraft.torbjorn.TorbjornStats.OVERLOAD_ATTACK : 1;
+		return shot("hammer_swing", 20 * dev.overcraft.torbjorn.TorbjornStats.HAMMER_INTERVAL / overload, List.of("torbjorn.hammer.swing"), List.of(), List.of());
+	}
+
 	/** QuickMelee.CLIPS: the server plays one of them at random. */
 	private static final List<String> MELEE_CLIPS = List.of("melee", "melee_2", "melee_3");
 	/** Ours: a little over QuickMelee.COOLDOWN, so a press the server would still refuse isn't shown. */
@@ -381,10 +415,12 @@ public final class ClientShots {
 	private static void melee(long now, HeroSyncPayload s) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		if (on && hero == Hero.BRIGITTE && player != null && mc.level != null && player.isAlive() && !ClientPotg.active()
-			&& now + TICK_NANOS / 5 >= nextAt && pending() == 0) {
-			// her quick melee is a swing of the flail (Brigitte.melee), when one isn't under way
-			Shot shot = flail(player, s);
+		boolean hammer = hero == Hero.TORBJORN && torbHammer(s);
+		if (on && (hero == Hero.BRIGITTE || hammer && now >= torbSwapUntil && (s.mode() & dev.overcraft.torbjorn.Torbjorn.MODE_MOLTEN) == 0)
+			&& player != null && mc.level != null && player.isAlive() && !ClientPotg.active() && now + TICK_NANOS / 5 >= nextAt && pending() == 0) {
+			// her quick melee is a swing of the flail (Brigitte.melee), his with the hammer out its swing (Torbjorn.startSwing), when one isn't
+			// under way
+			Shot shot = hero == Hero.BRIGITTE ? flail(player, s) : torbHammerSwing(s);
 			lastGap = (long) (shot.ticks / rushRate(s) * TICK_NANOS);
 			nextAt = now + lastGap;
 			shown++;
@@ -394,7 +430,7 @@ public final class ClientShots {
 			return;
 		}
 		if (!on || hero == null || player == null || mc.level == null || !player.isAlive() || ClientPotg.active() || now < meleeReadyAt
-			|| hero == Hero.BRIGITTE || hero == Hero.TORBJORN || hero == Hero.LIFEWEAVER
+			|| hero == Hero.BRIGITTE || hammer || hero == Hero.LIFEWEAVER
 			|| hero == Hero.CASSIDY && (s.mode() & dev.overcraft.cassidy.Cassidy.MODE_DEADEYE) != 0
 			|| hero == Hero.MOIRA && (s.mode() & dev.overcraft.moira.Moira.MODE_FADE) != 0) {
 			return;
@@ -477,7 +513,7 @@ public final class ClientShots {
 			return true;
 		}
 		trace("copy, not shown: " + clip);
-		if (clip.equals("fire") || clip.equals("ads_fire") || clip.startsWith("throw_kunai") || clip.startsWith("throw_ofuda") || clip.equals("fire_blaster") || clip.equals("fire_thorn")
+		if (clip.equals("fire") || clip.equals("ads_fire") || clip.startsWith("throw_kunai") || clip.startsWith("throw_ofuda") || clip.equals("fire_blaster") || clip.equals("fire_thorn") || clip.equals("hammer_swing")
 			|| hero == Hero.BRIGITTE && clip.startsWith("swing") || hero == Hero.SIGMA && clip.startsWith("spheres_")) {
 			// it fires, and this hadn't seen it coming: whatever held the gun is over
 			unshown++;
@@ -716,7 +752,14 @@ public final class ClientShots {
 					List.of(muzzle(mc, me, "jr_frag_launch", dev.overcraft.junkrat.JunkratStats.MUZZLE_RIGHT, dev.overcraft.junkrat.JunkratStats.MUZZLE_UP, dev.overcraft.junkrat.JunkratStats.MUZZLE_AHEAD)));
 			}
 			case TORBJORN -> {
-				if (s.primaryReload() >= 0 || (mode & (dev.overcraft.torbjorn.Torbjorn.MODE_HAMMER | dev.overcraft.torbjorn.Torbjorn.MODE_MOLTEN)) != 0) {
+				if (System.nanoTime() < torbSwapUntil || (mode & dev.overcraft.torbjorn.Torbjorn.MODE_MOLTEN) != 0) {
+					return null;
+				}
+				if (torbHammer(s)) {
+					// the hammer, a swing each 0.6 s held (Torbjorn.hammer), faster by his attack rate
+					return left ? torbHammerSwing(s) : null;
+				}
+				if (s.primaryReload() >= 0) {
 					return null;
 				}
 				double r = dev.overcraft.torbjorn.TorbjornStats.MUZZLE_RIGHT, u = dev.overcraft.torbjorn.TorbjornStats.MUZZLE_UP, a = dev.overcraft.torbjorn.TorbjornStats.MUZZLE_AHEAD;
