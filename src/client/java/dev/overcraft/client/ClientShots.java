@@ -111,7 +111,7 @@ public final class ClientShots {
 		first = true;
 		flailBack = fusionSide = false;
 		sigmaVolley = 0;
-		dvaMatrixAt = illariShotSeen = lastTrip = moiraSprayAt = 0;
+		dvaMatrixAt = illariShotSeen = lastTrip = moiraSprayAt = meleeReadyAt = 0;
 		mercyMode = mercyHeld = mercyShownMode = 0;
 		mercyTarget = mercyRefused = -1;
 		mercyPickedAt = mercyRefusedUntil = 0;
@@ -273,6 +273,9 @@ public final class ClientShots {
 			dvaMatrixAt = now;
 		}
 		dvaRight = right;
+		if ((pressed & HeroInputPayload.PRESS_MELEE) != 0) {
+			melee(now, s);
+		}
 		if ((pressed & HeroInputPayload.PRESS_ABILITY_1) != 0 && s.ability1Cooldown() <= 0.1
 			|| (pressed & HeroInputPayload.PRESS_ABILITY_2) != 0 && s.ability2Cooldown() <= 0.1
 			|| (pressed & HeroInputPayload.PRESS_ULTIMATE) != 0 && s.ultCharge() >= s.ultCost()
@@ -348,6 +351,67 @@ public final class ClientShots {
 		for (EffectPayload effect : shot.effects) {
 			KirikoFx.play(effect);
 		}
+	}
+
+	/** QuickMelee.CLIPS: the server plays one of them at random. */
+	private static final List<String> MELEE_CLIPS = List.of("melee", "melee_2", "melee_3");
+	/** Ours: a little over QuickMelee.COOLDOWN, so a press the server would still refuse isn't shown. */
+	private static final long MELEE_NANOS = (long) ((dev.overcraft.hero.QuickMelee.COOLDOWN + 0.05) * 1e9);
+	private static long meleeReadyAt;
+
+	/**
+	 * Quick Melee's swing at the press, as a shot's (QuickMelee.use: one of its three clips, and its swing's sound when it hits nobody). The
+	 * server's clip, whichever it picks, and its swing sound are swallowed; a hit's sound stays the server's (only it knows), as do the
+	 * heroes whose melee is something else (Brigitte's flail, Torbjorn's hammer, Lifeweaver's seed) or held back (Cassidy's Deadeye,
+	 * Moira's Fade).
+	 */
+	private static void melee(long now, HeroSyncPayload s) {
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = mc.player;
+		if (!on || hero == null || player == null || mc.level == null || !player.isAlive() || ClientPotg.active() || now < meleeReadyAt
+			|| hero == Hero.BRIGITTE || hero == Hero.TORBJORN || hero == Hero.LIFEWEAVER
+			|| hero == Hero.CASSIDY && (s.mode() & dev.overcraft.cassidy.Cassidy.MODE_DEADEYE) != 0
+			|| hero == Hero.MOIRA && (s.mode() & dev.overcraft.moira.Moira.MODE_FADE) != 0) {
+			return;
+		}
+		meleeReadyAt = now + MELEE_NANOS;
+		String clip = MELEE_CLIPS.get(player.getRandom().nextInt(MELEE_CLIPS.size()));
+		// the server's sound is the hit's or the swing's: the one it tests against what this screen drew, so the same test here
+		String sound = meleeHits(mc, player) ? "melee.hit" : "melee.swing";
+		List<String> also = new java.util.ArrayList<>(MELEE_CLIPS.stream().map(c -> "clip:" + c).toList());
+		also.add("sound:melee.hit");
+		also.add("sound:melee.swing");
+		Shot shot = shot(clip, 0, List.of(sound), List.of(), List.of(), also.toArray(String[]::new));
+		shown++;
+		trace("shown " + clip);
+		SHOWN.add(new Shown(shot, true));
+		play(mc, player, shot);
+	}
+
+	/** QuickMelee.use's test on what this screen draws: a creature it may hurt whose box is in reach, within the swing's angle, in sight. */
+	private static boolean meleeHits(Minecraft mc, LocalPlayer player) {
+		float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		Vec3 eye = player.getEyePosition(partial);
+		Vec3 look = player.getViewVector(partial);
+		double range = dev.overcraft.hero.QuickMelee.RANGE;
+		double cosLimit = Math.cos(Math.toRadians(dev.overcraft.hero.QuickMelee.HALF_ANGLE));
+		for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+			if (!(e instanceof net.minecraft.world.entity.LivingEntity living) || living == player || !living.isAlive() || living.isSpectator()
+				|| dev.overcraft.hero.Allies.wasAlly(player, living) || living.distanceToSqr(eye) > (range + 3) * (range + 3)) {
+				continue;
+			}
+			net.minecraft.world.phys.AABB box = living.getBoundingBox().move(living.getPosition(partial).subtract(living.position()));
+			Vec3 point = new Vec3(Math.clamp(eye.x, box.minX, box.maxX), Math.clamp(eye.y, box.minY, box.maxY), Math.clamp(eye.z, box.minZ, box.maxZ));
+			double dist = point.distanceTo(eye);
+			if (dist > range || dist > 0.3 && box.getCenter().subtract(eye).normalize().dot(look) < cosLimit) {
+				continue;
+			}
+			if (mc.level.clip(new net.minecraft.world.level.ClipContext(eye, point, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+				net.minecraft.world.level.ClipContext.Fluid.NONE, player)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static void expire(long now) {

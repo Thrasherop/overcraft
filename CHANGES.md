@@ -6,6 +6,9 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-11: 0.3.159
+
+- **Quick Melee shows as you press it** (#194): the swing and its sound (a hit's or a miss's, judged by what your screen shows) no longer wait a round trip. Brigitte's flail, Torbjörn's hammer and Lifeweaver's seed are unchanged.
 ## 2026-12-11: 0.3.158
 
 - **Heroes draw faster again:** their models are posed on spare processor cores while the game prepares the frame. Five enemy heroes close by: about 49 to 59 fps (42 before 0.3.157).
