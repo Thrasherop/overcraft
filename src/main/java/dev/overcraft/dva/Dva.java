@@ -150,11 +150,13 @@ public final class Dva implements HeroKit {
 	}
 
 	/**
-	 * Her health is the pilot's: the pilot's body, or out of hero mode whatever her form (a respawn in Minecraft mode measured
-	 * her before her form was set, and gave a plain-sized player the mech's 675: found playing, 2026-11-18).
+	 * Her health is the pilot's only as the pilot (or calling a mech) in hero mode. In Minecraft mode she has D.Va's whole
+	 * 675 like every hero has their own (Sigma 600): the pilot's 175 there left her at 7 hearts, under the 8 of a 200-health
+	 * hero, and the owner read it as health that never came back (#207).
 	 */
 	private static boolean pilotHealth(@Nullable Player player) {
-		return pilotBody(player) || player != null && !HeroManager.heroMode(player);
+		int form = form(player);
+		return (form == PILOT || form == CALLING) && HeroManager.heroMode(player);
 	}
 
 	/**
