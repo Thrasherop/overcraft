@@ -12,7 +12,7 @@ Rush (0.3.169), Brigitte's flail in it (0.3.170), Junkrat's frag timer. Screensh
   left button held, strafing, a reload between): Widowmaker killed a zombie and three slimes from the swamp and was slain by a
   zombie (death screen, "Zombie > Kiriko" in the feed, her ult charged, `gp170_widowmaker`); Respawn clicked: Widowmaker, hero
   mode, 225/225. Sombra two zombies, 18 -> 9 health (`gp170_sombra`); Brigitte 20 -> 13.4; Torbjörn 24 -> 6.7; Tracer 14 -> 11.
-  (One run had started with Sombra dead, killed by the mobs left after her fight: the script now clears them; done again.)
+  (One run had started with Sombra dead, killed by the mobs left after her fight: done again after clearing them by hand.)
 - **H near the spawn:** the select ("Near your bed or spawn"); D.Va picked: her mech, 54/54 (675).
 - **Save and Leave** (the Overwatch menu) and back in: the select with D.Va kept ("Esc: keep yours", `gp170_rejoin`); Esc: D.Va,
   hero mode, the same health.
