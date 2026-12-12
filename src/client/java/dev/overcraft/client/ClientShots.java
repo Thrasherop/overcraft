@@ -430,7 +430,10 @@ public final class ClientShots {
 			return;
 		}
 		if (!on || hero == null || player == null || mc.level == null || !player.isAlive() || ClientPotg.active() || now < meleeReadyAt
-			|| hero == Hero.BRIGITTE || hammer || hero == Hero.LIFEWEAVER
+			|| hero == Hero.BRIGITTE || hammer
+			// Lifeweaver with Sow the Seed may throw the seed instead (Lifeweaver.sows: its cooldown and the Blossom in hand are
+			// the server's), so his melee is shown only without that perk
+			|| hero == Hero.LIFEWEAVER && s.majorPerk() == dev.overcraft.hero.Perk.index(dev.overcraft.hero.Perk.LIFEWEAVER_SOW_THE_SEED)
 			|| hero == Hero.CASSIDY && (s.mode() & dev.overcraft.cassidy.Cassidy.MODE_DEADEYE) != 0
 			|| hero == Hero.MOIRA && (s.mode() & dev.overcraft.moira.Moira.MODE_FADE) != 0) {
 			return;
