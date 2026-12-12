@@ -279,7 +279,8 @@ public final class ClientShots {
 		if ((pressed & HeroInputPayload.PRESS_ABILITY_1) != 0 && s.ability1Cooldown() <= 0.1
 			|| (pressed & HeroInputPayload.PRESS_ABILITY_2) != 0 && s.ability2Cooldown() <= 0.1
 			|| (pressed & HeroInputPayload.PRESS_ULTIMATE) != 0 && s.ultCharge() >= s.ultCost()
-			|| (pressed & HeroInputPayload.PRESS_MELEE) != 0) {
+			|| (pressed & HeroInputPayload.PRESS_MELEE) != 0 && hero != Hero.BRIGITTE) {
+			// (Brigitte's melee is a swing of the same flail, paced as one: melee())
 			blockedUntil = now + CAST_NANOS + roundTrip;
 		}
 		if ((pressed & HeroInputPayload.PRESS_RELOAD) != 0) {
@@ -353,6 +354,18 @@ public final class ClientShots {
 		}
 	}
 
+	/** A swing of Brigitte's flail, forehand and backhand in turn (Brigitte.startSwing). */
+	private static Shot flail(LocalPlayer me, HeroSyncPayload s) {
+		boolean back = flailBack;
+		flailBack = !flailBack;
+		Vec3 at = me.position(), aim = me.getViewVector(1);
+		Vec3 flat = new Vec3(aim.x, 0, aim.z).lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : new Vec3(aim.x, 0, aim.z).normalize();
+		// (its swing counts the server's ticks, not the attack rate: Kitsune Rush doesn't hurry it, so fire()'s rush is undone here)
+		return shot(back ? "swing_2" : "swing", 20 * (dev.overcraft.brigitte.BrigitteStats.FLAIL_WINDUP + dev.overcraft.brigitte.BrigitteStats.FLAIL_RECOVERY) * rushRate(s),
+			List.of(back ? "brigitte.flail.backhand" : "brigitte.flail.forehand"), List.of(), List.of(effect("brigitte_swing", at, flat, me.getId(), back ? 1 : 0)),
+			"clip:swing", "clip:swing_2", "sound:brigitte.flail.forehand", "sound:brigitte.flail.backhand");
+	}
+
 	/** QuickMelee.CLIPS: the server plays one of them at random. */
 	private static final List<String> MELEE_CLIPS = List.of("melee", "melee_2", "melee_3");
 	/** Ours: a little over QuickMelee.COOLDOWN, so a press the server would still refuse isn't shown. */
@@ -360,14 +373,26 @@ public final class ClientShots {
 	private static long meleeReadyAt;
 
 	/**
-	 * Quick Melee's swing at the press, as a shot's (QuickMelee.use: one of its three clips, and its swing's sound when it hits nobody). The
-	 * server's clip, whichever it picks, and its swing sound are swallowed; a hit's sound stays the server's (only it knows), as do the
-	 * heroes whose melee is something else (Brigitte's flail, Torbjorn's hammer, Lifeweaver's seed) or held back (Cassidy's Deadeye,
+	 * Quick Melee's swing at the press, as a shot's (QuickMelee.use: one of its three clips, and a hit's or a swing's sound by meleeHits). The
+	 * server's clip, whichever it picks, and either sound are swallowed. The server's own stay for the
+	 * heroes whose melee is something else (Torbjorn's hammer, Lifeweaver's seed; Brigitte's is her flail's swing, shown as one) or held back (Cassidy's Deadeye,
 	 * Moira's Fade).
 	 */
 	private static void melee(long now, HeroSyncPayload s) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
+		if (on && hero == Hero.BRIGITTE && player != null && mc.level != null && player.isAlive() && !ClientPotg.active()
+			&& now + TICK_NANOS / 5 >= nextAt && pending() == 0) {
+			// her quick melee is a swing of the flail (Brigitte.melee), when one isn't under way
+			Shot shot = flail(player, s);
+			lastGap = (long) (shot.ticks / rushRate(s) * TICK_NANOS);
+			nextAt = now + lastGap;
+			shown++;
+			trace("shown melee " + shot.clip);
+			SHOWN.add(new Shown(shot, true));
+			play(mc, player, shot);
+			return;
+		}
 		if (!on || hero == null || player == null || mc.level == null || !player.isAlive() || ClientPotg.active() || now < meleeReadyAt
 			|| hero == Hero.BRIGITTE || hero == Hero.TORBJORN || hero == Hero.LIFEWEAVER
 			|| hero == Hero.CASSIDY && (s.mode() & dev.overcraft.cassidy.Cassidy.MODE_DEADEYE) != 0
@@ -746,14 +771,7 @@ public final class ClientShots {
 				if (!left || right || (mode & dev.overcraft.brigitte.Brigitte.MODE_BARRIER) != 0) {
 					return null;
 				}
-				boolean back = flailBack;
-				flailBack = !flailBack;
-				Vec3 at = me.position(), aim = me.getViewVector(1);
-				Vec3 flat = new Vec3(aim.x, 0, aim.z).lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : new Vec3(aim.x, 0, aim.z).normalize();
-				// (its swing counts the server's ticks, not the attack rate: Kitsune Rush doesn't hurry it, so fire()'s rush is undone here)
-				return shot(back ? "swing_2" : "swing", 20 * (dev.overcraft.brigitte.BrigitteStats.FLAIL_WINDUP + dev.overcraft.brigitte.BrigitteStats.FLAIL_RECOVERY) * rushRate(s),
-					List.of(back ? "brigitte.flail.backhand" : "brigitte.flail.forehand"), List.of(), List.of(effect("brigitte_swing", at, flat, me.getId(), back ? 1 : 0)),
-					"clip:swing", "clip:swing_2", "sound:brigitte.flail.forehand", "sound:brigitte.flail.backhand");
+				return flail(me, s);
 			}
 			case SIGMA -> {
 				// Hyperspheres, a volley each 1.5 s held (Hyperspheres.tick: the second sphere 0.2 s on, then 1.3 s); his hands busy in Grasp,
