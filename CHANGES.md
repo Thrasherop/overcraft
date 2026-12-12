@@ -6,6 +6,15 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-12: 0.3.173
+
+- **Jetpack Cat fires 4.48 volleys a second**, as the wiki gives, not 5: her wait was rounded to whole ticks (4.46 to 4). Lúcio's
+  volleys likewise 0.935 s apart, not 0.95.
+- **Shots shown at the press with no lag (#194).** Played on one machine (no ping), some guns showed almost nothing at the press and
+  every shot came a moment late: Jetpack Cat 3 of 18 shown in 3 s held, Juno's volleys 1 of 5. Juno's client paced her volleys 53 ms
+  slower than the server, Jetpack Cat's server fired faster than her client, and once one shot came unshown the client never got
+  ahead again. Now 13 of 14 and 4 of 5 at no lag, and all at 100 ms. Illari's rifle at no lag still shows 1 of 4 (her charge).
+
 ## 2026-12-12: 0.3.172
 
 - **Torbjörn's weapon swaps show right as you press (#194).** From a review of 0.3.163, each reproduced at 0, 100 and 200 ms first:

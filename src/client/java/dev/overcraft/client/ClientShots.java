@@ -438,6 +438,17 @@ public final class ClientShots {
 		return rush / (rush + overload);
 	}
 
+	/**
+	 * Her volley's pace in the server's ticks (Mediblaster.tick), times the rate fire() divides by: its clock starts at 1 and gains 1.7 a
+	 * tick (34 a second), a round each 1, so the 12th comes 6 ticks after the first; the 0.45 s from that tick: 15 ticks, 0.75 s. Paced at
+	 * 12/34 + 0.45 = 0.80 s, the client fell 53 ms behind each volley: at no lag every volley after the first came unshown (2026-12-12).
+	 */
+	private static double junoVolleyTicks(HeroSyncPayload s) {
+		double rate = rushRate(s), each = dev.overcraft.juno.JunoStats.VOLLEY_RATE / 20 * rate;
+		double volley = Math.ceil((dev.overcraft.juno.JunoStats.VOLLEY - 1) / each) - 1;
+		return (volley + 20 * dev.overcraft.juno.JunoStats.VOLLEY_RECOVERY / rate) * rate;
+	}
+
 	/** QuickMelee.CLIPS: the server plays one of them at random. */
 	private static final List<String> MELEE_CLIPS = List.of("melee", "melee_2", "melee_3");
 	/** Ours: a little over QuickMelee.COOLDOWN, so a press the server would still refuse isn't shown. */
@@ -565,7 +576,9 @@ public final class ClientShots {
 			unshown++;
 			trace("unshown " + clip);
 			blockedUntil = 0;
-			nextAt = Math.max(nextAt, System.nanoTime() + lastGap - roundTrip);
+			// the next a tick before the server's copy would come: with no margin, at no lag the two fell in the same tick, the copy
+			// was handled first, and every shot after one unshown came unshown too (Jetpack Cat 3 shown, 15 unshown in 3 s, 2026-12-12)
+			nextAt = Math.max(nextAt, System.nanoTime() + lastGap - roundTrip - TICK_NANOS);
 		}
 		return false;
 	}
@@ -819,7 +832,7 @@ public final class ClientShots {
 			case JUNO -> {
 				int each = dev.overcraft.juno.JunoStats.VOLLEY;
 				return !left || s.primaryAmmo() - waiting * each <= 0 || s.primaryReload() >= 0 || (mode & dev.overcraft.juno.Juno.MODE_GLIDE) != 0 ? null
-					: shot("fire", 20 * (each / dev.overcraft.juno.JunoStats.VOLLEY_RATE + dev.overcraft.juno.JunoStats.VOLLEY_RECOVERY), List.of("juno.mediblaster.volley"),
+					: shot("fire", junoVolleyTicks(s), List.of("juno.mediblaster.volley"),
 					List.of("juno.mediblaster.projectile"), List.of());
 			}
 			case LUCIO -> {

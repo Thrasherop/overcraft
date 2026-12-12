@@ -131,7 +131,8 @@ public final class Lucio implements HeroKit {
 			s.primaryReload = -1;
 			s.volleyLeft = Math.min(AMP_PER_VOLLEY, s.primaryAmmo);
 			s.volleyNext = 0;
-			s.weaponRecovery = Ow.ticks(AMP_VOLLEY_TIME);
+			// 0.935 s a volley, the fraction kept (Ow.ticks made it 19 ticks, 0.95 s; his client paces 18.7)
+			s.weaponRecovery += 20 * AMP_VOLLEY_TIME;
 			Combat.animate(player, "fire");
 			// one sound per volley (effect 3495, played by the weapon graph's volley node)
 			HeroSounds.split(player, OcSounds.LUCIO_AMP_FIRE, OcSounds.LUCIO_AMP_FIRE_3P, player.getEyePosition());

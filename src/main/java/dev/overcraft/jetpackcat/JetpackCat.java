@@ -185,7 +185,9 @@ public final class JetpackCat implements HeroKit {
 			&& (s.primaryReload < 0 || s.primaryAmmoRestored)) {
 			s.primaryReload = -1;
 			s.primaryAmmo--;
-			s.weaponRecovery += Ow.ticks(VOLLEY_TIME);
+			// 4.48 a second, the fraction kept (as EnemyJetpackCat): Ow.ticks made its 4.46 ticks 4, five a second, and her client,
+			// paced at 4.46, fell behind: at no lag 7 shown, 9 unshown in 3 s (2026-12-12)
+			s.weaponRecovery += 20 * VOLLEY_TIME;
 			s.pawSide = !s.pawSide;
 			volley(player, s.pawSide);
 			// 7847, one per volley: hers in her head, everyone else's at her (38 m)
