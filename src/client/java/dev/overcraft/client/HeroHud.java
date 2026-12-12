@@ -171,6 +171,18 @@ public final class HeroHud {
 		}
 	}
 
+	/**
+	 * Overwatch's kill feed sits where Minecraft's toasts and status-effect icons do: below any showing (toasts 32 GUI units a
+	 * slot; the icons' rows end 25 or 50 units down). The weakness icon hid a line's victim (found playing). In the HUD's
+	 * scaled units ({@code w} wide).
+	 */
+	private static void killFeed(GuiGraphicsExtractor g, Minecraft mc, net.minecraft.client.player.AbstractClientPlayer player,
+								 float w, float scale) {
+		int toastSlots = ((ToastManagerAccessor) mc.gui.toastManager()).overcraft$occupiedSlots().length();
+		float below = Math.max(toastSlots * 32, effectRowsBottom(player));
+		KillFeedHud.render(g, w - 36, Math.max(36, below / scale + 12));
+	}
+
 	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		if (drawnOn == g) {
 			return;
@@ -190,6 +202,12 @@ public final class HeroHud {
 		track(s, hero);
 		if (followed == null && !ClientHero.heroView()) {
 			minecraftMode(g, s, hero);
+			// the kill feed in Minecraft mode too: a line that came while a player mined or built was never seen (#210)
+			float mcScale = scale(g.guiWidth(), g.guiHeight());
+			g.pose().pushMatrix();
+			g.pose().scale(mcScale, mcScale);
+			killFeed(g, mc, player, g.guiWidth() / mcScale, mcScale);
+			g.pose().popMatrix();
 			return;
 		}
 		float scale = scale(g.guiWidth(), g.guiHeight());
@@ -215,11 +233,7 @@ public final class HeroHud {
 		g.pose().pushMatrix();
 		g.pose().scale(scale, scale);
 		allyMarkers(g, player, w, h, delta.getGameTimeDeltaPartialTick(true));
-		// Overwatch's kill feed sits where Minecraft's toasts and status-effect icons do: below any showing (toasts 32 GUI
-		// units a slot; the icons' rows end 25 or 50 units down). The weakness icon hid a line's victim (found playing)
-		int toastSlots = ((ToastManagerAccessor) mc.gui.toastManager()).overcraft$occupiedSlots().length();
-		float below = Math.max(toastSlots * 32, effectRowsBottom(player));
-		KillFeedHud.render(g, w - 36, Math.max(36, below / scale + 12));
+		killFeed(g, mc, player, w, scale);
 		// the crosshair and the counter under it only in first person, as Minecraft's (none on her while she emotes), and
 		// from behind while an ability holds the view: it turns to the point her aim meets, under the crosshair (Brigitte's
 		// barrier camera had none: #88)

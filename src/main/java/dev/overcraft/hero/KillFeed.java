@@ -1,7 +1,6 @@
 package dev.overcraft.hero;
 
 import dev.overcraft.net.KillFeedPayload;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -14,7 +13,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Overwatch's kill feed (top right): who killed whom, with what. Sent for kills by a player playing a hero and for
- * every player's death (a hero killed by a zombie shows too), to players within RANGE. A hero who kills also gets the
+ * every player's death (a hero killed by a zombie shows too), to every player on the server, as Overwatch's feed shows the
+ * whole match (#210: within 64 blocks only, players spread over a world saw each other's kills "sometimes, but often
+ * not"). A hero who kills also gets the
  * kill marker and "ELIMINATED" here, from the death itself, whatever dealt it (#106).
  *
  * <p>What the line shows between the names follows the wiki's "Elimination Feed" (2026-06-19): the weapon's fire, any
@@ -23,9 +24,6 @@ import org.jspecify.annotations.Nullable;
  * with it (Blow, given to Combat.damage), so no hero has a rule of its own here (#84, #102).
  */
 public final class KillFeed {
-	/** Blocks around the death that see the line (ours: about a fight's reach). */
-	private static final double RANGE = 64;
-
 	private KillFeed() {
 	}
 
@@ -66,13 +64,9 @@ public final class KillFeed {
 		String killerHero = blow != null && blow.hero() != null ? blow.hero().id : heroOf(killer);
 		String victimName = victim.getDisplayName().getString();
 		String victimHero = heroOf(victim);
-		java.util.Set<ServerPlayer> viewers = new java.util.LinkedHashSet<>(PlayerLookup.around(level, victim.position(), RANGE));
-		if (killer instanceof ServerPlayer own) {
-			// the killer always sees their own line, however far the shot (Ana's rifle): the client's ELIMINATED reads the
-			// victim's name from it when the victim is past tracking range
-			viewers.add(own);
-		}
-		for (ServerPlayer viewer : viewers) {
+		// everyone, the killer included however far the shot (Ana's rifle): the client's ELIMINATED reads the victim's name
+		// from the line when the victim is past tracking range
+		for (ServerPlayer viewer : level.getServer().getPlayerList().getPlayers()) {
 			boolean killerAlly = killer != null && (killer == viewer || Allies.wasAlly(viewer, killer));
 			boolean victimAlly = victim == viewer || Allies.wasAlly(viewer, victim);
 			ServerPlayNetworking.send(viewer, new KillFeedPayload(killerName, killerHero, typeOf(killer), weapon, headshot, victimName,
