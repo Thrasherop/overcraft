@@ -6,6 +6,12 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-15: 0.3.176
+
+- **G near the ground no longer kills Jetpack Cat or Juno (#212, a player's report).** Minecraft counted her whole flight down as a
+  fall. Now a fall counts from where G ended her flight, and Juno's slow hover isn't a fall. G high up still is one.
+- **The Overwatch menu no longer looks for the asset pack on disk every frame (#213)**, or fills the log when there's an old pack.
+
 ## 2026-12-12: 0.3.175
 
 - **Illari's rifle held shows each shot at no lag (#194):** 1 of 4 shown in 3 s before, 4 of 4 now; 100 and 200 ms as before, taps

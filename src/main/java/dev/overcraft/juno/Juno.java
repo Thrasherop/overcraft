@@ -76,6 +76,11 @@ public final class Juno implements HeroKit {
 			lockFlag(player, s);
 			return;
 		}
+		// her hover (Jump held) and glide are no fall, as Mercy's descent: cleared here too, not only on her client, or G near the
+		// ground counted the whole way down (26 blocks stored, dead at full health). A drop after letting go counts.
+		if (s.junoGlide >= 0 || !player.onGround() && player.getLastClientInput().jump() && player.getKnownMovement().y > -Ow.speed(HOVER_FALL) * 1.25) {
+			player.resetFallDistance();
+		}
 		if (s.junoLock >= 0 && dev.overcraft.sombra.Hack.silenced(player)) {
 			// hacked: the lock ends (W: stun, knockdown or hack interrupt it); her gun still works
 			Torpedoes.clear(player, s);

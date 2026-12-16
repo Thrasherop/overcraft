@@ -18,6 +18,7 @@ import java.util.Optional;
 public final class AssetPackVersion {
 	private static @Nullable String version;
 	private static boolean read;
+	private static @Nullable Boolean installed;
 
 	private AssetPackVersion() {
 	}
@@ -43,11 +44,15 @@ public final class AssetPackVersion {
 	/** Resource packs changed: read it again. */
 	public static void clear() {
 		read = false;
+		installed = null;
 	}
 
-	/** Whether a pack is installed at all. */
+	/** Whether a pack is installed at all: looked for once a resource load, as the Overwatch menu asks every frame. */
 	public static boolean installed() {
-		return LocalAssetPack.find() != null;
+		if (installed == null) {
+			installed = LocalAssetPack.find() != null;
+		}
+		return installed;
 	}
 
 	/** The pack is older than this build needs. */

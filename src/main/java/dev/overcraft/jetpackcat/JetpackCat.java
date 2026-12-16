@@ -122,6 +122,9 @@ public final class JetpackCat implements HeroKit {
 			player.getAbilities().mayfly = want;
 			if (!want) {
 				player.getAbilities().flying = false;
+				// a fall from here starts here: Minecraft adds up her whole way down while she flies, and clears it only as she
+				// rises or lands, so G hovering 2 m up after flying down 30 killed her at full health (a player's report)
+				player.resetFallDistance();
 			}
 			player.onUpdateAbilities();
 		}
