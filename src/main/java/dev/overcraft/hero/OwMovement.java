@@ -179,6 +179,28 @@ public final class OwMovement {
 
 	private static final Map<LivingEntity, Ride> RIDES = new WeakHashMap<>();
 
+	/**
+	 * Minecraft 26.4's server moves its own copy of each player every tick by vanilla physics (LivingEntity.aiStep: travel
+	 * for AUTHORITATIVE_SIDE_AND_SERVER), then snaps it back to where the client said (ServerGamePacketListenerImpl.tick:
+	 * absSnapTo). The blocks that copy passes through still act on the player (applyEffectsFromBlocks). A hero's flight,
+	 * hovers and climbs run on the client only, so the copy fell on, its speed adding up to Minecraft's terminal 3.92
+	 * blocks a tick: Jetpack Cat hovering 3 m over lava burned and died while she never moved (a player's report, "dragged
+	 * to hell": her deltaMovement on the server read -3.14 a tick in the lava). Before it moves, a hero's copy in the air
+	 * falls no faster than the client's own last move (ours: what's sent wins, as with the position). Knockback up or
+	 * sideways is kept; only a fall faster than the player's own is taken off.
+	 */
+	public static void serverCopy(net.minecraft.server.level.ServerPlayer player) {
+		if (player.onGround() || player.isPassenger() || player.getAbilities().flying || !HeroManager.heroMode(player)
+			|| HeroManager.hero(player) == null) {
+			return;
+		}
+		Vec3 v = player.getDeltaMovement();
+		double own = player.getKnownMovement().y;
+		if (v.y < own) {
+			player.setDeltaMovement(v.x, own, v.z);
+		}
+	}
+
 	/** Set by the client: Juno's Martian Overboots, her jumps in the air (0 for anyone else; 2 with Lift Off). */
 	public static java.util.function.ToIntFunction<LivingEntity> airJumps = entity -> 0;
 	/** Set by the client: Juno's Glide Boost, ticks into it (-1 when she isn't gliding). */

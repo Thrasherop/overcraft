@@ -51,8 +51,9 @@ import java.util.Set;
 public final class HeroModelRenderer {
 	/** What to draw this frame, worked out while extracting the render state. */
 	/** {@code cull}: back faces left out before upload (not for the select screen's GUI view, whose camera isn't at the origin). */
+	/** {@code drop}: how far under the entity's place she's drawn (HeroBody.drawDrop: Jetpack Cat in her own box). */
 	public record Draw(HeroModels.Loaded loaded, Matrix4f[] skin, float climbShift, Set<Integer> hidden, boolean cull, boolean angryFace,
-		boolean squash) {
+		boolean squash, float drop) {
 	}
 
 	public static final RenderStateDataKey<Draw> DRAW = RenderStateDataKey.create(() -> "overcraft:hero_draw");
@@ -241,7 +242,7 @@ public final class HeroModelRenderer {
 		}
 		state.setData(DRAW, new Draw(loaded, skin, animator.climbShift(), hidden, preview == null,
 			hero == Hero.JUNO && preview == null && dev.overcraft.client.ClientJuno.faceAngry(entity),
-			previewing && previewClip != null));
+			previewing && previewClip != null, previewing ? 0 : (float) dev.overcraft.hero.HeroBody.drawDrop(entity)));
 		float phase = hero == Hero.SOMBRA && !previewing ? dev.overcraft.client.ClientSombra.phase(entity, now) : 0;
 		state.setData(STEALTH, phase > 0 ? new float[] {phase, now} : null);
 		state.setData(SHADOW, previewing ? null : shadow(entity, partialTicks));
@@ -486,7 +487,8 @@ public final class HeroModelRenderer {
 		if (hero == Hero.JETPACK_CAT && !previewing && entity.isAlive()) {
 			// her jetpack's flames and her paws' points, as posed, in the world (JetpackCatFx)
 			Skeleton.Pose pose = animator.emoting() && animator.emotePose() != null ? animator.emotePose() : animator.lastPose();
-			var points = pose == null ? null : jetpackCatPoints(loaded.model(), pose, entity.getPosition(partialTicks), facing,
+			var points = pose == null ? null : jetpackCatPoints(loaded.model(), pose,
+				entity.getPosition(partialTicks).subtract(0, dev.overcraft.hero.HeroBody.drawDrop(entity), 0), facing,
 				state.scale);
 			if (points != null) {
 				dev.overcraft.client.effect.JetpackCatFx.jetpack(entity, points[0], points[1]);
@@ -818,6 +820,7 @@ public final class HeroModelRenderer {
 			poseStack.mulPose(new Matrix4f().set(new Matrix3f(side, head, new Vector3f(0, 1, 0))));
 		} else {
 			// the model faces +Z; Minecraft's yaw 0 faces +Z (south) and turns the other way
+			poseStack.translate(0, -draw.drop(), 0);
 			poseStack.rotateDegrees(Axis.YP, -state.bodyRot);
 			poseStack.translate(0, 0, -draw.climbShift());
 			if (state instanceof AvatarRenderState avatar) {

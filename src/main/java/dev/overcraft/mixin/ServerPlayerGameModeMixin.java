@@ -21,8 +21,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * In hero mode the hotbar is hidden and the mouse is the hero's: Interact (F) reaches doors, chests, buttons and levers as an
- * empty hand would, but never uses the held item. It placed the held block, poured a lava bucket, threw an ender pearl (a
- * critique: ClientHero's Interact runs Minecraft's whole right click). Server side, so a client can't do it either.
+ * empty hand would, and places the held block where none of those is (the owner, 2026-12-18: "Let f place the held block.
+ * That is a useful feature"), but uses no other item: it poured a lava bucket and threw an ender pearl (a critique:
+ * ClientHero's Interact runs Minecraft's whole right click). Server side, so a client can't do it either.
  */
 @Mixin(ServerPlayerGameMode.class)
 public class ServerPlayerGameModeMixin {
@@ -45,12 +46,12 @@ public class ServerPlayerGameModeMixin {
 		return original.call(state, stack, level, player, hand, hit);
 	}
 
-	/** The held item's own use on the block (placing it, a bucket, flint and steel): none in hero mode. */
+	/** The held item's own use on the block: in hero mode only a block's placing (no bucket, flint and steel, spawn egg). */
 	@WrapOperation(method = "useItemOn", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/world/item/ItemStack;useOn(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;"))
 	private InteractionResult overcraft$noUseOn(ItemStack stack, UseOnContext context, Operation<InteractionResult> original,
 												@Local(argsOnly = true) ServerPlayer player) {
-		if (HeroManager.inHeroPlay(player)) {
+		if (HeroManager.inHeroPlay(player) && !(stack.getItem() instanceof net.minecraft.world.item.BlockItem)) {
 			return InteractionResult.PASS;
 		}
 		return original.call(stack, context);

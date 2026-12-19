@@ -6,6 +6,17 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-18: 0.3.177
+
+- **Flying over lava no longer burns you (#214, a player's report: "dragged to hell").** Minecraft's server runs its own physics for
+  each player, and its copy of a hovering Jetpack Cat kept falling, reaching lava up to about 3 blocks under her. Every hero in the air
+  is held to their real fall now.
+- **F places the held block in hero mode (#215).** Doors, chests and buttons still come first; other items (buckets, flint and steel)
+  still do nothing.
+- **Jetpack Cat is a block's size (#216):** 0.6 x 0.95 m, her camera low; she flies through a 1 x 1 hole. Her model, her hit area and
+  her effects moved down with her.
+- **G in a tight space crawls at once** instead of hurting you in the wall for a tick (single player).
+
 ## 2026-12-15: 0.3.176
 
 - **G near the ground no longer kills Jetpack Cat or Juno (#212, a player's report).** Minecraft counted her whole flight down as a

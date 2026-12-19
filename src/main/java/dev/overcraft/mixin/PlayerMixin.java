@@ -33,6 +33,19 @@ public abstract class PlayerMixin {
 			dev.overcraft.hero.HeroBody.makeRoom(server);
 		}
 		boolean changed = dev.overcraft.hero.HeroBody.update(self);
+		if (changed && !dev.overcraft.hero.HeroBody.big(self) && !self.isPassenger() && !self.isSpectator()
+			&& (self.getPose() == net.minecraft.world.entity.Pose.STANDING || self.getPose() == net.minecraft.world.entity.Pose.CROUCHING)) {
+			// back to Minecraft's box where it doesn't fit standing (G in a 1 x 1 hole as Jetpack Cat): crouched or crawling at
+			// once, as Minecraft's tick would set it, before the box grows; a tick standing hurt her in the wall (found playing)
+			for (net.minecraft.world.entity.Pose pose : new net.minecraft.world.entity.Pose[] {self.getPose(),
+				net.minecraft.world.entity.Pose.CROUCHING, net.minecraft.world.entity.Pose.SWIMMING}) {
+				if (pose == net.minecraft.world.entity.Pose.SWIMMING || self.level().noCollision(self,
+					self.getDimensions(pose).makeBoundingBox(self.position()).deflate(1.0E-7))) {
+					self.setPose(pose);
+					break;
+				}
+			}
+		}
 		net.minecraft.world.entity.EntityDimensions want = self.getDimensions(self.getPose());
 		if (changed || want.width() != self.getBbWidth() || want.height() != self.getBbHeight()) {
 			self.refreshDimensions();

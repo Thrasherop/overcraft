@@ -24,6 +24,9 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "travel", at = @At("HEAD"), cancellable = true)
 	private void overcraft$abilityTravel(Vec3 input, CallbackInfo ci) {
 		LivingEntity self = (LivingEntity) (Object) this;
+		if (self instanceof net.minecraft.server.level.ServerPlayer player) {
+			dev.overcraft.hero.OwMovement.serverCopy(player);
+		}
 		if (OwMovement.active.test(self) && OwMovement.abilityMoving.test(self)) {
 			OwMovement.travel(self, input);
 			ci.cancel();

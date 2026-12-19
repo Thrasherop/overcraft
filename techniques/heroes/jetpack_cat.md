@@ -322,3 +322,13 @@ enemy *player* keeps the point hold, since their client runs the rope only for L
 **Lessons:** her flight in the harness is `key jump` (the `secondary_fire` action is bound to her left mouse); a husk carried with
 its AI killed her twice during setup (give it Weakness 255); leftover water from another test drowned her between runs.
 Not tried: a player carried (unchanged code path), the rope through terrain during a carry.
+
+## Her size (#216, 2026-12-18)
+- The owner: "Cat should be the right size (1x1 blocks)". Her data's mover is the default hero's 2 m (map, Mover), so this is the
+  owner's call. `HeroBody.CAT`: 0.6 x 0.95 m, eye 0.85 m; she flies through a 1 x 1 hole (`cat_in_hole`, genplay_0177).
+- Her flight clips hold her body 0.6-1.76 m over the origin, so she's drawn `HeroBody.CAT_DROP` (0.6 m) lower whenever she has that box
+  (`HeroBody.drawDrop`): the model (`HeroModelRenderer`, `Draw.drop`), her shot shapes (`HeroBoxes.origin`), her jetpack points, and the
+  effects placed at fixed heights over her feet (Purr's cast and pulse from the server, the rope's and nozzles' fallbacks, the bell).
+  Lying (Held), she has no drop: the ground clips lie on the ground already.
+- G in a 1 x 1 hole: Minecraft's box crawls at once (`PlayerMixin` sets the pose before the box grows); she isn't hurt.
+- Over lava: see [minecraft_26_4](../minecraft/minecraft_26_4.md), the server's copy (#214).

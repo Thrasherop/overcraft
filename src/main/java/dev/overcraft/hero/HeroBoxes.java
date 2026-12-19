@@ -209,11 +209,17 @@ public final class HeroBoxes {
 
 	/** A point in the world in {@code e}'s model's frame. */
 	static Vec3 local(Entity e, Vec3 p) {
-		return turn(p.subtract(e.position()), -yaw(e));
+		return turn(p.subtract(origin(e)), -yaw(e));
 	}
 
 	static Vec3 world(Entity e, Vec3 p) {
-		return turn(p, yaw(e)).add(e.position());
+		return turn(p, yaw(e)).add(origin(e));
+	}
+
+	/** Where its model's feet are: its place, or under it where it's drawn lower (Jetpack Cat's: HeroBody.drawDrop). */
+	private static Vec3 origin(Entity e) {
+		double drop = HeroBody.drawDrop(e);
+		return drop == 0 ? e.position() : e.position().subtract(0, drop, 0);
 	}
 
 	/** Ahead (0, 0, 1) goes to (-sin, 0, cos), Minecraft's yaw; the hero's left (1, 0, 0) to (cos, 0, sin). */

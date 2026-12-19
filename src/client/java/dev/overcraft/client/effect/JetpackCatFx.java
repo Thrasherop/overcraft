@@ -767,7 +767,7 @@ public final class JetpackCatFx {
 			return p.at[ARM];
 		}
 		double yaw = Math.toRadians(cat.getYRot(partial));
-		return cat.getPosition(partial).add(0, 0.8, 0).add(new Vec3(Math.sin(yaw), 0, -Math.cos(yaw)).scale(0.3));
+		return cat.getPosition(partial).add(0, 0.8 - dev.overcraft.hero.HeroBody.drawDrop(cat), 0).add(new Vec3(Math.sin(yaw), 0, -Math.cos(yaw)).scale(0.3));
 	}
 
 	/** Where the hook sits on a towed ally: their 0520, 2.2 m over their feet (H); ours, just over a mob's head. */
@@ -1369,7 +1369,7 @@ public final class JetpackCatFx {
 		double yaw = Math.toRadians(cat.getYRot());
 		Vec3 side = new Vec3(Math.cos(yaw), 0, Math.sin(yaw));
 		Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw));
-		Vec3 mid = cat.position().add(0, 0.9, 0).add(back.scale(0.25));
+		Vec3 mid = cat.position().add(0, 0.9 - dev.overcraft.hero.HeroBody.drawDrop(cat), 0).add(back.scale(0.25));
 		Vec3 down = new Vec3(0, -1, 0);
 		return new Vec3[][] {{mid.add(side.scale(-0.15)), mid.add(side.scale(0.15))}, {down, down}};
 	}
@@ -1397,7 +1397,7 @@ public final class JetpackCatFx {
 		Particle b = bell == null ? null : Fx.particle("cat_bell_band", gold(Palette.CAT_BELL_GOLD));
 		if (b != null) {
 			// (its orientation: the data's mesh as it stands, its narrow end up: M)
-			Fx.add(b.at(cat.position().subtract(0, 0.4276, 0)).mesh(bell, new Vec3(1, 0, 0)).size(2.2f, 2.2f).life(0.2f)
+			Fx.add(b.at(cat.position().subtract(0, 0.4276 + dev.overcraft.hero.HeroBody.drawDrop(cat), 0)).mesh(bell, new Vec3(1, 0, 0)).size(2.2f, 2.2f).life(0.2f)
 				.alpha(0.8f).fade(0.02f, 0.6f));
 		}
 	}

@@ -43,11 +43,38 @@ public final class HeroBody {
 	public static final EntityDimensions DVA_MECH = EntityDimensions.scalable(dev.overcraft.dva.DvaStats.MECH_WIDTH,
 		dev.overcraft.dva.DvaStats.MECH_HEIGHT).withEyeHeight(dev.overcraft.dva.DvaStats.MECH_EYE);
 
-	/** Who has their hero's box now (the client's and the server's players apart; weak: players leave). */
-	private static final Map<Player, Boolean> BIG = Collections.synchronizedMap(new WeakHashMap<>());
+	/**
+	 * Jetpack Cat's box: under a block each way, so she flies through a 1 x 1 hole (the owner, 2026-12-18: "Cat should be the
+	 * right size (1x1 blocks). Sigma and dva are too tall for doorways. It should go the other way too"). Her data's mover is
+	 * the default hero's 2 m (jetpack_cat-map.md, Mover: height 2.0, H), so the size is the owner's call, not Overwatch's.
+	 * 0.6 m wide as Minecraft's player, 0.95 m tall, the eye 0.85 m (ours: her drawn head, 0.67-1.01 m with CAT_DROP, M).
+	 */
+	public static final EntityDimensions CAT = EntityDimensions.scalable(0.6f, 0.95f).withEyeHeight(0.85f);
+	/**
+	 * How far under her flight clips' place she's drawn with her own box: they hold her body 0.6-1.76 m over the origin
+	 * (hero_boxes.json, jetpack_cat stand / air: the lowest box 0.6 m), a person's chest height; lowered by this she fills her box
+	 * from the bottom (0-1.16 m, the ears a little over it). Her shots' shapes (HeroBoxes) and her effects move with her.
+	 */
+	public static final float CAT_DROP = 0.6f;
+
+	/**
+	 * Who has their hero's box now, the client's players and the server's in maps of their own (weak: players leave). One map
+	 * held both, and an entity is equal to any with its id (Entity.equals), so in single player the client's own player and
+	 * the server's were one entry: whichever side saw a change first took it, and the other never did. G in a 1 x 1 hole as
+	 * Jetpack Cat left the server's player standing in Minecraft's box for a tick, hurt in the wall (found playing).
+	 */
+	private static final Map<Player, Boolean> BIG_CLIENT = Collections.synchronizedMap(new WeakHashMap<>());
+	private static final Map<Player, Boolean> BIG_SERVER = Collections.synchronizedMap(new WeakHashMap<>());
+
+	private static Map<Player, Boolean> big(net.minecraft.world.level.Level level) {
+		return level.isClientSide() ? BIG_CLIENT : BIG_SERVER;
+	}
 
 	/** The box this hero wants in this pose, or null for Minecraft's (other heroes, other poses). */
 	public static @Nullable EntityDimensions of(@Nullable Hero hero, Pose pose) {
+		if (hero == Hero.JETPACK_CAT) {
+			return pose == Pose.STANDING || pose == Pose.CROUCHING ? CAT : null;
+		}
 		if (hero == Hero.DVA) {
 			return pose == Pose.STANDING || pose == Pose.CROUCHING ? DVA_MECH : null;
 		}
@@ -79,7 +106,7 @@ public final class HeroBody {
 
 	/** The box the player has now in this pose, or null for Minecraft's. */
 	public static @Nullable EntityDimensions current(Player player, Pose pose) {
-		return Boolean.TRUE.equals(BIG.get(player)) ? of(wanted(player), pose) : null;
+		return Boolean.TRUE.equals(big(player.level()).get(player)) ? of(wanted(player), pose) : null;
 	}
 
 	/**
@@ -91,14 +118,14 @@ public final class HeroBody {
 	 */
 	public static boolean update(Player player) {
 		Hero hero = wanted(player);
-		boolean was = Boolean.TRUE.equals(BIG.get(player));
+		boolean was = Boolean.TRUE.equals(big(player.level()).get(player));
 		EntityDimensions crouched = of(hero, Pose.CROUCHING);
 		boolean now = crouched != null && player.level().noCollision(player,
 			crouched.makeBoundingBox(player.position()).deflate(1.0E-7));
 		if (now == was) {
 			return false;
 		}
-		BIG.put(player, now);
+		big(player.level()).put(player, now);
 		return true;
 	}
 
@@ -148,7 +175,19 @@ public final class HeroBody {
 		return player.level().noCollision(player, box.makeBoundingBox(at).deflate(1.0E-7));
 	}
 
+	/**
+	 * How far under her entity's place her model is drawn (CAT_DROP), or 0: anyone else, Jetpack Cat without her own box (Minecraft
+	 * mode, swimming, crawling), or lying (Held: the ground clips lie on the ground already).
+	 */
+	public static double drawDrop(net.minecraft.world.entity.Entity entity) {
+		if (!(entity instanceof Player player) || !big(player) || wanted(player) != Hero.JETPACK_CAT
+			|| player.getPose() != Pose.STANDING && player.getPose() != Pose.CROUCHING || Held.lying(player)) {
+			return 0;
+		}
+		return CAT_DROP;
+	}
+
 	public static boolean big(Player player) {
-		return Boolean.TRUE.equals(BIG.get(player));
+		return Boolean.TRUE.equals(big(player.level()).get(player));
 	}
 }

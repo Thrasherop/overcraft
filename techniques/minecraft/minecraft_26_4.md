@@ -33,3 +33,16 @@ The port from 26.3 to 26.4, on `feature/mc-26.4`: about 60 files. Up: [Technique
 - `hero <id>` follows the game's rule (near your bed only); `cmd changehero <id>` works anywhere.
 - `requested post effect does not exist: minecraft:end_of_frame` in the log is Minecraft's own.
 - A 26.3 world opens on 26.4 with no upgrade or backup prompt, and can't go back: copy it first.
+
+## The server moves its own copy of each player (found 2026-12-18, #214)
+- Players are `MoveSimulationType.AUTHORITATIVE_SIDE_AND_SERVER`: every server tick `LivingEntity.aiStep` runs vanilla `travel` on the
+  server's player, then `ServerGamePacketListenerImpl.tick` snaps it back to the client's position (`absSnapTo`). The position is
+  thrown away, but **the blocks the copy passed through still act** (`applyEffectsFromBlocks`: lava, fire, cobwebs, pressure plates)
+  and its `deltaMovement` persists.
+- Anything the client moves by itself (our flight, hovers, glides, climbs) leaves the copy falling: Jetpack Cat hovering 3 m over
+  lava burned to death standing still, the copy's fall at -3.14 a tick. `OwMovement.serverCopy` holds a hero's copy to the client's
+  own last fall (`getKnownMovement`) before `travel`. To trace such a thing: a mixin on the hurt (`Entity.lavaHurt`, `Player.actuallyHurt`)
+  that prints the stack, the position, `getDeltaMovement` and the side; the stack names the copy (`aiStep` → `applyEffectsFromBlocks`).
+- **`Entity.equals` is by id**, and in single player the client's player and the server's have the same id: a static `WeakHashMap`
+  keyed by player is one entry for both sides. `HeroBody`'s box map was (G in a 1 x 1 hole as Cat skipped the server's change and
+  hurt her in the wall for a tick); it now keeps a map per side. Ten other entity-keyed static maps remain to check.
