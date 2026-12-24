@@ -8,6 +8,7 @@ import dev.overcraft.client.controls.HeroControls.Action;
 import dev.overcraft.client.controls.HeroControls.Section;
 import dev.overcraft.client.controls.HeroOptions;
 import dev.overcraft.client.hud.HudText;
+import dev.overcraft.client.sound.SoundVolumes;
 import dev.overcraft.client.hud.HudText.Align;
 import dev.overcraft.client.hud.HudText.Face;
 import dev.overcraft.hero.Hero;
@@ -34,8 +35,9 @@ import static dev.overcraft.client.hud.HudDraw.fill;
 import static dev.overcraft.client.hud.HudDraw.outline;
 
 /**
- * Hero mode's options, Overwatch style: tabs across the top (CONTROLS and HERO here; video, sound and mouse open
- * Minecraft's own screens, which hero mode shares). CONTROLS: the hero's key set by section, each action with the hero's
+ * Hero mode's options, Overwatch style: tabs across the top (CONTROLS, HERO and SOUND here; video and mouse open
+ * Minecraft's own screens, which hero mode shares). SOUND: Overcraft's own sound levels (SoundVolumes), and a row that
+ * opens Minecraft's Music &amp; Sounds screen. CONTROLS: the hero's key set by section, each action with the hero's
  * own name for it (PRIMARY FIRE: HEALING OFUDA); click a key box, then press a key or mouse button; Esc cancels, Delete
  * clears. Under them Minecraft's own keys as they are in hero mode (#197; Minecraft mode's are on Minecraft's Controls screen). HERO: Overwatch's hero-specific options (HeroOptions); click to switch, or the arrows to change a percentage or the hunger bars.
  */
@@ -74,6 +76,7 @@ public class OverwatchOptionsScreen extends OwScreen {
 
 	private static final int CONTROLS = 0;
 	private static final int HERO = 1;
+	private static final int SOUND = 2;
 	private int page = CONTROLS;
 
 	/**
@@ -143,8 +146,15 @@ public class OverwatchOptionsScreen extends OwScreen {
 			new Tab("controls", null, CONTROLS),
 			new Tab("hero", null, HERO),
 			new Tab("video", () -> new VideoSettingsScreen(this, minecraft, minecraft.options), -1),
-			new Tab("sound", () -> new SoundOptionsScreen(this, minecraft.options), -1),
+			new Tab("sound", null, SOUND),
 			new Tab("mouse", () -> new MouseSettingsScreen(this, minecraft.options), -1));
+	}
+
+	/** Opened on its SOUND page (from Minecraft's Music &amp; Sounds screen). */
+	public static OverwatchOptionsScreen sound(Screen parent) {
+		OverwatchOptionsScreen screen = new OverwatchOptionsScreen(parent);
+		screen.page = SOUND;
+		return screen;
 	}
 
 	@Override
@@ -194,6 +204,11 @@ public class OverwatchOptionsScreen extends OwScreen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		if (page == SOUND && soundAt(mouseX, mouseY) >= 0 && soundAt(mouseX, mouseY) < SOUND_ROWS.length) {
+			SoundVolumes.Category c = SOUND_ROWS[soundAt(mouseX, mouseY)];
+			SoundVolumes.set(c, SoundVolumes.get(c) + (scrollY > 0 ? 10 : -10));
+			return true;
+		}
 		if (page == CONTROLS && maxScroll() > 0) {
 			scroll = Math.clamp(scroll - (float) scrollY * ROW_H, 0, maxScroll());
 			return true;
@@ -268,6 +283,9 @@ public class OverwatchOptionsScreen extends OwScreen {
 		if (page == HERO && clickOption(event.x(), event.y())) {
 			return true;
 		}
+		if (page == SOUND && clickSound(event.x(), event.y())) {
+			return true;
+		}
 		int tab = tabAt(event.x(), event.y());
 		if (tab >= 0) {
 			if (tabs.get(tab).open() != null) {
@@ -280,6 +298,8 @@ public class OverwatchOptionsScreen extends OwScreen {
 		if (defaultsAt(event.x(), event.y())) {
 			if (page == HERO) {
 				HeroOptions.reset();
+			} else if (page == SOUND) {
+				SoundVolumes.reset();
 			} else {
 				HeroControls.resetAll();
 			}
@@ -342,6 +362,9 @@ public class OverwatchOptionsScreen extends OwScreen {
 		if (page == HERO) {
 			heroPage(g, mouseX, mouseY);
 		}
+		if (page == SOUND) {
+			soundPage(g, mouseX, mouseY);
+		}
 		Slot hover = listening == null && page == CONTROLS ? keyBoxAt(mouseX, mouseY) : null;
 		Hero hero = ClientHero.hero();
 		for (Row row : page == CONTROLS ? rows : List.<Row>of()) {
@@ -389,6 +412,73 @@ public class OverwatchOptionsScreen extends OwScreen {
 				LEFT + 150, 1017, 14, TEXT_DIM, Align.LEFT);
 		}
 		g.pose().popMatrix();
+	}
+
+	// ---- the SOUND page ----
+
+	/** Its sliders, in order; the row after them opens Minecraft's own Music &amp; Sounds screen. */
+	private static final SoundVolumes.Category[] SOUND_ROWS = SoundVolumes.Category.values();
+
+	private float soundY(int i) {
+		return TOP + ROW_H + i * ROW_H + (i >= SOUND_ROWS.length ? 14 : 0);
+	}
+
+	/** The SOUND row at the mouse (SOUND_ROWS.length: Minecraft's sounds), or -1. */
+	private int soundAt(double mouseX, double mouseY) {
+		float x = refX(mouseX);
+		float y = refY(mouseY);
+		for (int i = 0; i <= SOUND_ROWS.length; i++) {
+			if (y >= soundY(i) && y < soundY(i) + ROW_H - 4 && x >= LEFT && x <= LEFT + WIDTH) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	private boolean clickSound(double mouseX, double mouseY) {
+		int i = soundAt(mouseX, mouseY);
+		if (i < 0) {
+			return false;
+		}
+		if (i == SOUND_ROWS.length) {
+			minecraft.gui.setScreen(new SoundOptionsScreen(this, minecraft.options));
+			return true;
+		}
+		// as the HERO page's percentages: the value cell's left half lowers it, the right half raises it
+		float cellCenter = LEFT + WIDTH - 4 - 110;
+		SoundVolumes.set(SOUND_ROWS[i], SoundVolumes.get(SOUND_ROWS[i]) + (refX(mouseX) < cellCenter ? -10 : 10));
+		return true;
+	}
+
+	private void soundPage(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+		HudText.draw(g, Face.BODY, Component.translatable("overcraft.options.sound.header").getString().toUpperCase(Locale.ROOT),
+			LEFT, TOP + 25, 15, ORANGE, Align.LEFT);
+		int hover = soundAt(mouseX, mouseY);
+		for (int i = 0; i <= SOUND_ROWS.length; i++) {
+			float y = soundY(i);
+			fill(g, LEFT, y, WIDTH, ROW_H - 4, i == hover ? ROW_HOVER : ROW);
+			String key = i < SOUND_ROWS.length ? SOUND_ROWS[i].key() : "minecraft";
+			String name = Component.translatable("overcraft.options.sound." + key).getString().toUpperCase(Locale.ROOT);
+			HudText.draw(g, Face.BODY, name, LEFT + 18, y + 21, 15, TEXT, Align.LEFT);
+			if (i == SOUND_ROWS.length) {
+				continue;
+			}
+			float w = 220;
+			float x = LEFT + WIDTH - w - 4;
+			float h = ROW_H - 10;
+			int now = SoundVolumes.get(SOUND_ROWS[i]);
+			fill(g, x, y + 2, w, h, KEY_BOX);
+			// the level as a bar in the cell, as Overwatch's sliders show it
+			fill(g, x + 30, y + 2 + h - 5, (w - 60) * now / 100f, 2, ORANGE);
+			HudText.draw(g, Face.BODY, "<", x + 16, y + 2 + h / 2 + 7, 14, TEXT_DIM, Align.CENTER);
+			HudText.draw(g, Face.BODY, ">", x + w - 16, y + 2 + h / 2 + 7, 14, TEXT_DIM, Align.CENTER);
+			HudText.draw(g, Face.BODY, now + "%", x + w / 2, y + 2 + h / 2 + 5, 14, WHITE, Align.CENTER);
+		}
+		if (hover >= 0) {
+			String key = hover < SOUND_ROWS.length ? SOUND_ROWS[hover].key() : "minecraft";
+			String about = Component.translatable("overcraft.options.sound." + key + ".about").getString();
+			HudText.draw(g, Face.BODY, about, LEFT, soundY(SOUND_ROWS.length + 1) + 30, 14, TEXT_DIM, Align.LEFT);
+		}
 	}
 
 	// ---- the HERO page ----

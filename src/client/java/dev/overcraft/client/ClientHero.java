@@ -76,6 +76,7 @@ public final class ClientHero {
 		// Minecraft-mode keys are registered by the static fields above; hero mode's come from their own file
 		HeroControls.load();
 		HeroOptions.load();
+		dev.overcraft.client.sound.SoundVolumes.load();
 	}
 
 	/** The interact key is being handled: Minecraft's right-click may run (MinecraftMixin). */

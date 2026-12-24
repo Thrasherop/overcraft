@@ -464,6 +464,24 @@ public final class DevServer {
 						}
 						out.addProperty("sounding", n);
 					}
+					case "gains" -> {
+						// dev only: each playing sound whose id holds a[1], with the gain its channel gets (SoundEngine.calculateVolume,
+						// Overcraft's levels included: SoundEngineVolumeMixin)
+						var f = net.minecraft.client.sounds.SoundManager.class.getDeclaredField("soundEngine");
+						f.setAccessible(true);
+						Object engine = f.get(mc.getSoundManager());
+						var g = net.minecraft.client.sounds.SoundEngine.class.getDeclaredField("instanceToChannel");
+						g.setAccessible(true);
+						var calc = net.minecraft.client.sounds.SoundEngine.class.getDeclaredMethod("calculateVolume", net.minecraft.client.resources.sounds.SoundInstance.class);
+						calc.setAccessible(true);
+						java.util.List<String> found = new java.util.ArrayList<>();
+						for (var e : new java.util.ArrayList<>(((java.util.Map<net.minecraft.client.resources.sounds.SoundInstance, net.minecraft.client.sounds.ChannelAccess.ChannelHandle>) g.get(engine)).entrySet())) {
+							if (e.getKey().getIdentifier().getPath().contains(a[1]) && !e.getValue().isStopped()) {
+								found.add(e.getKey().getIdentifier().getPath() + "=" + String.format(java.util.Locale.ROOT, "%.4f", (float) calc.invoke(engine, e.getKey())));
+							}
+						}
+						out.addProperty("gains", String.join(" ", found));
+					}
 					case "frames" -> dev.overcraft.hero.PressTrace.allFrames(a[1].equals("on"));
 					case "sample" -> {
 						// the client's thread sampled for this many ms from now, into the log (dev only)

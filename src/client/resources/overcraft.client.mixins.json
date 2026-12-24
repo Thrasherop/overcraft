@@ -3,6 +3,8 @@
 	"package": "dev.overcraft.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"SoundEngineVolumeMixin",
+		"SoundOptionsScreenMixin",
 		"KeyboardInputMixin",
 		"RenderPipelinesMixin",
 		"HeroHitboxViewMixin",

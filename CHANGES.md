@@ -6,6 +6,20 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+## 2026-12-24: 0.3.178
+
+- **Sound levels balanced from the game data (#217).** Each hero's sounds had been raised as a group until their loudest one hit
+  full scale, so heroes and families that are quiet in Overwatch played as loud as the loud ones. Each sound now plays at its level
+  from the data, against the others.
+  - Lúcio's own songs are 15 dB quieter. The songs others hear are 31 dB quieter, and his wall ride stays under the music.
+  - Emotes are 4.5-16 dB quieter, and sounds others hear from Jetpack Cat, Mercy and Lifeweaver are quieter.
+  - Weapons and abilities that were already at their data level are unchanged.
+  - Kiriko's sounds and the match music have no data levels, so they're unchanged.
+- **Overcraft sound settings (#217).** Esc, then Options, then SOUND has sliders for All Overcraft sounds, Weapons and abilities,
+  Music, Voice lines and Emotes, plus a link to Minecraft's own sound screen. In Minecraft mode, Minecraft's Music & Sounds screen
+  has an "Overcraft Sounds..." button. Changes apply at once, even to a song already playing, and are kept in
+  `config/overcraft-sounds.json`.
+
 ## 2026-12-18: 0.3.177
 
 - **Flying over lava no longer burns you (#214, a player's report: "dragged to hell").** Minecraft's server runs its own physics for

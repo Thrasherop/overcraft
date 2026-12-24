@@ -333,3 +333,37 @@ Playing Overwatch's sounds the way Overwatch does, and checking what actually pl
 - **Ult lines reach everyone (#200, 2026-12-11).** `HeroSounds.ultLine` is the only way to play one. The data gives a radius (`m_radius`: 60 m friendly, 80 m enemy) and
   no loudness past it, nor does a public source. Minecraft fades in a straight line to nothing at the radius, so a listener further than half of it is sent the sound
   from a point half the radius away, towards the hero: half as loud, right direction, no client code. The caster hears `<hero>.voice.ultimate` (key F1AC).
+
+## Loudness: one balance across heroes (2026-12-24, 0.3.178)
+
+The owner: "balance all the audio volumes (e.g., lucio's music is far too loud) based on the game data".
+
+- **Why it drifted.** Each sound map's gains are the data's net gain (Wwise volume plus make-up gain up through the
+  containers, mixers and bus chain), plus an offset that brings a family's loudest layer to full scale. A family is a
+  hero's own sounds, the ones others hear, or one hero's emotes. Lúcio's map, the first, used an offset per rule. So
+  a family that's quiet in the data was pushed up as far as a loud one.
+  - Lúcio's songs were +6 dB, and the songs others hear +22 dB.
+  - Jetpack Cat's sounds others hear were +13 dB, against Tracer's -1.5 / -3 dB.
+  - Measured with ffmpeg `ebur128`: his songs ran nonstop at -20.6 / -25.4 LUFS, as loud as his gun (-23.5).
+- **The fix lives in the game, not in the pack.** `tools/sound_balance.py` reads each rule's offset back from the map
+  comments: its first layer's gain less that layer's `net`. It covers 1580 of 1629 rules; Kiriko's map and the match
+  music have no data gains. It writes `sound_balance.json` (in the jar) with a cut per event:
+  - min(0, reference - offset), where the reference is the median offset of the ability rules (-0.5 dB). A family
+    that's louder in the data stays as built, since the pack can't play louder than full scale.
+  - Lúcio is first set to one family offset, his loudest layer (the amp's thump, net +8) at -1 dBFS. That cuts his
+    songs 15 dB, and the ones others hear 31 dB.
+  - His wall ride takes the songs' cut, to stay under the music (owner, 2026-10-27).
+
+  `SoundVolumes` applies it in `SoundEngineVolumeMixin`, after Minecraft's own gain: Minecraft clamps an instance
+  volume to 1, so a cut on the instance volume does nothing to a sound whose volume is over 1 for range. Players'
+  existing packs need no rebuild.
+- **Check it with the gain, not by ear.** The harness's `presstrace gains <id part>` lists each playing sound and the
+  gain its channel gets, after the mixin. At 100% with Minecraft's sliders at 100%: `lucio.song.heal=0.1778`
+  (-15 dB), `lucio.amp.fire=1.0`.
+- **The player's levels** are the Overwatch options' SOUND tab (All, Weapons and abilities, Music, Voice lines,
+  Emotes; saved in `config/overcraft-sounds.json`). In Minecraft mode, the "Overcraft Sounds..." button under Master
+  Volume on Minecraft's Music & Sounds screen opens the same tab. A change reaches sounds already playing
+  (`refreshCategoryVolume(MASTER)`).
+- **The play that checked it:** [genplay_0178](../testing/runs/genplay_0178/run.md).
+- **Not balanced yet:** Kiriko's own sounds (her map's gains were set by hand) and the match music (`music.*`,
+  -8.3 LUFS, matched from a video). Their Wwise net gains would have to be read the way the other maps' were.
