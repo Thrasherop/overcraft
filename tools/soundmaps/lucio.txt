@@ -563,6 +563,15 @@ lucio.voice.call_need_help = HeroVoice/Lúcio/AssistanceRequired/0000000216D2.0B
 lucio.voice.call_need_healing = HeroVoice/Lúcio/Healing/00000000B573.0B2-Someone call a doctor!.ogg | w=1
 lucio.voice.call_need_healing = HeroVoice/Lúcio/Healing/00000000B577.0B2-I need healing!.ogg | w=1
 lucio.voice.call_need_healing = HeroVoice/Lúcio/Healing/000000064209.0B2-Ooh, I need a heal!.ogg | w=1
+# GOOD JOB (the wheel key's tap): no such category in the data (as Sigma's); ours: the Teammate/KillSeen 001B lines (a
+#  teammate's kill seen) with no criteria, at the data's weights (left out: the ones meant for one hero or one map).
+lucio.voice.call_good_job = HeroVoice/Lúcio/Teammate/KillSeen/00000000B5E7.0B2-Have you been practicing_.ogg | w=0.25
+lucio.voice.call_good_job = HeroVoice/Lúcio/Teammate/KillSeen/000000036C79.0B2-You got chops!.ogg | w=1
+lucio.voice.call_good_job = HeroVoice/Lúcio/Teammate/KillSeen/000000061D08.0B2-You gonna show me how to do that_.ogg | w=1
+lucio.voice.call_good_job = HeroVoice/Lúcio/Teammate/KillSeen/000000061D24.0B2-I got front row tickets for that!.ogg | w=1
+lucio.voice.call_good_job = HeroVoice/Lúcio/Teammate/KillSeen/000000061D2C.0B2-You've been holding out on me!.ogg | w=1
+lucio.voice.call_good_job = HeroVoice/Lúcio/Teammate/KillSeen/00000006421F.0B2-Okay, okay! You've got some moves!.ogg | w=1
+$lucio.voice.call_good_job = Lúcio compliments a teammate
 # ping 11D9: 1 lines
 lucio.voice.ping = HeroVoice/Lúcio/Unknown/11D9.078/000000064229.0B2-Over there!.ogg | w=1
 # ping warning 11DA: 3 lines

@@ -1653,6 +1653,12 @@ lifeweaver.voice.call_need_help = ../../research/lifeweaver/extract/HeroVoice/Li
 # Healing 0045: 2 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
 lifeweaver.voice.call_need_healing = ../../research/lifeweaver/extract/HeroVoice/Lifeweaver/Healing/00000006458F.0B2-Healing, please!.ogg | w=1
 lifeweaver.voice.call_need_healing = ../../research/lifeweaver/extract/HeroVoice/Lifeweaver/Healing/000000064576.0B2-I need healing!.ogg | w=1
+# GOOD JOB (the wheel key's tap): no such category in the data (as Sigma's); ours: the Teammate/KillSeen 001B lines (a
+#  teammate's kill seen) with no criteria, at the data's weights (left out: the ones meant for one hero or one map).
+lifeweaver.voice.call_good_job = ../../research/lifeweaver/extract/HeroVoice/Lifeweaver/Teammate/KillSeen/00000006621A.0B2-You make that look easier than breathing.ogg | w=1
+lifeweaver.voice.call_good_job = ../../research/lifeweaver/extract/HeroVoice/Lifeweaver/Teammate/KillSeen/000000066223.0B2-That'll leave a fetching scar. They should thank you!.ogg | w=0.75
+lifeweaver.voice.call_good_job = ../../research/lifeweaver/extract/HeroVoice/Lifeweaver/Teammate/KillSeen/000000066224.0B2-Such grace and precision!.ogg | w=1
+lifeweaver.voice.call_good_job = ../../research/lifeweaver/extract/HeroVoice/Lifeweaver/Teammate/KillSeen/000000066225.0B2-Elegant. Violent! You're the whole package.ogg | w=1
 # ping 11D9: 1 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
 lifeweaver.voice.ping = ../../research/lifeweaver/extract/HeroVoice/Lifeweaver/Unknown/11D9.078/000000064598.0B2-Over there!.ogg | w=1
 # ping warning 11DA: 3 files; prio 70, 75 m, +3 dB, interrupt 1, cooldown 3-3 s
@@ -1842,6 +1848,7 @@ $lifeweaver.voice.call_no = Lifeweaver: No
 $lifeweaver.voice.call_group_up = Lifeweaver: Group up
 $lifeweaver.voice.call_need_help = Lifeweaver: I need help
 $lifeweaver.voice.call_need_healing = Lifeweaver: I need healing
+$lifeweaver.voice.call_good_job = Lifeweaver compliments a teammate
 $lifeweaver.voice.ping = Lifeweaver: Over there!
 $lifeweaver.voice.ping_warning = Lifeweaver: Heads up!
 $lifeweaver.voice.ping_enemy = Lifeweaver: Enemy spotted

@@ -1315,6 +1315,13 @@ ana.voice.call_need_help = ../../research/ana/extract/HeroVoice/Ana/AssistanceRe
 # Healing 0045: 2 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
 ana.voice.call_need_healing = ../../research/ana/extract/HeroVoice/Ana/Healing/00000002BC4A.0B2-I need healing!.ogg | w=1
 ana.voice.call_need_healing = ../../research/ana/extract/HeroVoice/Ana/Healing/00000002BC40.0B2-Need healing.ogg | w=1
+# GOOD JOB (the wheel key's tap): no such category in the data (as Sigma's); ours: the Teammate/KillSeen 001B lines (a
+#  teammate's kill seen) with no criteria, at the data's weights (left out: the ones meant for one hero or one map).
+ana.voice.call_good_job = ../../research/ana/extract/HeroVoice/Ana/Teammate/KillSeen/000000062505.0B2-You're good company.ogg | w=1
+ana.voice.call_good_job = ../../research/ana/extract/HeroVoice/Ana/Teammate/KillSeen/000000062506.0B2-It's good to have backup again.ogg | w=1
+ana.voice.call_good_job = ../../research/ana/extract/HeroVoice/Ana/Teammate/KillSeen/000000062F14.0B2-Well struck.ogg | w=1
+ana.voice.call_good_job = ../../research/ana/extract/HeroVoice/Ana/Teammate/KillSeen/000000067193.0B2-You are of use to our cause.ogg | w=1
+ana.voice.call_good_job = ../../research/ana/extract/HeroVoice/Ana/Teammate/KillSeen/00000006851D.0B2-Hm. Impressive.ogg | w=1
 # ping 11D9: 1 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
 ana.voice.ping = ../../research/ana/extract/HeroVoice/Ana/Unknown/11D9.078/000000064108.0B2-Over there!.ogg | w=1
 # ping warning 11DA: 3 files; prio 70, 75 m, +3 dB, interrupt 1, cooldown 3-3 s
@@ -1534,6 +1541,7 @@ $ana.voice.call_no = Ana: No
 $ana.voice.call_group_up = Ana: Group up with me!
 $ana.voice.call_need_help = Ana: I need assistance!
 $ana.voice.call_need_healing = Ana: I need healing!
+$ana.voice.call_good_job = Ana compliments a teammate
 $ana.voice.ping = Ana: Over there!
 $ana.voice.ping_warning = Ana: Watch here
 $ana.voice.ping_enemy = Ana: Targeting hostile

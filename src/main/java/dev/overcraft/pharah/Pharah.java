@@ -255,7 +255,7 @@ public final class Pharah implements HeroKit {
 		dev.overcraft.jetpackcat.JetpackCat.letGo(player);
 		Combat.animate(player, "jump_jet");
 		PharahSounds.split(player, "jet_dash", player.position(), 60);
-		Voice.say(player, "jet_dash", 1);
+		// no voice line: Jet Dash has none in the data (4B92 names no stimulus)
 	}
 
 	private static void startJet(ServerPlayer player, HeroState s, int kind, double fuel) {
@@ -395,9 +395,7 @@ public final class Pharah implements HeroKit {
 			// the pod's flash (008A; the variant the pod in turn: PharahFx poses it)
 			Effects.play(player.level(), "pharah_pod", from, dir, player, which, player);
 		}
-		if (s.pharahBarrage % 4 == 0) {
-			PharahSounds.split(player, "barrage.fire", player.getEyePosition(), 100);
-		}
+		// no sound of its own here: the volley is one held stream inside barrage.cast (tools/soundmaps/pharah_sfx.txt)
 	}
 
 	private static void endBarrage(ServerPlayer player, HeroState s) {

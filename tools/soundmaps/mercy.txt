@@ -931,6 +931,14 @@ mercy.voice.call_need_help = HeroVoice/Mercy/AssistanceRequired/00000001FFAE.0B2
 # Healing 0045: 2 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
 mercy.voice.call_need_healing = HeroVoice/Mercy/Healing/00000000A4A4.0B2-I require medical attention.ogg | w=1
 mercy.voice.call_need_healing = HeroVoice/Mercy/Healing/00000000A552.0B2-I need healing.ogg | w=1
+# GOOD JOB (the wheel key's tap): no such category in the data (as Sigma's); ours: the Teammate/KillSeen 001B lines (a
+#  teammate's kill seen) with no criteria, at the data's weights (left out: the ones meant for one hero or one map).
+mercy.voice.call_good_job = HeroVoice/Mercy/Teammate/KillSeen/00000000A531.0B2-Great job!.ogg | w=0.2
+mercy.voice.call_good_job = HeroVoice/Mercy/Teammate/KillSeen/00000000A532.0B2-Nice shot.ogg | w=0.2
+mercy.voice.call_good_job = HeroVoice/Mercy/Teammate/KillSeen/000000063A92.0B2-Well done. That's quite a feat!.ogg | w=1
+mercy.voice.call_good_job = HeroVoice/Mercy/Teammate/KillSeen/000000063A93.0B2-You really gave it to them.ogg | w=1
+mercy.voice.call_good_job = HeroVoice/Mercy/Teammate/KillSeen/000000063A94.0B2-I'd hate to be the doctor who has to fix that.ogg | w=1
+mercy.voice.call_good_job = HeroVoice/Mercy/Teammate/KillSeen/000000063A95.0B2-Excellent elimination. Ausgezeichnet!.ogg | w=1
 # ping 11D9: 1 files; prio 70, 35 m, +0 dB, interrupt 1, cooldown 0-0 s
 mercy.voice.ping = HeroVoice/Mercy/Unknown/11D9.078/000000063AA3.0B2-Over there!.ogg | w=1
 # ping warning 11DA: 3 files; prio 70, 75 m, +3 dB, interrupt 1, cooldown 3-3 s
@@ -1110,6 +1118,7 @@ $mercy.voice.call_no = Mercy: No
 $mercy.voice.call_group_up = Mercy: Group up
 $mercy.voice.call_need_help = Mercy: I need help
 $mercy.voice.call_need_healing = Mercy: I need healing
+$mercy.voice.call_good_job = Mercy: Great job!
 $mercy.voice.ping = Mercy: Over there!
 $mercy.voice.ping_warning = Mercy: Heads up!
 $mercy.voice.ping_enemy = Mercy: Enemy spotted

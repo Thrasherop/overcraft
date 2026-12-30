@@ -367,3 +367,20 @@ The owner: "balance all the audio volumes (e.g., lucio's music is far too loud) 
 - **The play that checked it:** [genplay_0178](../testing/runs/genplay_0178/run.md).
 - **Not balanced yet:** Kiriko's own sounds (her map's gains were set by hand) and the match music (`music.*`,
   -8.3 LUFS, matched from a video). Their Wwise net gains would have to be read the way the other maps' were.
+
+## A sound with nothing behind it (2026-12-30, 0.3.179, #218)
+
+- **Silence is invisible.** An event with no clip plays nothing and changes nothing on screen: five heroes' "Good job" were
+  silent for two months. Minecraft's "Missing sound for event" at start-up lists every one, so read it after adding a hero.
+  `SoundCoverageTest` now fails on a registered event that is in no sound map and not in the jar's `sounds.json`, and `zip`
+  refuses a pack that lacks a mapped event.
+- **A moment the data has no line for must not reach `Voice.say`.** The server doesn't know what the client can play, so a silent
+  line held the hero's voice for 2 s and the next line was dropped. A hero without a shared moment goes in `Voice.NO_LINE`.
+- **Don't unregister a dead event.** Fabric turns a client away from a server that has an entry the client lacks, so a newer client
+  couldn't join an older server. Give it an empty entry in the jar's `sounds.json` instead.
+- **A few new clips don't need a new full pack.** `build_asset_pack.py addon <event>...` writes a small
+  `overcraft-assets-addon.zip`, loaded from `mods/` beside the full pack (`LocalAssetPack`). A full pack of the same version or
+  later wins, and the add-on is ignored. See [the pack notes](../building/building.md).
+- **Testing a voice line:** wait 3 s after picking a hero, as the select line holds the voice (the first run of this test showed
+  Kiriko silent too for that reason).
+- **The play that checked it:** [soundfix_0179](../testing/runs/soundfix_0179/run.md).

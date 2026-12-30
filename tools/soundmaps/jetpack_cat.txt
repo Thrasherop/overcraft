@@ -954,6 +954,14 @@ jetpack_cat.voice.call_need_help = HeroVoice/Jetpack Cat/AssistanceRequired/(cat
 jetpack_cat.voice.call_need_healing = HeroVoice/Jetpack Cat/Healing/(cat sounds)/00000033DF5E.03F.ogg | w=0.333
 jetpack_cat.voice.call_need_healing = HeroVoice/Jetpack Cat/Healing/(cat sounds)/00000033E011.03F.ogg | w=0.333
 jetpack_cat.voice.call_need_healing = HeroVoice/Jetpack Cat/Healing/(cat sounds)/00000033DF25.03F.ogg | w=0.333
+# GOOD JOB (the wheel key's tap): no such category in the data (as Sigma's); ours: the Teammate/KillSeen 001B lines (a
+#  teammate's kill seen) with no criteria, at the data's weights (left out: the ones meant for one hero or one map).
+jetpack_cat.voice.call_good_job = HeroVoice/Jetpack Cat/Teammate/KillSeen/(cat sounds)/00000033DE56.03F.ogg | w=0.167
+jetpack_cat.voice.call_good_job = HeroVoice/Jetpack Cat/Teammate/KillSeen/(cat sounds)/00000033DE78.03F.ogg | w=0.167
+jetpack_cat.voice.call_good_job = HeroVoice/Jetpack Cat/Teammate/KillSeen/(cat sounds)/00000033DE97.03F.ogg | w=0.167
+jetpack_cat.voice.call_good_job = HeroVoice/Jetpack Cat/Teammate/KillSeen/(cat sounds)/00000033DF8D.03F.ogg | w=0.167
+jetpack_cat.voice.call_good_job = HeroVoice/Jetpack Cat/Teammate/KillSeen/(cat sounds)/00000033DFAD.03F.ogg | w=0.167
+jetpack_cat.voice.call_good_job = HeroVoice/Jetpack Cat/Teammate/KillSeen/(cat sounds)/00000033DFD6.03F.ogg | w=0.167
 # ping 11D9: 5 files; prio 70, 35 m, +0 dB, cooldown 0-0 s
 jetpack_cat.voice.ping = HeroVoice/Jetpack Cat/EnemySeen/(cat sounds)/00000033DF76.03F.ogg | w=0.2
 jetpack_cat.voice.ping = HeroVoice/Jetpack Cat/EnemySeen/(cat sounds)/00000033DEA1.03F.ogg | w=0.2
@@ -1110,6 +1118,7 @@ $jetpack_cat.voice.call_no = Jetpack Cat hisses no
 $jetpack_cat.voice.call_group_up = Jetpack Cat meows
 $jetpack_cat.voice.call_need_help = Jetpack Cat meows for help
 $jetpack_cat.voice.call_need_healing = Jetpack Cat meows for healing
+$jetpack_cat.voice.call_good_job = Jetpack Cat meows, impressed
 $jetpack_cat.voice.ping = Jetpack Cat meows
 $jetpack_cat.voice.ping_warning = Jetpack Cat meows a warning
 $jetpack_cat.voice.ping_enemy = Jetpack Cat hisses at an enemy

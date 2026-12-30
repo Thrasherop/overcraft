@@ -204,8 +204,8 @@ public final class Voice {
 		java.util.Map.entry("dva.mech_back", new Stimulus(60, 2, 2, false)), // 049D
 		java.util.Map.entry("dva.pilot_kill", new Stimulus(70, 15, 15, false)), // 10AF
 		java.util.Map.entry("dva.ultimate", new Stimulus(95, 1, 1, false)), // 183C
-		// Pharah's (tools/soundmaps/pharah.txt; her set 0004.05F). Jet Dash has no stimulus in the data (4B92 names none): its
-		// Voice.say falls to OTHER and plays nothing (the map has no pharah.voice.jet_dash file).
+		// Pharah's (tools/soundmaps/pharah.txt; her set 0004.05F). Jet Dash has no stimulus in the data (4B92 names none), so she
+		// says nothing on it.
 		java.util.Map.entry("pharah.nano_boosted", new Stimulus(95, 2, 2, true)), // 05E2
 		java.util.Map.entry("pharah.jump_jet", new Stimulus(50, 20, 30, false)), // 07F9 (0027 #111)
 		java.util.Map.entry("pharah.concussive", new Stimulus(50, 2, 5, false)), // 008E (007B #215)
@@ -302,6 +302,13 @@ public final class Voice {
 		java.util.Map.entry("kiriko.voice.elimination.headshot", 0.7),
 		java.util.Map.entry("kiriko.voice.elimination.in_air", 1.8));
 
+	/**
+	 * A shared moment a hero has no line for in the data ("<hero>.<moment>"): they say nothing, and it doesn't hold their
+	 * voice. Without this the silent line kept every other one out for LINE_TICKS. Sombra's voice set has no Resurrected
+	 * (tools/soundmaps/sombra.txt).
+	 */
+	private static final java.util.Set<String> NO_LINE = java.util.Set.of("sombra.resurrected");
+
 	private Voice() {
 	}
 
@@ -322,7 +329,7 @@ public final class Voice {
 	 */
 	public static void say(ServerPlayer player, String moment, float chance, String... conditions) {
 		HeroState state = HeroManager.state(player);
-		if (state == null || state.hero == null) {
+		if (state == null || state.hero == null || NO_LINE.contains(state.hero.id + "." + moment)) {
 			return;
 		}
 		SoundEvent line = BuiltInRegistries.SOUND_EVENT.getValue(Overcraft.id(pick(state.hero.id + ".voice." + moment, conditions,

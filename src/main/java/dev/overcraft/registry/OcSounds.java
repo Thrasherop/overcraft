@@ -537,8 +537,10 @@ public final class OcSounds {
 	 */
 	/**
 	 * Pharah's sounds by name ("pharah." + name, played through dev.overcraft.pharah.PharahSounds; the map tools/soundmaps/pharah_sfx.txt
-	 * says which data event each is) and her voice moments (Voice.say: "pharah.voice.<moment>", tools/soundmaps/pharah.txt). A name
-	 * the pack lacks is silent.
+	 * says which data event each is) and her voice moments (Voice.say: "pharah.voice.<moment>", tools/soundmaps/pharah.txt). Four
+	 * are never played, as the data has no such sound: barrage.fire(_3p) (the volley is inside barrage.cast), perk.helix and the
+	 * voice moment jet_dash. They stay registered, and empty in the jar's sounds.json, so that a client of this build can still
+	 * join a server of an older one (Fabric turns away a client that lacks an entry the server has).
 	 */
 	public static final java.util.List<String> PHARAH_SOUNDS = java.util.List.of("ult.friendly", "ult.enemy",
 		"rocket.fire", "rocket.fire_3p", "rocket.burst", "rocket.hit_enemy", "rocket.hit_enemy_3p", "rocket.hit_block", "reload", "reload_3p",

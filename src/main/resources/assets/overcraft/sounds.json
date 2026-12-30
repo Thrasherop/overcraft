@@ -980,5 +980,10 @@
 	"jetpack_cat.ult.enemy": {
 		"subtitle": "subtitles.overcraft.jetpack_cat.ult.enemy",
 		"sounds": []
-	}
+	},
+	"pharah.barrage.fire": {"sounds": []},
+	"pharah.barrage.fire_3p": {"sounds": []},
+	"pharah.perk.helix": {"sounds": []},
+	"pharah.voice.jet_dash": {"sounds": []},
+	"sombra.voice.resurrected": {"sounds": []}
 }
