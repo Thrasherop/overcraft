@@ -12,6 +12,7 @@ what played was read from the client's sound engine (which clip file), not by ea
 | Pharah: Jet Dash, melee 0.5 s later | shout dropped 3 of 3 | shouts 3 of 3 |
 | Pharah: melee, the dash on cooldown | shouts | shouts |
 | Sombra: killed, resurrected by a Mercy on her team, melee | shout dropped 3 of 3 | shouts 3 of 3 |
+| D.Va's ";)" line: Esc, VOICE LINES, click it into the UP slot, then hold T, left click, mouse up, let go | not in the list | listed as ";)", plays from the wheel |
 | Pharah's Barrage | cast and bursts | cast, bursts, end (the old reading stopped sooner) |
 
 - Lúcio in survival at midnight, two zombies, a skeleton and a wolf: shooting and tapping T six times gave six lines.
@@ -19,7 +20,13 @@ what played was read from the client's sound engine (which clip file), not by ea
 - The shout has a 4 in 5 chance, so a single miss would prove nothing; 3 of 3 each way does.
 - The Mercy was the harness's second player (`bot`), not a second client.
 
+- The first runs used an add-on without D.Va's line. The final add-on also repeated the five "Good job" lines and the control: all six spoke.
+- The refreshed full pack (0.3.179) with the add-on still in `mods/`: the log says the pack already holds the sounds and skips the add-on; all six spoke, D.Va lists 41 lines with ";)", no missing sounds.
+
 **A test trap:** tapping T under 2 s after picking a hero is silent for everyone, as the select line has the voice.
+
+**Memory:** the client peaks near 10 GB of commit while it loads. With another job's Blenders running, this 16 GB PC ran out: a pack
+rebuild failed, and the PC restarted soon after. Check free memory before a launch, and don't rebuild a pack beside the game.
 
 **Not tried:** a second real player hearing the lines, a dedicated server, the add-on in `resourcepacks/` on an older build,
 a 0.3.179 client on an older server.
