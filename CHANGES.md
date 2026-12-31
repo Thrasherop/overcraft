@@ -6,12 +6,16 @@ handed out has its own version (`gradle.properties`), shown in the pause menu ne
 
 ## Not in a build yet
 
+Nothing.
+
+## 2026-12-30: 0.3.179
+
+- **This build needs a new asset pack (0.3.179).** It holds the sounds below. Replace the old zip in `mods/`; with an older pack the
+  game still runs, says the pack is outdated, and those sounds stay silent.
 - **"Good job!" is spoken by every hero (0.3.179, #218).** Tapping the wheel key as Lúcio, Jetpack Cat, Mercy, Lifeweaver or Ana
   only wrote the chat line. Their clips were on hand but had never been mapped, so no asset pack held them. They now use the lines
   they say when a teammate gets a kill, as the other heroes do.
-  - **No need to download the full pack again:** `overcraft-assets-addon.zip` (0.5 MB) goes beside the pack in `mods/`. A full pack
-    built from 0.3.179 on already holds the clips, and the game then ignores the add-on.
-- **D.Va's ";)" voice line can be picked and heard (#218).** It had been built into the pack under an empty name. It's in the add-on too.
+- **D.Va's ";)" voice line can be picked and heard (#218).** It had been built into the pack under an empty name.
 - **Silent lines no longer hold a hero's voice (#218).** Pharah's Jet Dash and a resurrected Sombra have no line in Overwatch, but
   the game still treated each as talking, so for 2 seconds the next line was dropped. Barrage also asked for a sound the data doesn't
   have; what you hear is unchanged.

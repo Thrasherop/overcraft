@@ -4,6 +4,9 @@ Back to [sounds](../../../sound/sounds.md). One dev client, a flat test world, k
 what played was read from the client's sound engine (which clip file), not by ear. "Old" is 0.3.178 with the players' pack
 (0.3.139); "new" is 0.3.179 with that same pack plus `overcraft-assets-addon.zip` in `mods/`.
 
+The add-on was a small second pack. It was dropped the same day, at the owner's word: one pack, replaced when it changes. The clips are the
+same ones in the new full pack, which was then played on its own: [genplay_0179](../genplay_0179/run.md).
+
 | Step | Old | New |
 |---|---|---|
 | Start-up "Missing sound for event" lines | 10 | 0 |
@@ -28,5 +31,4 @@ what played was read from the client's sound engine (which clip file), not by ea
 **Memory:** the client peaks near 10 GB of commit while it loads. With another job's Blenders running, this 16 GB PC ran out: a pack
 rebuild failed, and the PC restarted soon after. Check free memory before a launch, and don't rebuild a pack beside the game.
 
-**Not tried:** a second real player hearing the lines, a dedicated server, the add-on in `resourcepacks/` on an older build,
-a 0.3.179 client on an older server.
+**Not tried:** a second real player hearing the lines, a dedicated server, a 0.3.179 client on an older server.

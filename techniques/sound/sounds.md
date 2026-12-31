@@ -378,9 +378,9 @@ The owner: "balance all the audio volumes (e.g., lucio's music is far too loud) 
   line held the hero's voice for 2 s and the next line was dropped. A hero without a shared moment goes in `Voice.NO_LINE`.
 - **Don't unregister a dead event.** Fabric turns a client away from a server that has an entry the client lacks, so a newer client
   couldn't join an older server. Give it an empty entry in the jar's `sounds.json` instead.
-- **A few new clips don't need a new full pack.** `build_asset_pack.py addon <event>...` writes a small
-  `overcraft-assets-addon.zip`, loaded from `mods/` beside the full pack (`LocalAssetPack`). A full pack of the same version or
-  later wins, and the add-on is ignored. See [the pack notes](../building/building.md).
+- **New clips mean a new full pack.** Rebuild it (`zip --slim`) and raise `Overcraft.ASSETS_NEEDED` to its version, so older packs
+  are flagged. A small add-on pack beside the full one was built and dropped the same day: the owner wants one pack, replaced
+  (2026-12-30). See [the pack notes](../building/building.md).
 - **Testing a voice line:** wait 3 s after picking a hero, as the select line holds the voice (the first run of this test showed
   Kiriko silent too for that reason).
 - **The play that checked it:** [soundfix_0179](../testing/runs/soundfix_0179/run.md).

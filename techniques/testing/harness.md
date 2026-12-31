@@ -60,6 +60,8 @@
 - `/publish false 25565` opens a world to LAN (`publish false survival 25565` fails to parse).
 - **Screen coordinates are GUI units:** at 1920x1080 (scale 4) the hero select's READY is `screenclick 240 244`. At
   854x480, the pause menu's Disconnect is `screenclick 213 174`.
+- **`press` is for the keyboard only:** `press key.mouse.left` or `.right` breaks keys 1 and 3 for the rest of that client
+  ([genplay_0179](runs/genplay_0179/run.md)). Use `key attack` and `key use`.
 - **A click that confirms something needs to be held** (`key attack down`, 0.1 s, `up`): the server reads held
   buttons once a tick, and a tap's down and up can both arrive between two ticks (Catnapper's confirm was missed).
   Not only the harness's: at a low frame rate (10 fps, the window unfocused) the client runs two ticks in one frame and

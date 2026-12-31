@@ -16,10 +16,6 @@
                                                             badges from dump-ui-textures (<dir>/UITextures), for the UI
     py tools/build_asset_pack.py sounds [--only <event prefix>] <DataTool output dir>  the heroes' sounds and voice lines
                                                             (tools/soundmaps/); --only adds just those events to the pack
-    py tools/build_asset_pack.py addon <event> [<event>...] local-assets/overcraft-assets-addon.zip: just these sound events
-                                                            from the pack, for players who have an older full pack; it goes
-                                                            beside that pack in mods/ (LocalAssetPack.ADDON_ZIP), or in
-                                                            resourcepacks/ for a build from before 0.3.179
     py tools/build_asset_pack.py fonts <dir>               the HUD's fonts, from a folder holding Overwatch's font files
     py tools/build_asset_pack.py props <DataTool output dir> [hero]  the emotes' props (as the emote data names them), from the emote unlocks
     py tools/build_asset_pack.py projectiles <DataTool output dir>  thrown things drawn as models in flight (PROJECTILES: Ana's dart and grenade)
@@ -1830,36 +1826,6 @@ def unbuilt_sounds():
     return sorted((set(rules) | {name for name in sources if name not in used}) - set(built))
 
 
-def add_on(events):
-    """local-assets/overcraft-assets-addon.zip: these events' files, sounds.json entries and subtitles, out of the pack. Its
-    version is in asset_addon.json, never asset_pack.json: that one says how new the player's full pack is."""
-    import datetime
-    assets = PACK / "assets" / "overcraft"
-    sounds = json.loads((assets / "sounds.json").read_text(encoding="utf8"))
-    lang = json.loads((assets / "lang" / "en_us.json").read_text(encoding="utf8"))
-    lost = [e for e in events if not sounds.get(e, {}).get("sounds")]
-    if lost:
-        sys.exit(f"not in the pack: {', '.join(lost)} (build them first: sounds --only <event> <dir>)")
-    files = [s["name"] if isinstance(s, dict) else s for e in events for s in sounds[e]["sounds"]]
-    out = LOCAL / "overcraft-assets-addon.zip"
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("pack.mcmeta", '{"pack": {"description": "Overcraft: asset pack add-on", "min_format": 0, "max_format": 999}}\n')
-        z.writestr("assets/overcraft/asset_addon.json",
-                   json.dumps({"version": build_version(), "built": datetime.date.today().isoformat()}) + "\n")
-        z.writestr("assets/overcraft/sounds.json", json.dumps({e: sounds[e] for e in events}, indent=1))
-        # a collectible voice line ("<hero>.voiceline.<id>") also has a name, and its hero's list for the wheel
-        lines = [e.split(".voiceline.") for e in events if ".voiceline." in e]
-        named = [f"subtitles.overcraft.{e}" for e in events] + [f"overcraft.voiceline.{hero}.{key}" for hero, key in lines]
-        subtitles = {k: lang[k] for k in named if k in lang}
-        for hero in sorted({hero for hero, _ in lines}):
-            z.write(assets / "voicelines" / f"{hero}.json", f"assets/overcraft/voicelines/{hero}.json")
-        z.writestr("assets/overcraft/lang/en_us.json", json.dumps(subtitles, indent=1, ensure_ascii=False))
-        for name in sorted(set(files)):
-            path = f"assets/overcraft/sounds/{name.partition(':')[2]}.ogg"
-            z.write(PACK / path, path)
-    print(f"wrote {out}: {len(events)} events, {len(set(files))} files, {out.stat().st_size / 1e6:.2f} MB")
-
-
 def write_version():
     """assets/overcraft/asset_pack.json: the build this pack was made with, which the game checks against the build it
     runs (Overcraft.ASSETS_NEEDED): an older pack is flagged in game (#21)."""
@@ -1958,10 +1924,6 @@ def main():
             add_sounds(sys.argv[4], only=sys.argv[3])
         else:
             add_sounds(sys.argv[2])
-    elif cmd == "addon":
-        if len(sys.argv) < 3:
-            sys.exit(__doc__)
-        add_on(sys.argv[2:])
     elif cmd == "fonts":
         add_fonts(sys.argv[2])
     elif cmd == "effects":
